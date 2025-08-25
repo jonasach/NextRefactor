@@ -77,7 +77,6 @@ export function ListNav() {
       
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
-          <ScrollBar className="w-3 bg-muted hover:bg-muted-foreground/20" />
           <div className="p-4 space-y-2">
             {isLoading && (
             <>
