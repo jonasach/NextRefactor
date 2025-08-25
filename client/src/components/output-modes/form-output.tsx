@@ -9,6 +9,11 @@ import { useArena } from '@/contexts/arena-context';
 
 export function FormOutput() {
   const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet } = useArena();
+  
+  // Check if this is an Items world to show thumbnail
+  const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [thumbnailLoading, setThumbnailLoading] = useState(false);
 
   const { data: itemData, isLoading, error } = useQuery({
     queryKey: ['arena-item-detail', selectedGUID, selectedItemWorld?.arenaEndPoint],
@@ -75,11 +80,6 @@ export function FormOutput() {
       </div>
     );
   }
-
-  // Check if this is an Items world to show thumbnail
-  const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
-  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
-  const [thumbnailLoading, setThumbnailLoading] = useState(false);
 
   // Fetch thumbnail for Items world
   React.useEffect(() => {
