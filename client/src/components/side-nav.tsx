@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { 
@@ -202,6 +202,7 @@ export function SideNav() {
       
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
+          <ScrollBar className="w-3 bg-muted hover:bg-muted-foreground/20" />
           <div className="p-4 space-y-1">
             {menuItems.map(item => renderMenuItem(item))}
           </div>

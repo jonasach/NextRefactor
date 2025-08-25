@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -77,6 +77,7 @@ export function ListNav() {
       
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
+          <ScrollBar className="w-3 bg-muted hover:bg-muted-foreground/20" />
           <div className="p-4 space-y-2">
             {isLoading && (
             <>
