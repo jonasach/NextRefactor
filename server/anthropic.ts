@@ -52,7 +52,17 @@ ${pdfText.substring(0, 15000)} ${pdfText.length > 15000 ? '...[text truncated]' 
       throw new Error("No text response received from AI");
     }
 
-    const result = JSON.parse(textContent.text);
+    // Claude often returns JSON wrapped in markdown code blocks, so we need to extract it
+    let jsonText = textContent.text.trim();
+    
+    // Remove markdown code block formatting if present
+    if (jsonText.startsWith('```json')) {
+      jsonText = jsonText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (jsonText.startsWith('```')) {
+      jsonText = jsonText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+    
+    const result = JSON.parse(jsonText);
     
     // Validate and sanitize the response
     return {
