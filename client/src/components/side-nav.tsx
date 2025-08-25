@@ -195,16 +195,18 @@ export function SideNav() {
   };
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="p-4 border-b">
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="p-4 border-b flex-shrink-0">
         <h2 className="text-lg font-semibold">Arena PLM</h2>
       </div>
       
-      <ScrollArea className="flex-1 p-4">
-        <div className="space-y-1">
-          {menuItems.map(item => renderMenuItem(item))}
-        </div>
-      </ScrollArea>
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-4 space-y-1">
+            {menuItems.map(item => renderMenuItem(item))}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }

@@ -53,8 +53,8 @@ export function ListNav() {
 
   if (!selectedItemWorld) {
     return (
-      <div className="h-full flex flex-col">
-        <div className="p-4 border-b">
+      <div className="h-full flex flex-col overflow-hidden">
+        <div className="p-4 border-b flex-shrink-0">
           <h3 className="text-lg font-semibold">Object List</h3>
         </div>
         <div className="flex-1 flex items-center justify-center">
@@ -65,8 +65,8 @@ export function ListNav() {
   }
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="p-4 border-b">
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="p-4 border-b flex-shrink-0">
         <h3 className="text-lg font-semibold">{selectedItemWorld.label}</h3>
         {arenaData && (
           <p className="text-sm text-muted-foreground">
