@@ -5,6 +5,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { FaBox, FaInfo, FaCog, FaUser, FaCalendar } from 'react-icons/fa';
+import { MdInventory } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 
 export function FormOutput() {
@@ -147,96 +149,115 @@ export function FormOutput() {
         )}
 
         {/* Header */}
-        <div className="space-y-2">
+        <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
           <div className="flex items-start justify-between">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-bold tracking-tight">
-                {itemData.name || itemData.number || 'Untitled'}
-              </h1>
-              <p className="text-muted-foreground">
-                {itemData.title || itemData.description || 'No description'}
-              </p>
+            <div className="flex items-center space-x-3">
+              <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                <MdInventory className="h-6 w-6 text-blue-600" />
+              </div>
+              <div className="space-y-1">
+                <h1 className="text-2xl font-bold text-blue-800">
+                  {itemData.name || itemData.number || 'Untitled'}
+                </h1>
+                <p className="text-blue-600 font-medium">
+                  {itemData.title || itemData.description || 'No description'}
+                </p>
+              </div>
             </div>
             {itemData.status && (
-              <Badge variant="secondary">
+              <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-300">
                 {itemData.status}
               </Badge>
             )}
           </div>
-          <Separator />
         </div>
+        <Separator className="bg-blue-200" />
 
         {/* Attributes Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Basic Information</CardTitle>
+          <Card className="border-blue-200 bg-white/70 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100">
+              <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
+                <div className="h-6 w-6 rounded bg-blue-100 flex items-center justify-center mr-2">
+                  <FaInfo className="h-3 w-3 text-blue-600" />
+                </div>
+                Basic Information
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {itemData.number && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Number</label>
-                  <p className="text-sm">{itemData.number}</p>
+                <div className="flex justify-between items-center py-2 border-b border-blue-100">
+                  <span className="text-sm font-semibold text-blue-700">Number:</span>
+                  <span className="text-sm text-blue-600">{itemData.number}</span>
                 </div>
               )}
               
               {itemData.name && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Name</label>
-                  <p className="text-sm">{itemData.name}</p>
+                <div className="flex justify-between items-center py-2 border-b border-blue-100">
+                  <span className="text-sm font-semibold text-blue-700">Name:</span>
+                  <span className="text-sm text-blue-600">{itemData.name}</span>
                 </div>
               )}
               
               {itemData.description && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Description</label>
-                  <p className="text-sm">{itemData.description}</p>
+                  <span className="text-sm font-semibold text-blue-700">Description:</span>
+                  <p className="text-sm text-blue-600 bg-blue-50 p-2 rounded">{itemData.description}</p>
                 </div>
               )}
               
               {itemData.category && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Category</label>
-                  <p className="text-sm">{itemData.category.name || itemData.category}</p>
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-sm font-semibold text-blue-700">Category:</span>
+                  <span className="text-sm text-blue-600">{itemData.category.name || itemData.category}</span>
                 </div>
               )}
             </CardContent>
           </Card>
 
           {/* Status and Lifecycle */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Status & Lifecycle</CardTitle>
+          <Card className="border-green-200 bg-white/70 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-green-50 to-green-100">
+              <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
+                <div className="h-6 w-6 rounded bg-green-100 flex items-center justify-center mr-2">
+                  <FaCog className="h-3 w-3 text-green-600" />
+                </div>
+                Status & Lifecycle
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {itemData.status && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Status</label>
-                  <Badge variant="outline">{itemData.status}</Badge>
+                <div className="flex justify-between items-center py-2 border-b border-green-100">
+                  <span className="text-sm font-semibold text-blue-700">Status:</span>
+                  <Badge variant="outline" className="bg-green-100 text-green-700 border-green-300">{itemData.status}</Badge>
                 </div>
               )}
               
               {itemData.lifecyclePhase && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Lifecycle Phase</label>
-                  <p className="text-sm">{itemData.lifecyclePhase.name}</p>
+                <div className="flex justify-between items-center py-2 border-b border-green-100">
+                  <span className="text-sm font-semibold text-blue-700">Lifecycle Phase:</span>
+                  <span className="text-sm text-blue-600">{itemData.lifecyclePhase.name}</span>
                 </div>
               )}
               
               {itemData.owner && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Owner</label>
-                  <p className="text-sm">{itemData.owner.fullName || itemData.owner}</p>
+                <div className="flex justify-between items-center py-2 border-b border-green-100">
+                  <span className="text-sm font-semibold text-blue-700 flex items-center gap-1">
+                    <FaUser className="h-3 w-3" /> Owner:
+                  </span>
+                  <span className="text-sm text-blue-600">{itemData.owner.fullName || itemData.owner}</span>
                 </div>
               )}
               
               {itemData.creationDateTime && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Created</label>
-                  <p className="text-sm">
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-sm font-semibold text-blue-700 flex items-center gap-1">
+                    <FaCalendar className="h-3 w-3" /> Created:
+                  </span>
+                  <span className="text-sm text-blue-600">
                     {new Date(itemData.creationDateTime).toLocaleDateString()}
-                  </p>
+                  </span>
                 </div>
               )}
             </CardContent>
@@ -245,20 +266,25 @@ export function FormOutput() {
 
         {/* Custom Attributes */}
         {itemData.attributes && itemData.attributes.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Custom Attributes</CardTitle>
+          <Card className="border-purple-200 bg-white/70 backdrop-blur">
+            <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100">
+              <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
+                <div className="h-6 w-6 rounded bg-purple-100 flex items-center justify-center mr-2">
+                  <FaCog className="h-3 w-3 text-purple-600" />
+                </div>
+                Custom Attributes
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {itemData.attributes.map((attr: any, index: number) => (
-                  <div key={index} className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">
-                      {attr.name}
-                    </label>
-                    <p className="text-sm">
+                  <div key={index} className="flex justify-between items-center py-2 border-b border-purple-100 last:border-b-0">
+                    <span className="text-sm font-semibold text-blue-700">
+                      {attr.name}:
+                    </span>
+                    <span className="text-sm text-blue-600">
                       {attr.value || attr.displayValue || 'N/A'}
-                    </p>
+                    </span>
                   </div>
                 ))}
               </div>

@@ -11,10 +11,15 @@ export function MainBody() {
 
   if (!selectedItemWorld || !selectedGUID) {
     return (
-      <div className="h-full flex items-center justify-center">
+      <div className="h-full flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100">
         <div className="text-center">
-          <h3 className="text-lg font-semibold mb-2">Select an Item</h3>
-          <p className="text-muted-foreground">
+          <div className="h-16 w-16 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-4">
+            <svg className="h-8 w-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-bold text-blue-800 mb-2">Select an Item</h3>
+          <p className="text-blue-600 font-medium">
             Choose an item from the list to view its details
           </p>
         </div>
@@ -46,7 +51,7 @@ export function MainBody() {
   };
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col bg-gradient-to-br from-white to-blue-50">
       {renderOutputMode()}
     </div>
   );

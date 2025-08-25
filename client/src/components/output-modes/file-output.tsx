@@ -7,7 +7,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Download, FileText, File, Calendar } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Download, FileText, File, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
+import { FaFileAlt, FaInfo, FaClock } from 'react-icons/fa';
 import { useArena } from '@/contexts/arena-context';
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -21,6 +23,7 @@ export function FileOutput() {
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [isMetadataOpen, setIsMetadataOpen] = useState(false);
   
   const { selectedGUID, arenaSessionId, arenaGet } = useArena();
 
@@ -172,22 +175,27 @@ export function FileOutput() {
 
   return (
     <div className="h-full flex flex-col">
-      {/* File Metadata Header */}
-      <div className="p-6 space-y-6 border-b bg-background/95 backdrop-blur">
-        {/* Title Section */}
-        <div className="space-y-2">
+      {/* Compact File Header with Collapsible Metadata */}
+      <div className="border-b bg-gradient-to-r from-blue-50 to-indigo-50">
+        {/* Compact Title Section - Always Visible */}
+        <div className="p-4 space-y-3">
           <div className="flex items-start justify-between">
-            <div className="space-y-1">
-              <h1 className="text-2xl font-bold tracking-tight">
-                {itemData.name || itemData.number || itemData.title || 'Untitled File'}
-              </h1>
-              <p className="text-muted-foreground">
-                {itemData.title || itemData.description || 'No description'}
-              </p>
+            <div className="flex items-center space-x-3">
+              <div className="h-10 w-10 rounded-lg bg-green-100 flex items-center justify-center flex-shrink-0">
+                <FaFileAlt className="h-5 w-5 text-green-600" />
+              </div>
+              <div className="space-y-1">
+                <h1 className="text-lg font-bold text-blue-800">
+                  {itemData.name || itemData.number || itemData.title || 'Untitled File'}
+                </h1>
+                <p className="text-sm text-blue-600 font-medium">
+                  {itemData.title || itemData.description || 'No description'}
+                </p>
+              </div>
             </div>
             <div className="flex items-center space-x-2">
               {itemData.format && (
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-300">
                   {itemData.format.toUpperCase()}
                 </Badge>
               )}
@@ -196,6 +204,7 @@ export function FileOutput() {
                 size="sm"
                 onClick={handleDownload}
                 disabled={!pdfData}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400"
                 data-testid="button-download"
               >
                 <Download className="h-4 w-4 mr-2" />
@@ -203,88 +212,106 @@ export function FileOutput() {
               </Button>
             </div>
           </div>
-          <Separator />
-        </div>
+          
+          {/* Collapsible Trigger */}
+          <Collapsible open={isMetadataOpen} onOpenChange={setIsMetadataOpen}>
+            <CollapsibleTrigger asChild>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="w-full justify-center text-blue-700 hover:bg-blue-100"
+              >
+                <div className="flex items-center gap-2">
+                  <FaInfo className="h-4 w-4" />
+                  <span className="font-medium">{isMetadataOpen ? 'Hide' : 'Show'} File Details</span>
+                  {isMetadataOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </div>
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent className="space-y-4 pt-4">
+              <Separator className="bg-blue-200" />
+              
+              {/* Metadata Cards - Now Collapsible */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* File Information */}
+                <Card className="border-blue-200 bg-white/70 backdrop-blur">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-bold text-blue-800 flex items-center">
+                      <div className="h-6 w-6 rounded bg-blue-100 flex items-center justify-center mr-2">
+                        <File className="h-3 w-3 text-blue-600" />
+                      </div>
+                      File Information
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    {itemData.number && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Number:</span>
+                        <span className="text-blue-600">{itemData.number}</span>
+                      </div>
+                    )}
+                    {itemData.name && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Name:</span>
+                        <span className="text-blue-600">{itemData.name}</span>
+                      </div>
+                    )}
+                    {itemData.format && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Format:</span>
+                        <span className="text-blue-600">{itemData.format}</span>
+                      </div>
+                    )}
+                    {itemData.storageMethod && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Storage:</span>
+                        <span className="text-blue-600">{itemData.storageMethod.name || itemData.storageMethod}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
 
-        {/* Metadata Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* File Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <File className="h-5 w-5 mr-2" />
-                File Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {itemData.number && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Number</label>
-                  <p className="text-sm">{itemData.number}</p>
-                </div>
-              )}
-              
-              {itemData.name && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Name</label>
-                  <p className="text-sm">{itemData.name}</p>
-                </div>
-              )}
-              
-              {itemData.format && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Format</label>
-                  <p className="text-sm">{itemData.format}</p>
-                </div>
-              )}
-              
-              {itemData.storageMethod && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Storage Method</label>
-                  <p className="text-sm">{itemData.storageMethod.name || itemData.storageMethod}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* File Details */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <Calendar className="h-5 w-5 mr-2" />
-                File Details
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {itemData.category && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Category</label>
-                  <p className="text-sm">{itemData.category.name || itemData.category}</p>
-                </div>
-              )}
-              
-              {itemData.author && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Author</label>
-                  <p className="text-sm">{itemData.author.fullName || itemData.author}</p>
-                </div>
-              )}
-              
-              {itemData.creationDateTime && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Created</label>
-                  <p className="text-sm">{new Date(itemData.creationDateTime).toLocaleDateString()}</p>
-                </div>
-              )}
-              
-              {itemData.lastModifiedDateTime && (
-                <div className="space-y-2">
-                  <label className="text-sm font-medium text-muted-foreground">Last Modified</label>
-                  <p className="text-sm">{new Date(itemData.lastModifiedDateTime).toLocaleDateString()}</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                {/* File Details */}
+                <Card className="border-orange-200 bg-white/70 backdrop-blur">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-bold text-blue-800 flex items-center">
+                      <div className="h-6 w-6 rounded bg-orange-100 flex items-center justify-center mr-2">
+                        <FaClock className="h-3 w-3 text-orange-600" />
+                      </div>
+                      File Details
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    {itemData.category && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Category:</span>
+                        <span className="text-blue-600">{itemData.category.name || itemData.category}</span>
+                      </div>
+                    )}
+                    {itemData.author && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Author:</span>
+                        <span className="text-blue-600">{itemData.author.fullName || itemData.author}</span>
+                      </div>
+                    )}
+                    {itemData.creationDateTime && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Created:</span>
+                        <span className="text-blue-600">{new Date(itemData.creationDateTime).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                    {itemData.lastModifiedDateTime && (
+                      <div className="flex justify-between">
+                        <span className="font-medium text-blue-700">Modified:</span>
+                        <span className="text-blue-600">{new Date(itemData.lastModifiedDateTime).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
       </div>
 
