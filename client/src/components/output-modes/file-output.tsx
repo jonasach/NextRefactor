@@ -13,13 +13,14 @@ import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 
 // Set up PDF.js worker
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 export function FileOutput() {
   const [pdfData, setPdfData] = useState<Blob | null>(null);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   
   const { selectedGUID, arenaSessionId, arenaGet } = useArena();
 
@@ -55,8 +56,11 @@ export function FileOutput() {
         }
 
         const arrayBuffer = await response.arrayBuffer();
+        console.log('Fetched file size:', arrayBuffer.byteLength, 'bytes');
         const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+        console.log('Created PDF blob:', blob.size, 'bytes');
         setPdfData(blob);
+        setPdfError(null);
       } catch (err) {
         console.error('Error fetching file content:', err);
         setFileError(err instanceof Error ? err.message : 'Failed to load file');
@@ -69,7 +73,14 @@ export function FileOutput() {
   }, [selectedGUID, arenaSessionId]);
 
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    console.log('PDF loaded successfully with', numPages, 'pages');
     setNumPages(numPages);
+    setPdfError(null);
+  };
+
+  const onDocumentLoadError = (error: Error) => {
+    console.error('PDF load error:', error);
+    setPdfError(error.message);
   };
 
   const handleDownload = () => {
@@ -291,6 +302,9 @@ export function FileOutput() {
               <Document
                 file={pdfData}
                 onLoadSuccess={onDocumentLoadSuccess}
+                onLoadError={onDocumentLoadError}
+                loading={<div className="text-center p-8">Loading PDF...</div>}
+                error={<div className="text-center p-8 text-red-500">Error loading PDF: {pdfError}</div>}
                 className="flex flex-col items-center space-y-4"
               >
                 {numPages && Array.from(new Array(numPages), (el, index) => (
