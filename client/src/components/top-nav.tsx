@@ -13,6 +13,7 @@ export function TopNav() {
     setShowSideNav,
     setShowMainBody,
     setShowListNav,
+    arenaSessionId,
   } = useArena();
 
   const handleHomeClick = () => {
@@ -45,6 +46,16 @@ export function TopNav() {
           <Home className="h-4 w-4 mr-2" />
           Home
         </Button>
+
+        {/* Arena Session ID Display */}
+        {arenaSessionId && (
+          <div className="flex items-center space-x-2 px-3 py-1 bg-muted rounded-md">
+            <span className="text-xs font-mono text-muted-foreground">Session:</span>
+            <span className="text-xs font-mono text-primary">
+              {arenaSessionId.slice(-8)}
+            </span>
+          </div>
+        )}
 
         {/* Spacer */}
         <div className="flex-1" />
