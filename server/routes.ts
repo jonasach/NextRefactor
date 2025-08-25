@@ -351,10 +351,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const buffer = await response.arrayBuffer();
       
-      // Extract text from PDF using dynamic import to avoid initialization issues
-      const { default: pdfParse } = await import('pdf-parse');
-      const pdfData = await pdfParse(Buffer.from(buffer));
-      const pdfText = pdfData.text;
+      // Extract text from PDF using pdfjs-dist
+      const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+      
+      // Load the PDF document
+      const pdfDoc = await pdfjsLib.getDocument({
+        data: new Uint8Array(buffer),
+        useSystemFonts: true,
+        standardFontDataUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/standard_fonts/',
+        cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
+        cMapPacked: true
+      }).promise;
+      
+      // Extract text from all pages
+      let pdfText = '';
+      for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map((item: any) => item.str).join(' ');
+        pdfText += pageText + ' ';
+      }
 
       if (!pdfText || pdfText.trim().length < 10) {
         return res.status(400).json({ 
@@ -369,7 +385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         analysis,
         textLength: pdfText.length,
-        pageCount: pdfData.numpages
+        pageCount: pdfDoc.numPages
       });
 
     } catch (error) {
