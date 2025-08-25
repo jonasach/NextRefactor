@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useArena } from '@/contexts/arena-context';
 
 export function FormOutput() {
@@ -75,9 +76,69 @@ export function FormOutput() {
     );
   }
 
+  // Check if this is an Items world to show thumbnail
+  const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [thumbnailLoading, setThumbnailLoading] = useState(false);
+
+  // Fetch thumbnail for Items world
+  React.useEffect(() => {
+    if (isItemsWorld && selectedGUID && arenaSessionId) {
+      setThumbnailLoading(true);
+      fetch(`/api/arena/itemthumbnail?guid=${selectedGUID}`, {
+        headers: {
+          'arena-session-id': arenaSessionId,
+        },
+      })
+      .then(response => {
+        if (response.ok) {
+          return response.blob();
+        }
+        throw new Error('Failed to fetch thumbnail');
+      })
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        setThumbnailUrl(url);
+      })
+      .catch(error => {
+        console.error('Error fetching thumbnail:', error);
+        setThumbnailUrl(null);
+      })
+      .finally(() => {
+        setThumbnailLoading(false);
+      });
+    }
+
+    return () => {
+      if (thumbnailUrl) {
+        URL.revokeObjectURL(thumbnailUrl);
+      }
+    };
+  }, [isItemsWorld, selectedGUID, arenaSessionId]);
+
   return (
-    <div className="h-full overflow-auto">
+    <ScrollArea className="h-full">
       <div className="p-6 space-y-6">
+        {/* Thumbnail for Items */}
+        {isItemsWorld && (
+          <div className="flex justify-center">
+            {thumbnailLoading ? (
+              <Skeleton className="w-48 h-48 rounded-lg" />
+            ) : thumbnailUrl ? (
+              <img 
+                src={thumbnailUrl} 
+                alt="Item Thumbnail" 
+                className="max-w-48 max-h-48 rounded-lg shadow-md object-contain"
+                data-testid="img-item-thumbnail"
+              />
+            ) : (
+              <div className="w-48 h-48 bg-muted rounded-lg flex items-center justify-center">
+                <span className="text-muted-foreground text-sm">No image available</span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Header */}
         <div className="space-y-2">
           <div className="flex items-start justify-between">
@@ -212,6 +273,6 @@ export function FormOutput() {
           </Card>
         )}
       </div>
-    </div>
+    </ScrollArea>
   );
 }

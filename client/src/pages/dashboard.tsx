@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { SideNav } from "@/components/side-nav";
 import { ListNav } from "@/components/list-nav";
 import { MainBody } from "@/components/main-body";
 import { TopNav } from "@/components/top-nav";
 import { useArena } from "@/contexts/arena-context";
 import { cn } from "@/lib/utils";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { User } from "@shared/schema";
 
 export default function Dashboard() {
@@ -17,7 +19,9 @@ export default function Dashboard() {
     showSideNav, 
     showListNav, 
     showMainBody, 
-    arenaSessionId 
+    arenaSessionId,
+    setShowSideNav,
+    setShowListNav
   } = useArena();
 
   useEffect(() => {
@@ -47,23 +51,59 @@ export default function Dashboard() {
       <div className="flex-1 flex overflow-hidden">
         {/* Side Navigation - Arena Navigation Menu */}
         <div className={cn(
-          "transition-all duration-300 ease-in-out border-r bg-card",
-          showSideNav ? "w-64" : "w-0 overflow-hidden"
+          "relative transition-all duration-300 ease-in-out border-r bg-card",
+          showSideNav ? "w-64" : "w-12"
         )}>
           {showSideNav && <SideNav />}
+          
+          {/* Side Nav Toggle Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "absolute top-2 z-10 h-8 w-8",
+              showSideNav ? "right-2" : "left-2"
+            )}
+            onClick={() => setShowSideNav(!showSideNav)}
+            data-testid="button-toggle-sidenav"
+          >
+            {showSideNav ? (
+              <ChevronLeft className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </Button>
         </div>
 
         {/* List Navigation - Arena Object Lists */}
         <div className={cn(
-          "transition-all duration-300 ease-in-out border-r bg-card",
-          showListNav ? "w-80" : "w-0 overflow-hidden"
+          "relative transition-all duration-300 ease-in-out border-r bg-card",
+          showListNav ? "w-80" : "w-12"
         )}>
           {showListNav && <ListNav />}
+          
+          {/* List Nav Toggle Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "absolute top-2 z-10 h-8 w-8",
+              showListNav ? "right-2" : "left-2"
+            )}
+            onClick={() => setShowListNav(!showListNav)}
+            data-testid="button-toggle-listnav"
+          >
+            {showListNav ? (
+              <ChevronLeft className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </Button>
         </div>
 
         {/* Main Body - Arena Object Details */}
         <div className={cn(
-          "flex-1 transition-all duration-300 ease-in-out",
+          "flex-1 transition-all duration-300 ease-in-out overflow-hidden",
           showMainBody ? "flex" : "hidden"
         )}>
           {showMainBody && <MainBody />}
