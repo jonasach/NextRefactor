@@ -1,0 +1,147 @@
+[
+    {
+        "id": "1",
+        "parentId": null,
+        "label": "项目",
+        "icon": "FcGenealogy",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "items",
+        "arenaListName": "number",
+        "arenaListNumber": "name",
+        "outputPage":"FormOutput"
+    },
+    {
+        "id": "2",
+        "parentId": null,
+        "label": "文件",
+        "icon": "FcDocument",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "files?format=pdf",
+        "arenaListName": "number",
+        "arenaListNumber": "title",
+        "outputPage":"FileOutput"
+    },
+    {
+        "id": "3",
+        "parentId": null,
+        "label": "更改",
+        "icon": "FcBiohazard",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "changes",
+        "arenaListName": "number",
+        "arenaListNumber": "title",
+        "outputPage":"FormOutput"
+    },
+    {
+        "id": "4",
+        "parentId": null,
+        "label": "质量",
+        "icon": "FcProcess",
+        "selectedPage": "arenalist",
+        "arenaSearchEndPoint": "qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM&owner.guid=5N7QVJAFWS9SBUDWU63Z",
+        "arenaEndPoint": "qualityprocesses",
+        "arenaListName": "number",
+        "arenaListNumber": "name",
+        "outputPage":"FormOutput"
+    },
+    {
+        "id": "5",
+        "parentId": null,
+        "label": "ThingWorx",
+        "icon": "FcBarChart",
+        "selectedPage": "externalLink",
+        "arenaEndPoint": "",
+        "arenaListName": "",
+        "arenaListNumber": "",
+        "outputPage":"UrlOutput",
+        "externalURL": "https://pp-23070619160j.portal.ptc.io/Thingworx/Runtime/index.html#mashup=PTC.FTLDP.ProblemReporting.SystemicProblem_MU&appKey=59c94d5e-85f0-4a2e-9ad5-9534589ab93d&x-thingworx-session=true"
+    },
+    {
+        "id": "6",
+        "parentId": null,
+        "label": "审计日历",
+        "icon": "FcPlanner",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM",
+        "arenaListName": "",
+        "arenaListNumber": "",
+        "outputPage":"CalendarOutput"
+    },
+    {
+        "id": "70",
+        "parentId": null,
+        "label": "设置",
+        "icon": "FcOrgUnit",
+        "children": ["71", "81"]
+    },
+    {
+        "id": "71",
+        "parentId": "70",
+        "label": "质量设置",
+        "icon": "FcProcess",
+        "children": ["72", "73", "74"]
+    },
+    {
+        "id": "72",
+        "parentId": "71",
+        "label": "质量模板",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/templates",
+        "arenaListName": "name",
+        "arenaListNumber": "guid",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessTemplates"
+    },
+    {
+        "id": "73",
+        "parentId": "71",
+        "label": "质量流程摘要属性",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/attributes",
+        "arenaListName": "name",
+        "arenaListNumber": "apiName",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessSummmaryAtrributes"
+    },
+    {
+        "id": "74",
+        "parentId": "71",
+        "label": "质量流程步骤模板",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/steps/attributes",
+        "arenaListName": "name",
+        "arenaListNumber": "apiName",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessTemplates"
+    },
+    {
+        "id": "81",
+        "parentId": "70",
+        "label": "项目设置",
+        "icon":"FcGenealogy",
+        "children": ["82"]
+    },
+    {
+        "id": "82",
+        "parentId": "81",
+        "label": "项目类别",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/items/categories",
+        "arenaListName": "name",
+        "arenaListNumber": "guid",
+        "outputPage":"RawOutput",
+        "outputPage2":"ItemCategories",
+        "preload":"true",
+        "useState":"setItemCategories"
+    }
+]

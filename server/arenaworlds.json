@@ -1,0 +1,149 @@
+
+[
+    {
+        "id": "1",
+        "parentId": null,
+        "label": "Item",
+        "icon": "FcGenealogy",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "items",
+        "arenaSearchEndPoint": "items?limit=200&criteria=%5B%20%5B%20%7B%22attribute%22%3A%20%22number%22%2C%22value%22%3A%20%2282%22%2C%22operator%22%3A%20%22STARTS_WITH%22%7D%20%5D%20%5D", 
+        "arenaListName": "number",
+        "arenaListNumber": "name",
+        "outputPage":"FormOutputDefault"
+    },
+    {
+        "id": "2",
+        "parentId": null,
+        "label": "Files",
+        "icon": "FcDocument",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "files?limit=50&number=*01*&format=pdf",
+        "arenaListName": "number",
+        "arenaListNumber": "title",
+        "outputPage":"FileOutput"
+    },
+    {
+        "id": "3",
+        "parentId": null,
+        "label": "Changes",
+        "icon": "FcBiohazard",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "changes",
+        "arenaListName": "number",
+        "arenaListNumber": "title",
+        "outputPage":"FormOutputDefault"
+    },
+    {
+        "id": "4",
+        "parentId": null,
+        "label": "Quality",
+        "icon": "FcProcess",
+        "selectedPage": "arenalist",
+        "arenaSearchEndPoint": "qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM&owner.guid=5N7QVJAFWS9SBUDWU63Z",
+        "arenaEndPoint": "qualityprocesses",
+        "arenaListName": "number",
+        "arenaListNumber": "name",
+        "outputPage":"FormOutput"
+    },
+    {
+        "id": "5",
+        "parentId": null,
+        "label": "ThingWorx",
+        "icon": "FcBarChart",
+        "selectedPage": "externalLink",
+        "arenaEndPoint": "",
+        "arenaListName": "",
+        "arenaListNumber": "",
+        "outputPage":"UrlOutput",
+        "externalURL": "https://arenasolutions.na.gooddata.com/dashboard.html#workspace=/gdc/workspaces/qy77hw96y43e7f55o8dkj8rzwyoggan3&dashboard=/gdc/md/qy77hw96y43e7f55o8dkj8rzwyoggan3/obj/395681"        
+    },
+    {
+        "id": "6",
+        "parentId": null,
+        "label": "Audit Calendar",
+        "icon": "FcPlanner",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM",
+        "arenaListName": "",
+        "arenaListNumber": "",
+        "outputPage":"CalendarOutput"
+    },
+    {
+        "id": "70",
+        "parentId": null,
+        "label": "Settings",
+        "icon": "FcOrgUnit",
+        "children": ["71", "81"]
+    },
+    {
+        "id": "71",
+        "parentId": "70",
+        "label": "Quality Settings",
+        "icon": "FcProcess",
+        "children": ["72", "73", "74"]
+    },
+    {
+        "id": "72",
+        "parentId": "71",
+        "label": "Quality Templates",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/templates",
+        "arenaListName": "name",
+        "arenaListNumber": "guid",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessTemplates"
+    },
+    {
+        "id": "73",
+        "parentId": "71",
+        "label": "Quality Process Summary Attributes",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/attributes",
+        "arenaListName": "name",
+        "arenaListNumber": "apiName",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessSummmaryAtrributes"
+    },
+    {
+        "id": "74",
+        "parentId": "71",
+        "label": "Quality Process Step Templates",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/steps/attributes",
+        "arenaListName": "name",
+        "arenaListNumber": "apiName",
+        "outputPage":"RawOutput",
+        "outputPage2":"QualityTemplates",
+        "preload":"true",
+        "useState":"setQualityProcessTemplates"
+    },
+    {
+        "id": "81",
+        "parentId": "70",
+        "label": "Items Settings",
+        "icon":"FcGenealogy",
+        "children": ["82"]
+    },
+    {
+        "id": "82",
+        "parentId": "81",
+        "label": "Item Categories",
+        "icon": "FcSurvey",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/items/categories",
+        "arenaListName": "name",
+        "arenaListNumber": "guid",
+        "outputPage":"RawOutput",
+        "outputPage2":"ItemCategories",
+        "preload":"true",
+        "useState":"setItemCategories"
+    }
+]

@@ -1,0 +1,188 @@
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+// Arena state types
+interface ArenaState {
+  arenaSessionId: string | null;
+  selectedItemWorld: any | null;
+  selectedGUID: string | null;
+  showSettingsNav: boolean;
+  showSideNav: boolean;
+  showListNav: boolean;
+  showMainBody: boolean;
+  externalURL: string | null;
+}
+
+interface ArenaContextValue extends ArenaState {
+  setArenaSessionId: (sessionId: string | null) => void;
+  setSelectedItemWorld: (world: any) => void;
+  setSelectedGUID: (guid: string | null) => void;
+  setShowSettingsNav: (show: boolean) => void;
+  setShowSideNav: (show: boolean) => void;
+  setShowListNav: (show: boolean) => void;
+  setShowMainBody: (show: boolean) => void;
+  setExternalURL: (url: string | null) => void;
+  arenaLogin: (credentials: { email: string; password: string; workspaceId: string }) => Promise<any>;
+  arenaLogout: () => Promise<void>;
+  arenaGet: (endpoint: string) => Promise<any>;
+  arenaPut: (endpoint: string, data: any) => Promise<any>;
+}
+
+const ArenaContext = createContext<ArenaContextValue | undefined>(undefined);
+
+interface ArenaProviderProps {
+  children: ReactNode;
+}
+
+export function ArenaProvider({ children }: ArenaProviderProps) {
+  const queryClient = useQueryClient();
+  
+  // Arena state
+  const [arenaSessionId, setArenaSessionId] = useState<string | null>(null);
+  const [selectedItemWorld, setSelectedItemWorld] = useState<any | null>(null);
+  const [selectedGUID, setSelectedGUID] = useState<string | null>(null);
+  const [showSettingsNav, setShowSettingsNav] = useState(false);
+  const [showSideNav, setShowSideNav] = useState(true);
+  const [showListNav, setShowListNav] = useState(false);
+  const [showMainBody, setShowMainBody] = useState(false);
+  const [externalURL, setExternalURL] = useState<string | null>(null);
+
+  // Arena login mutation
+  const arenaLoginMutation = useMutation({
+    mutationFn: async (credentials: { email: string; password: string; workspaceId: string }) => {
+      const response = await fetch('/api/arena/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(credentials),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Login failed');
+      }
+
+      const data = await response.json();
+      setArenaSessionId(data.arenaSessionId);
+      return data;
+    },
+    onSuccess: () => {
+      // Invalidate Arena-related queries
+      queryClient.invalidateQueries({ queryKey: ['arena'] });
+    },
+  });
+
+  // Arena logout mutation
+  const arenaLogoutMutation = useMutation({
+    mutationFn: async () => {
+      if (!arenaSessionId) return;
+
+      const response = await fetch('/api/arena/logout', {
+        method: 'POST',
+        headers: {
+          'arena-session-id': arenaSessionId,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Logout failed');
+      }
+
+      setArenaSessionId(null);
+      setSelectedItemWorld(null);
+      setSelectedGUID(null);
+    },
+    onSuccess: () => {
+      queryClient.clear();
+    },
+  });
+
+  // Arena GET function
+  const arenaGet = async (endpoint: string): Promise<any> => {
+    if (!arenaSessionId) {
+      throw new Error('No Arena session');
+    }
+
+    const response = await fetch(`/api/arena/get?endpoint=${encodeURIComponent(endpoint)}`, {
+      method: 'GET',
+      headers: {
+        'arena-session-id': arenaSessionId,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Arena GET failed');
+    }
+
+    return response.json();
+  };
+
+  // Arena PUT function
+  const arenaPut = async (endpoint: string, data: any): Promise<any> => {
+    if (!arenaSessionId) {
+      throw new Error('No Arena session');
+    }
+
+    const response = await fetch(`/api/arena/put?endpoint=${encodeURIComponent(endpoint)}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'arena-session-id': arenaSessionId,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Arena PUT failed');
+    }
+
+    return response.json();
+  };
+
+  const value: ArenaContextValue = {
+    // State
+    arenaSessionId,
+    selectedItemWorld,
+    selectedGUID,
+    showSettingsNav,
+    showSideNav,
+    showListNav,
+    showMainBody,
+    externalURL,
+    
+    // Setters
+    setArenaSessionId,
+    setSelectedItemWorld,
+    setSelectedGUID,
+    setShowSettingsNav,
+    setShowSideNav,
+    setShowListNav,
+    setShowMainBody,
+    setExternalURL,
+    
+    // API functions
+    arenaLogin: arenaLoginMutation.mutateAsync,
+    arenaLogout: arenaLogoutMutation.mutateAsync,
+    arenaGet,
+    arenaPut,
+  };
+
+  return (
+    <ArenaContext.Provider value={value}>
+      {children}
+    </ArenaContext.Provider>
+  );
+}
+
+export function useArena() {
+  const context = useContext(ArenaContext);
+  if (context === undefined) {
+    throw new Error('useArena must be used within an ArenaProvider');
+  }
+  return context;
+}
+
+export default ArenaContext;

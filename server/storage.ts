@@ -54,6 +54,8 @@ export class MemStorage implements IStorage {
       name: "John Doe",
       email: "john.doe@company.com",
       initials: "JD",
+      arenaSessionId: null,
+      arenaWorkspaceId: null,
       createdAt: new Date(),
     };
     this.users.set(sampleUser.id, sampleUser);
@@ -62,12 +64,17 @@ export class MemStorage implements IStorage {
     const sampleObjects: PlmObject[] = [
       {
         id: "PLM-A2024-001",
+        guid: "GUID-A2024-001",
+        number: "82001",
         name: "Product Assembly A-2024",
+        title: "Main Product Assembly",
         type: "Mechanical Assembly",
         status: "Active",
         description: "Main assembly unit for the product line A series. Contains all necessary mechanical components and electronic interfaces for operation.",
         version: "1.2.3",
         owner: "John Smith",
+        category: "Assembly",
+        arenaEndpoint: "items",
         createdAt: new Date("2024-03-10"),
         modifiedAt: new Date("2024-03-15T14:30:00"),
         properties: {
@@ -78,12 +85,17 @@ export class MemStorage implements IStorage {
       },
       {
         id: "PLM-B5672-001",
+        guid: "GUID-B5672-001",
+        number: "82002",
         name: "Electronic Component B-5672",
+        title: "Signal Processing Component",
         type: "Electronic Part",
         status: "Draft",
         description: "High-performance electronic component for signal processing.",
         version: "0.9.1",
         owner: "Sarah Johnson",
+        category: "Component",
+        arenaEndpoint: "items",
         createdAt: new Date("2024-03-12"),
         modifiedAt: new Date("2024-03-14T10:15:00"),
         properties: {
@@ -94,18 +106,23 @@ export class MemStorage implements IStorage {
       },
       {
         id: "PLM-C9834-001",
-        name: "Software Module C-9834",
-        type: "Software Component",
+        guid: "GUID-C9834-001",
+        number: "FILE-001",
+        name: "Assembly Manual",
+        title: "Product Assembly Manual PDF",
+        type: "File",
         status: "Active",
-        description: "Control software module for system management.",
+        description: "Complete assembly manual for the product line.",
         version: "2.1.0",
         owner: "Mike Wilson",
+        category: "Document",
+        arenaEndpoint: "files",
         createdAt: new Date("2024-03-08"),
         modifiedAt: new Date("2024-03-12T16:45:00"),
         properties: {
-          language: "C++",
-          memory: "512KB",
-          platform: "ARM Cortex-M4"
+          fileType: "PDF",
+          fileSize: "2.4MB",
+          format: "pdf"
         }
       }
     ];
@@ -174,6 +191,8 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
+      arenaSessionId: null,
+      arenaWorkspaceId: null,
       createdAt: new Date()
     };
     this.users.set(id, user);
@@ -193,8 +212,12 @@ export class MemStorage implements IStorage {
     const object: PlmObject = {
       ...insertObject,
       id,
+      number: insertObject.number || null,
+      title: insertObject.title || null,
       description: insertObject.description || null,
       version: insertObject.version || null,
+      category: insertObject.category || null,
+      arenaEndpoint: insertObject.arenaEndpoint || null,
       properties: insertObject.properties || null,
       createdAt: new Date(),
       modifiedAt: new Date()

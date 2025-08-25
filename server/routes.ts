@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { loginSchema, insertPlmObjectSchema, insertDocumentSchema } from "@shared/schema";
+import { loginSchema, insertPlmObjectSchema, insertDocumentSchema, arenaLoginSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -139,6 +139,149 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(relations);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch object relations" });
+    }
+  });
+
+  // Arena PLM API Integration Routes
+  app.post("/api/arena/login", async (req: Request, res: Response) => {
+    try {
+      const { email, password, workspaceId } = arenaLoginSchema.parse(req.body);
+      
+      const response = await fetch('https://api.arenasolutions.com/v1/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email, password, workspaceId }),
+      });
+
+      const data = await response.json();
+      
+      if (response.status === 400) {
+        return res.status(400).json({
+          status: 400,
+          errors: [
+            {
+              code: 4001,
+              message: "The username, password or workspace ID is not valid or you are not allowed to log in due to IP restriction.",
+            }
+          ],
+        });
+      }
+      
+      res.status(response.status).json(data);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid request data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Arena login failed" });
+    }
+  });
+
+  app.get("/api/arena/get", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const endpointName = req.query.endpoint as string;
+
+      if (!arenaSessionId || !endpointName) {
+        return res.status(400).json({ message: 'Session ID and endpoint name are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpointName}`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      res.status(response.status).json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Arena API request failed" });
+    }
+  });
+
+  app.put("/api/arena/put", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const endpointName = req.query.endpoint as string;
+
+      if (!arenaSessionId || !endpointName) {
+        return res.status(400).json({ message: 'Session ID and endpoint name are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpointName}`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena_session_id': arenaSessionId,
+        },
+        body: JSON.stringify(req.body),
+      });
+
+      const data = await response.json();
+      res.status(response.status).json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Arena PUT request failed" });
+    }
+  });
+
+  app.get("/api/arena/filecontent", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const guid = req.query.guid as string;
+
+      if (!arenaSessionId || !guid) {
+        return res.status(400).json({ message: 'Session ID and GUID are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/files/${guid}/content`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      if (response.ok) {
+        const buffer = await response.arrayBuffer();
+        res.set({
+          'Content-Type': 'application/pdf',
+          'Content-Length': buffer.byteLength.toString(),
+        });
+        res.send(Buffer.from(buffer));
+      } else {
+        res.status(response.status).json({ message: 'Failed to fetch file content' });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Arena file content request failed" });
+    }
+  });
+
+  app.post("/api/arena/logout", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+
+      if (!arenaSessionId) {
+        return res.status(400).json({ message: 'Session ID is required' });
+      }
+
+      const response = await fetch('https://api.arenasolutions.com/v1/logout', {
+        method: 'POST',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      res.status(response.status).json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Arena logout failed" });
     }
   });
 

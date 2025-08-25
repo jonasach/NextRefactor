@@ -27,7 +27,7 @@ export default function Dashboard() {
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (!storedUser) {
-      setLocation("/login");
+      setLocation("/arena-login");
       return;
     }
     setUser(JSON.parse(storedUser));
@@ -66,7 +66,7 @@ export default function Dashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-    setLocation("/login");
+    setLocation("/arena-login");
   };
 
   const handleOpenPDF = (url: string) => {
