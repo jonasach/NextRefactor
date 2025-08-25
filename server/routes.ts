@@ -263,6 +263,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Arena item thumbnail endpoint
+  app.get("/api/arena/itemthumbnail", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const guid = req.query.guid as string;
+
+      if (!arenaSessionId || !guid) {
+        return res.status(400).json({ message: 'Session ID and GUID are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/items/${guid}/image/content`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      if (response.ok) {
+        const buffer = await response.arrayBuffer();
+        const contentType = response.headers.get('content-type') || 'image/jpeg';
+        res.set({
+          'Content-Type': contentType,
+          'Content-Length': buffer.byteLength.toString(),
+        });
+        res.send(Buffer.from(buffer));
+      } else {
+        res.status(response.status).json({ message: 'Failed to fetch item thumbnail' });
+      }
+    } catch (error) {
+      res.status(500).json({ message: "Arena item thumbnail request failed" });
+    }
+  });
+
   app.post("/api/arena/logout", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;
