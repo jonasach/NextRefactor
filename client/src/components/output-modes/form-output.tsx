@@ -34,6 +34,46 @@ export function FormOutput() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Fetch thumbnail for Items world - useEffect must always be called
+  React.useEffect(() => {
+    const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
+    
+    if (isItemsWorld && selectedGUID && arenaSessionId) {
+      setThumbnailLoading(true);
+      fetch(`/api/arena/itemthumbnail?guid=${selectedGUID}`, {
+        headers: {
+          'arena-session-id': arenaSessionId,
+        },
+      })
+      .then(response => {
+        if (response.ok) {
+          return response.blob();
+        }
+        throw new Error('Failed to fetch thumbnail');
+      })
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        setThumbnailUrl(url);
+      })
+      .catch(error => {
+        console.error('Error fetching thumbnail:', error);
+        setThumbnailUrl(null);
+      })
+      .finally(() => {
+        setThumbnailLoading(false);
+      });
+    } else {
+      setThumbnailUrl(null);
+      setThumbnailLoading(false);
+    }
+
+    return () => {
+      if (thumbnailUrl) {
+        URL.revokeObjectURL(thumbnailUrl);
+      }
+    };
+  }, [selectedItemWorld?.arenaEndPoint, selectedGUID, arenaSessionId, thumbnailUrl]);
+
   if (isLoading) {
     return (
       <div className="h-full p-6 space-y-4">
@@ -82,41 +122,6 @@ export function FormOutput() {
 
   // Check if this is an Items world to show thumbnail
   const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
-
-  // Fetch thumbnail for Items world
-  React.useEffect(() => {
-    if (isItemsWorld && selectedGUID && arenaSessionId) {
-      setThumbnailLoading(true);
-      fetch(`/api/arena/itemthumbnail?guid=${selectedGUID}`, {
-        headers: {
-          'arena-session-id': arenaSessionId,
-        },
-      })
-      .then(response => {
-        if (response.ok) {
-          return response.blob();
-        }
-        throw new Error('Failed to fetch thumbnail');
-      })
-      .then(blob => {
-        const url = URL.createObjectURL(blob);
-        setThumbnailUrl(url);
-      })
-      .catch(error => {
-        console.error('Error fetching thumbnail:', error);
-        setThumbnailUrl(null);
-      })
-      .finally(() => {
-        setThumbnailLoading(false);
-      });
-    }
-
-    return () => {
-      if (thumbnailUrl) {
-        URL.revokeObjectURL(thumbnailUrl);
-      }
-    };
-  }, [isItemsWorld, selectedGUID, arenaSessionId]);
 
   return (
     <ScrollArea className="h-full">
