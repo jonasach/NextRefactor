@@ -56,11 +56,8 @@ export function FileOutput() {
         }
 
         const arrayBuffer = await response.arrayBuffer();
-        console.log('Fetched file size:', arrayBuffer.byteLength, 'bytes');
         const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
-        console.log('Created PDF blob:', blob.size, 'bytes');
         setPdfData(blob);
-        setPdfError(null);
       } catch (err) {
         console.error('Error fetching file content:', err);
         setFileError(err instanceof Error ? err.message : 'Failed to load file');
@@ -73,13 +70,10 @@ export function FileOutput() {
   }, [selectedGUID, arenaSessionId]);
 
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    console.log('PDF loaded successfully with', numPages, 'pages');
     setNumPages(numPages);
-    setPdfError(null);
   };
 
   const onDocumentLoadError = (error: Error) => {
-    console.error('PDF load error:', error);
     setPdfError(error.message);
   };
 
