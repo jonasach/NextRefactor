@@ -13,7 +13,7 @@ interface ArenaListItem {
   name: string;
   title?: string;
   status?: string;
-  category?: string;
+  category?: string | { guid: string; name: string };
 }
 
 export function ListNav() {
@@ -131,7 +131,7 @@ export function ListNav() {
                     
                     {item.category && (
                       <p className="text-xs text-muted-foreground">
-                        {item.category}
+                        {typeof item.category === 'string' ? item.category : item.category.name || 'Category'}
                       </p>
                     )}
                   </div>
