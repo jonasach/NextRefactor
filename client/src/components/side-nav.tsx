@@ -61,10 +61,22 @@ export function SideNav() {
     const loadArenaWorlds = async () => {
       try {
         const response = await fetch('/arenaworlds.json');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
         const data = await response.json();
-        setMenuItems(data);
+        console.log('Loaded Arena worlds:', data);
+        
+        // Ensure data is an array and has the expected structure
+        if (Array.isArray(data)) {
+          setMenuItems(data);
+        } else {
+          console.error('Arena worlds data is not an array:', data);
+          setMenuItems([]);
+        }
       } catch (error) {
         console.error('Failed to load Arena worlds configuration:', error);
+        setMenuItems([]);
       }
     };
 
@@ -131,6 +143,12 @@ export function SideNav() {
   };
 
   const renderMenuItem = (item: ArenaWorld, level = 0) => {
+    // Safety check for required fields
+    if (!item || !item.label || !item.id) {
+      console.warn('Invalid menu item:', item);
+      return null;
+    }
+    
     const IconComponent = getIcon(item.icon);
     const isOpen = openItems[item.id];
     const hasChildren = item.children && item.children.length > 0;
@@ -144,7 +162,7 @@ export function SideNav() {
                 variant="ghost"
                 className="w-full justify-start h-9 px-3"
                 onClick={() => handleItemClick(item)}
-                data-testid={`button-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+                data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
               >
                 <div className="flex items-center w-full">
                   <IconComponent className="h-4 w-4 mr-3 flex-shrink-0" />
@@ -166,7 +184,7 @@ export function SideNav() {
             variant="ghost"
             className="w-full justify-start h-9 px-3"
             onClick={() => handleItemClick(item)}
-            data-testid={`button-nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+            data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
           >
             <IconComponent className="h-4 w-4 mr-3 flex-shrink-0" />
             <span className="flex-1 text-left">{item.label}</span>

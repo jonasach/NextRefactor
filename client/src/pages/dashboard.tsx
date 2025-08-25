@@ -1,28 +1,24 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import Header from "../components/layout/header";
-import Sidebar from "../components/layout/sidebar";
-import ObjectList from "../components/object-list";
-import ObjectDetail from "../components/object-detail";
-import PDFViewerModal from "../components/pdf-viewer-modal";
-import ActionModal from "../components/action-modal";
-import type { PlmObject, User } from "@shared/schema";
+import { Card } from "@/components/ui/card";
+import { SideNav } from "@/components/side-nav";
+import { ListNav } from "@/components/list-nav";
+import { MainBody } from "@/components/main-body";
+import { TopNav } from "@/components/top-nav";
+import { useArena } from "@/contexts/arena-context";
+import { cn } from "@/lib/utils";
+import type { User } from "@shared/schema";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<User | null>(null);
-  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [actionModalOpen, setActionModalOpen] = useState(false);
-  const [pdfModalOpen, setPdfModalOpen] = useState(false);
-  const [currentPdfUrl, setCurrentPdfUrl] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filters, setFilters] = useState({
-    active: true,
-    draft: false,
-    archived: false,
-  });
+  
+  const { 
+    showSideNav, 
+    showListNav, 
+    showMainBody, 
+    arenaSessionId 
+  } = useArena();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -33,117 +29,62 @@ export default function Dashboard() {
     setUser(JSON.parse(storedUser));
   }, [setLocation]);
 
-  const { data: objects = [], isLoading, error } = useQuery<PlmObject[]>({
-    queryKey: ["/api/objects"],
-    enabled: !!user,
-  });
-
-  const selectedObject = selectedObjectId ? objects.find(obj => obj.id === selectedObjectId) || null : null;
-
-  // Set first object as selected by default
-  useEffect(() => {
-    if (objects.length > 0 && !selectedObjectId) {
-      setSelectedObjectId(objects[0].id);
-    }
-  }, [objects, selectedObjectId]);
-
-  const filteredObjects = objects.filter(obj => {
-    // Apply search filter
-    if (searchQuery && !obj.name.toLowerCase().includes(searchQuery.toLowerCase())) {
-      return false;
-    }
-    
-    // Apply status filters
-    if (filters.active && obj.status === "Active") return true;
-    if (filters.draft && obj.status === "Draft") return true;
-    if (filters.archived && obj.status === "Archived") return true;
-    
-    // If no filters are active, show all
-    if (!filters.active && !filters.draft && !filters.archived) return true;
-    
-    return false;
-  });
-
   const handleLogout = () => {
     localStorage.removeItem("user");
     setLocation("/arena-login");
   };
 
-  const handleOpenPDF = (url: string) => {
-    setCurrentPdfUrl(url);
-    setPdfModalOpen(true);
-  };
-
-  if (!user) {
-    return <div className="min-h-screen bg-ms-bg" />;
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-ms-bg flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-ms-text mb-2">Error loading data</h2>
-          <p className="text-gray-600">Please try refreshing the page</p>
-        </div>
-      </div>
-    );
+  if (!user || !arenaSessionId) {
+    return <div className="min-h-screen bg-background" />;
   }
 
   return (
-    <div className="h-screen flex flex-col bg-ms-bg overflow-hidden">
-      <Header
-        user={user}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSidebarToggle={() => setSidebarOpen(!sidebarOpen)}
-        onLogout={handleLogout}
-        data-testid="header-main"
-      />
+    <div className="min-h-screen bg-background flex flex-col">
+      {/* Top Navigation */}
+      <TopNav />
       
+      {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
-        <Sidebar
-          isOpen={sidebarOpen}
-          filters={filters}
-          onFiltersChange={setFilters}
-          objectCounts={{
-            active: objects.filter(obj => obj.status === "Active").length,
-            draft: objects.filter(obj => obj.status === "Draft").length,
-            archived: objects.filter(obj => obj.status === "Archived").length,
-          }}
-          data-testid="sidebar-main"
-        />
-        
-        <div className="flex-1 flex overflow-hidden">
-          <ObjectList
-            objects={filteredObjects}
-            selectedObjectId={selectedObjectId}
-            onSelectObject={setSelectedObjectId}
-            isLoading={isLoading}
-            data-testid="object-list"
-          />
-          
-          <ObjectDetail
-            object={selectedObject}
-            onOpenActionModal={() => setActionModalOpen(true)}
-            onOpenPDF={handleOpenPDF}
-            data-testid="object-detail"
-          />
+        {/* Side Navigation - Arena Navigation Menu */}
+        <div className={cn(
+          "transition-all duration-300 ease-in-out border-r bg-card",
+          showSideNav ? "w-64" : "w-0 overflow-hidden"
+        )}>
+          {showSideNav && <SideNav />}
         </div>
+
+        {/* List Navigation - Arena Object Lists */}
+        <div className={cn(
+          "transition-all duration-300 ease-in-out border-r bg-card",
+          showListNav ? "w-80" : "w-0 overflow-hidden"
+        )}>
+          {showListNav && <ListNav />}
+        </div>
+
+        {/* Main Body - Arena Object Details */}
+        <div className={cn(
+          "flex-1 transition-all duration-300 ease-in-out",
+          showMainBody ? "flex" : "hidden"
+        )}>
+          {showMainBody && <MainBody />}
+        </div>
+
+        {/* Default view when nothing is selected */}
+        {!showMainBody && !showListNav && (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <h1 className="text-3xl font-bold mb-4">Arena PLM</h1>
+              <p className="text-muted-foreground mb-8">Select an item from the navigation to get started</p>
+              <Card className="p-6 max-w-md">
+                <h2 className="text-xl font-semibold mb-4">Welcome</h2>
+                <p className="text-muted-foreground">
+                  Use the navigation panel to explore your Arena PLM data including items, files, changes, and quality processes.
+                </p>
+              </Card>
+            </div>
+          </div>
+        )}
       </div>
-
-      <ActionModal
-        isOpen={actionModalOpen}
-        onClose={() => setActionModalOpen(false)}
-        object={selectedObject}
-        data-testid="action-modal"
-      />
-
-      <PDFViewerModal
-        isOpen={pdfModalOpen}
-        onClose={() => setPdfModalOpen(false)}
-        pdfUrl={currentPdfUrl}
-        data-testid="pdf-modal"
-      />
     </div>
   );
 }
