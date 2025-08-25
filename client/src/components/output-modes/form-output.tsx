@@ -10,8 +10,7 @@ import { useArena } from '@/contexts/arena-context';
 export function FormOutput() {
   const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet } = useArena();
   
-  // Check if this is an Items world to show thumbnail
-  const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
+  // All hooks must be declared at the top in consistent order
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [thumbnailLoading, setThumbnailLoading] = useState(false);
 
@@ -80,6 +79,9 @@ export function FormOutput() {
       </div>
     );
   }
+
+  // Check if this is an Items world to show thumbnail
+  const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
 
   // Fetch thumbnail for Items world
   React.useEffect(() => {
