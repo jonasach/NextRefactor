@@ -37,8 +37,19 @@ interface ArenaProviderProps {
 export function ArenaProvider({ children }: ArenaProviderProps) {
   const queryClient = useQueryClient();
   
-  // Arena state
-  const [arenaSessionId, setArenaSessionId] = useState<string | null>(null);
+  // Arena state - initialize from localStorage if available
+  const [arenaSessionId, setArenaSessionId] = useState<string | null>(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      try {
+        const user = JSON.parse(storedUser);
+        return user.arenaSessionId || null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
   const [selectedItemWorld, setSelectedItemWorld] = useState<any | null>(null);
   const [selectedGUID, setSelectedGUID] = useState<string | null>(null);
   const [showSettingsNav, setShowSettingsNav] = useState(false);
@@ -65,6 +76,16 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
 
       const data = await response.json();
       setArenaSessionId(data.arenaSessionId);
+      
+      // Store Arena session info in localStorage for dashboard compatibility
+      const arenaUser = {
+        id: 'arena-user',
+        name: 'Arena User',
+        email: credentials.email,
+        arenaSessionId: data.arenaSessionId
+      };
+      localStorage.setItem('user', JSON.stringify(arenaUser));
+      
       return data;
     },
     onSuccess: () => {
@@ -92,6 +113,9 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
       setArenaSessionId(null);
       setSelectedItemWorld(null);
       setSelectedGUID(null);
+      
+      // Clear localStorage
+      localStorage.removeItem('user');
     },
     onSuccess: () => {
       queryClient.clear();
