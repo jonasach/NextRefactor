@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { loginSchema, insertPlmObjectSchema, insertDocumentSchema, arenaLoginSchema } from "@shared/schema";
 import { z } from "zod";
+import { analyzePDFContent } from "./anthropic";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -317,6 +318,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(response.status).json(data);
     } catch (error) {
       res.status(500).json({ message: "Arena logout failed" });
+    }
+  });
+
+  // AI-powered PDF analysis endpoint
+  app.post("/api/analyze-pdf", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const { guid } = req.body;
+
+      if (!arenaSessionId || !guid) {
+        return res.status(400).json({ message: 'Session ID and GUID are required' });
+      }
+
+      if (!process.env.ANTHROPIC_API_KEY) {
+        return res.status(500).json({ message: 'AI analysis service not configured' });
+      }
+
+      // Fetch PDF content from Arena API
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/files/${guid}/content`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      if (!response.ok) {
+        return res.status(response.status).json({ message: 'Failed to fetch PDF content' });
+      }
+
+      const buffer = await response.arrayBuffer();
+      
+      // Extract text from PDF using dynamic import to avoid initialization issues
+      const { default: pdfParse } = await import('pdf-parse');
+      const pdfData = await pdfParse(Buffer.from(buffer));
+      const pdfText = pdfData.text;
+
+      if (!pdfText || pdfText.trim().length < 10) {
+        return res.status(400).json({ 
+          message: 'PDF appears to be empty or contains no readable text' 
+        });
+      }
+
+      // Analyze PDF content using AI
+      const analysis = await analyzePDFContent(pdfText);
+      
+      res.json({
+        success: true,
+        analysis,
+        textLength: pdfText.length,
+        pageCount: pdfData.numpages
+      });
+
+    } catch (error) {
+      console.error("PDF analysis error:", error);
+      res.status(500).json({ 
+        message: "PDF analysis failed", 
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 

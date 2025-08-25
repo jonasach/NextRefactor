@@ -8,11 +8,20 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Download, FileText, File, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
+import { Download, FileText, File, Calendar, ChevronDown, ChevronUp, Sparkles, Brain, Lightbulb, CheckCircle } from 'lucide-react';
 import { FaFileAlt, FaInfo, FaClock } from 'react-icons/fa';
 import { useArena } from '@/contexts/arena-context';
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
+
+// Types for AI Analysis
+interface AIAnalysisResult {
+  summary: string;
+  documentType: string;
+  keyInsights: string[];
+  actionItems: string[];
+  confidence: number;
+}
 
 // Set up PDF.js worker - using local copy to avoid CDN issues
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
@@ -24,6 +33,9 @@ export function FileOutput() {
   const [fileError, setFileError] = useState<string | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [isMetadataOpen, setIsMetadataOpen] = useState(false);
+  const [aiAnalysis, setAiAnalysis] = useState<AIAnalysisResult | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
   
   const { selectedGUID, arenaSessionId, arenaGet } = useArena();
 
@@ -78,6 +90,37 @@ export function FileOutput() {
 
   const onDocumentLoadError = (error: Error) => {
     setPdfError(error.message);
+  };
+
+  const analyzeDocument = async () => {
+    if (!selectedGUID || !arenaSessionId || isAnalyzing) return;
+
+    setIsAnalyzing(true);
+    setAnalysisError(null);
+
+    try {
+      const response = await fetch('/api/analyze-pdf', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena-session-id': arenaSessionId,
+        },
+        body: JSON.stringify({ guid: selectedGUID }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Analysis failed');
+      }
+
+      const result = await response.json();
+      setAiAnalysis(result.analysis);
+    } catch (error) {
+      console.error('AI analysis error:', error);
+      setAnalysisError(error instanceof Error ? error.message : 'Analysis failed');
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   const handleDownload = () => {
@@ -233,7 +276,7 @@ export function FileOutput() {
               <Separator className="bg-blue-200" />
               
               {/* Metadata Cards - Now Collapsible */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* File Information */}
                 <Card className="border-blue-200 bg-white/70 backdrop-blur">
                   <CardHeader className="pb-3">
@@ -305,6 +348,124 @@ export function FileOutput() {
                       <div className="flex justify-between">
                         <span className="font-medium text-blue-700">Modified:</span>
                         <span className="text-blue-600">{new Date(itemData.lastModifiedDateTime).toLocaleDateString()}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* AI Analysis Panel */}
+                <Card className="border-purple-200 bg-white/70 backdrop-blur md:col-span-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-bold text-blue-800 flex items-center justify-between">
+                      <div className="flex items-center">
+                        <div className="h-6 w-6 rounded bg-purple-100 flex items-center justify-center mr-2">
+                          <Brain className="h-3 w-3 text-purple-600" />
+                        </div>
+                        AI Analysis
+                      </div>
+                      <Button
+                        onClick={analyzeDocument}
+                        disabled={isAnalyzing || !pdfData}
+                        size="sm"
+                        className="bg-purple-600 hover:bg-purple-700 text-white"
+                        data-testid="button-analyze-pdf"
+                      >
+                        {isAnalyzing ? (
+                          <div className="flex items-center">
+                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
+                            Analyzing...
+                          </div>
+                        ) : (
+                          <div className="flex items-center">
+                            <Sparkles className="h-3 w-3 mr-2" />
+                            Analyze
+                          </div>
+                        )}
+                      </Button>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 text-sm">
+                    {analysisError && (
+                      <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                        <p className="text-red-700 text-xs">{analysisError}</p>
+                      </div>
+                    )}
+                    
+                    {!aiAnalysis && !analysisError && !isAnalyzing && (
+                      <div className="text-center py-4">
+                        <Brain className="h-8 w-8 mx-auto text-purple-400 mb-2" />
+                        <p className="text-purple-600 font-medium">Click "Analyze" to get AI insights</p>
+                        <p className="text-xs text-gray-500 mt-1">Document summary, key insights & action items</p>
+                      </div>
+                    )}
+                    
+                    {aiAnalysis && (
+                      <div className="space-y-4">
+                        {/* Document Type */}
+                        <div>
+                          <div className="flex items-center mb-2">
+                            <FileText className="h-3 w-3 text-purple-600 mr-1" />
+                            <span className="font-medium text-purple-700 text-xs">Document Type</span>
+                          </div>
+                          <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-300 text-xs">
+                            {aiAnalysis.documentType}
+                          </Badge>
+                        </div>
+
+                        {/* Summary */}
+                        <div>
+                          <div className="flex items-center mb-2">
+                            <File className="h-3 w-3 text-blue-600 mr-1" />
+                            <span className="font-medium text-blue-700 text-xs">Summary</span>
+                          </div>
+                          <p className="text-blue-600 text-xs leading-relaxed">{aiAnalysis.summary}</p>
+                        </div>
+
+                        {/* Key Insights */}
+                        {aiAnalysis.keyInsights && aiAnalysis.keyInsights.length > 0 && (
+                          <div>
+                            <div className="flex items-center mb-2">
+                              <Lightbulb className="h-3 w-3 text-yellow-600 mr-1" />
+                              <span className="font-medium text-yellow-700 text-xs">Key Insights</span>
+                            </div>
+                            <ul className="space-y-1">
+                              {aiAnalysis.keyInsights.slice(0, 3).map((insight, index) => (
+                                <li key={index} className="text-xs text-yellow-600 flex items-start">
+                                  <span className="inline-block w-1 h-1 bg-yellow-400 rounded-full mt-2 mr-2 flex-shrink-0"></span>
+                                  <span className="leading-relaxed">{insight}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {/* Action Items */}
+                        {aiAnalysis.actionItems && aiAnalysis.actionItems.length > 0 && (
+                          <div>
+                            <div className="flex items-center mb-2">
+                              <CheckCircle className="h-3 w-3 text-green-600 mr-1" />
+                              <span className="font-medium text-green-700 text-xs">Action Items</span>
+                            </div>
+                            <ul className="space-y-1">
+                              {aiAnalysis.actionItems.slice(0, 3).map((item, index) => (
+                                <li key={index} className="text-xs text-green-600 flex items-start">
+                                  <CheckCircle className="h-2 w-2 mt-1 mr-2 flex-shrink-0" />
+                                  <span className="leading-relaxed">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {/* Confidence Score */}
+                        <div className="pt-2 border-t border-purple-100">
+                          <div className="flex justify-between items-center">
+                            <span className="text-xs font-medium text-purple-700">Analysis Confidence:</span>
+                            <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-300 text-xs">
+                              {Math.round((aiAnalysis.confidence || 0) * 100)}%
+                            </Badge>
+                          </div>
+                        </div>
                       </div>
                     )}
                   </CardContent>
