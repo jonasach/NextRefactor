@@ -75,9 +75,8 @@ export function ListNav() {
         )}
       </div>
       
-      <div className="flex-1 overflow-hidden">
-        <ScrollArea className="h-full">
-          <div className="p-4 space-y-2">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
+        <div className="p-4 space-y-2">
             {isLoading && (
             <>
               {Array.from({ length: 5 }).map((_, i) => (
@@ -140,8 +139,7 @@ export function ListNav() {
               ))}
             </>
             )}
-          </div>
-        </ScrollArea>
+        </div>
       </div>
     </div>
   );
