@@ -75,9 +75,10 @@ export function ListNav() {
         )}
       </div>
       
-      <ScrollArea className="flex-1">
-        <div className="p-4 space-y-2">
-          {isLoading && (
+      <div className="flex-1 overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="p-4 space-y-2">
+            {isLoading && (
             <>
               {Array.from({ length: 5 }).map((_, i) => (
                 <Card key={i} className="p-3">
@@ -138,9 +139,10 @@ export function ListNav() {
                 </Card>
               ))}
             </>
-          )}
-        </div>
-      </ScrollArea>
+            )}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }
