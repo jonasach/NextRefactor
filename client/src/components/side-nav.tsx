@@ -4,14 +4,22 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { 
-  FileText, 
-  Database, 
-  GitBranch, 
-  BarChart3, 
-  Globe,
-  Folder,
-  Settings
-} from 'lucide-react';
+  FaDatabase, 
+  FaFileAlt, 
+  FaExchangeAlt, 
+  FaChartBar, 
+  FaCog,
+  FaGlobe,
+  FaFolder,
+  FaBoxes
+} from 'react-icons/fa';
+import { 
+  MdInventory, 
+  MdSettings, 
+  MdDescription,
+  MdOutlineChangeCircle,
+  MdVerifiedUser
+} from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 import { cn } from '@/lib/utils';
 
@@ -30,18 +38,18 @@ interface ArenaWorld {
   children?: ArenaWorld[];
 }
 
-const getIcon = (iconName: string) => {
-  const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
-    'FcGenealogy': Database,
-    'FcDocument': FileText,
-    'FcBiohazard': GitBranch,
-    'FcProcess': Settings,
-    'FcBarChart': BarChart3,
-    'FcGlobe': Globe,
-    'FcFolder': Folder,
+const getIconWithColor = (iconName: string) => {
+  const iconMap: Record<string, { icon: React.ComponentType<{ className?: string }>, color: string, bgColor: string }> = {
+    'FcGenealogy': { icon: MdInventory, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    'FcDocument': { icon: FaFileAlt, color: 'text-green-600', bgColor: 'bg-green-100' },
+    'FcBiohazard': { icon: MdOutlineChangeCircle, color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    'FcProcess': { icon: MdVerifiedUser, color: 'text-purple-600', bgColor: 'bg-purple-100' },
+    'FcBarChart': { icon: FaChartBar, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
+    'FcGlobe': { icon: FaGlobe, color: 'text-teal-600', bgColor: 'bg-teal-100' },
+    'FcFolder': { icon: FaFolder, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
   };
   
-  return iconMap[iconName] || FileText;
+  return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600', bgColor: 'bg-gray-100' };
 };
 
 export function SideNav() {
@@ -149,7 +157,7 @@ export function SideNav() {
       return null;
     }
     
-    const IconComponent = getIcon(item.icon);
+    const { icon: IconComponent, color: iconColor, bgColor } = getIconWithColor(item.icon);
     const isOpen = openItems[item.id];
     const hasChildren = item.children && item.children.length > 0;
 
@@ -160,17 +168,19 @@ export function SideNav() {
             <CollapsibleTrigger asChild>
               <Button
                 variant="ghost"
-                className="w-full justify-start h-9 px-3"
+                className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50"
                 onClick={() => handleItemClick(item)}
                 data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
               >
-                <div className="flex items-center w-full">
-                  <IconComponent className="h-4 w-4 mr-3 flex-shrink-0" />
-                  <span className="flex-1 text-left">{item.label}</span>
+                <div className="flex items-center w-full gap-3">
+                  <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
+                    <IconComponent className={`h-4 w-4 ${iconColor}`} />
+                  </div>
+                  <span className="flex-1 text-left font-medium text-blue-700">{item.label}</span>
                   {isOpen ? (
-                    <ChevronDown className="h-4 w-4 flex-shrink-0" />
+                    <ChevronDown className="h-4 w-4 flex-shrink-0 text-blue-500" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 flex-shrink-0" />
+                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-blue-500" />
                   )}
                 </div>
               </Button>
@@ -182,12 +192,16 @@ export function SideNav() {
         ) : (
           <Button
             variant="ghost"
-            className="w-full justify-start h-9 px-3"
+            className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50"
             onClick={() => handleItemClick(item)}
             data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
           >
-            <IconComponent className="h-4 w-4 mr-3 flex-shrink-0" />
-            <span className="flex-1 text-left">{item.label}</span>
+            <div className="flex items-center w-full gap-3">
+              <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
+                <IconComponent className={`h-4 w-4 ${iconColor}`} />
+              </div>
+              <span className="flex-1 text-left font-medium text-blue-700">{item.label}</span>
+            </div>
           </Button>
         )}
       </div>
@@ -196,13 +210,14 @@ export function SideNav() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="p-4 border-b flex-shrink-0">
-        <h2 className="text-lg font-semibold">Arena PLM</h2>
+      <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <h2 className="text-lg font-bold text-blue-800">Navigation</h2>
+        <p className="text-xs text-blue-600 mt-1">Product Lifecycle Management</p>
       </div>
       
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
-          <div className="p-4 space-y-1">
+          <div className="p-4 space-y-2">
             {menuItems.map(item => renderMenuItem(item))}
           </div>
         </ScrollArea>

@@ -37,14 +37,22 @@
   --sidebar-border: hsl(205.0000 25.0000% 90.5882%);
   --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
   
-  /* Microsoft color palette */
+  /* Microsoft Outlook color palette */
   --ms-blue: hsl(207 100% 42%);
   --ms-blue-dark: hsl(207 100% 38%);
+  --ms-blue-light: hsl(207 100% 47%);
+  --ms-blue-hover: hsl(207 100% 52%);
   --ms-bg: hsl(45 18% 94%);
   --ms-surface: hsl(0 0% 100%);
   --ms-border: hsl(24 8% 88%);
   --ms-text: hsl(24 6% 20%);
   --ms-accent: hsl(207 100% 47%);
+  --ms-ribbon: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 14% 97%) 100%);
+  --ms-ribbon-border: hsl(220 10% 85%);
+  --outlook-green: hsl(120 73% 35%);
+  --outlook-orange: hsl(31 100% 45%);
+  --outlook-purple: hsl(258 89% 58%);
+  --outlook-red: hsl(355 85% 55%);
   
   --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-serif: Georgia, serif;
@@ -145,6 +153,30 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #111827;
   }
+
+  /* Outlook-style ribbon toolbar */
+  .outlook-ribbon {
+    background: var(--ms-ribbon);
+    border-bottom: 1px solid var(--ms-ribbon-border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* Navigation item styling */
+  .nav-item-blue {
+    color: var(--ms-blue);
+  }
+
+  .nav-item-blue:hover {
+    color: var(--ms-blue-hover);
+    background-color: rgba(30, 144, 255, 0.1);
+  }
+
+  /* Colorful icon backgrounds */
+  .icon-bg-blue { background-color: var(--ms-blue); }
+  .icon-bg-green { background-color: var(--outlook-green); }
+  .icon-bg-orange { background-color: var(--outlook-orange); }
+  .icon-bg-purple { background-color: var(--outlook-purple); }
+  .icon-bg-red { background-color: var(--outlook-red); }
   
   .bg-ms-blue-dark {
     background-color: var(--ms-blue-dark);

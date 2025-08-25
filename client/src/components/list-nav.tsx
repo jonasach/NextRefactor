@@ -54,11 +54,19 @@ export function ListNav() {
   if (!selectedItemWorld) {
     return (
       <div className="h-full flex flex-col overflow-hidden">
-        <div className="p-4 border-b flex-shrink-0">
-          <h3 className="text-lg font-semibold">Object List</h3>
+        <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+          <h3 className="text-lg font-bold text-blue-800">Object List</h3>
         </div>
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-muted-foreground">Select an item from navigation</p>
+          <div className="text-center">
+            <div className="h-16 w-16 rounded-full bg-blue-100 flex items-center justify-center mx-auto mb-3">
+              <svg className="h-8 w-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p className="text-blue-600 font-medium">Select an item from navigation</p>
+            <p className="text-blue-400 text-sm mt-1">Choose a category to view available items</p>
+          </div>
         </div>
       </div>
     );
@@ -66,12 +74,15 @@ export function ListNav() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="p-4 border-b flex-shrink-0">
-        <h3 className="text-lg font-semibold">{selectedItemWorld.label}</h3>
+      <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <h3 className="text-lg font-bold text-blue-800">{selectedItemWorld.label}</h3>
         {arenaData && (
-          <p className="text-sm text-muted-foreground">
-            {arenaData.count || 0} items
-          </p>
+          <div className="flex items-center gap-2 mt-2">
+            <div className="h-2 w-2 rounded-full bg-blue-500"></div>
+            <p className="text-sm font-medium text-blue-600">
+              {arenaData.count || 0} items available
+            </p>
+          </div>
         )}
       </div>
       
@@ -106,8 +117,8 @@ export function ListNav() {
                 <Card
                   key={item.guid}
                   className={cn(
-                    "p-3 cursor-pointer transition-colors hover:bg-accent",
-                    selectedGUID === item.guid && "border-primary bg-accent"
+                    "p-3 cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-md",
+                    selectedGUID === item.guid && "border-blue-500 bg-blue-50 shadow-md"
                   )}
                   onClick={() => handleItemSelect(item)}
                   data-testid={`card-list-item-${item.number || item.guid}`}
@@ -115,10 +126,10 @@ export function ListNav() {
                   <div className="space-y-2">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-sm font-medium line-clamp-2">
+                        <h4 className="text-sm font-semibold text-blue-800 line-clamp-2">
                           {selectedItemWorld.arenaListName === 'number' ? item.number : item.name}
                         </h4>
-                        <p className="text-xs text-muted-foreground line-clamp-1">
+                        <p className="text-xs font-medium text-blue-600 line-clamp-1">
                           {selectedItemWorld.arenaListNumber === 'name' ? item.name : item.title || item.number}
                         </p>
                       </div>
