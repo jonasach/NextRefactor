@@ -1,15 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Document, Page, pdfjs } from 'react-pdf';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Download, FileText, File, Calendar } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
+import 'react-pdf/dist/esm/Page/TextLayer.css';
+import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
+
+// Set up PDF.js worker
+pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
 
 export function FileOutput() {
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfData, setPdfData] = useState<Blob | null>(null);
+  const [numPages, setNumPages] = useState<number | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   
@@ -46,9 +54,9 @@ export function FileOutput() {
           throw new Error('Failed to fetch file content');
         }
 
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        setPdfUrl(url);
+        const arrayBuffer = await response.arrayBuffer();
+        const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
+        setPdfData(blob);
       } catch (err) {
         console.error('Error fetching file content:', err);
         setFileError(err instanceof Error ? err.message : 'Failed to load file');
@@ -58,23 +66,22 @@ export function FileOutput() {
     };
 
     fetchFileContent();
-
-    // Cleanup URL when component unmounts or dependencies change
-    return () => {
-      if (pdfUrl) {
-        URL.revokeObjectURL(pdfUrl);
-      }
-    };
   }, [selectedGUID, arenaSessionId]);
 
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+  };
+
   const handleDownload = () => {
-    if (pdfUrl) {
+    if (pdfData) {
+      const url = URL.createObjectURL(pdfData);
       const link = document.createElement('a');
-      link.href = pdfUrl;
+      link.href = url;
       link.download = `file-${selectedGUID}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
   };
 
@@ -183,7 +190,7 @@ export function FileOutput() {
                 variant="outline"
                 size="sm"
                 onClick={handleDownload}
-                disabled={!pdfUrl}
+                disabled={!pdfData}
                 data-testid="button-download"
               >
                 <Download className="h-4 w-4 mr-2" />
@@ -278,20 +285,25 @@ export function FileOutput() {
 
       {/* File Viewer */}
       <div className="flex-1 overflow-hidden">
-        {pdfUrl ? (
-          <iframe
-            src={pdfUrl}
-            className="w-full h-full border-0"
-            title="PDF Viewer"
-            data-testid="iframe-pdf-viewer"
-          >
-            <p>
-              Your browser does not support PDFs. 
-              <Button variant="link" onClick={handleDownload} className="p-0 ml-1">
-                Download the PDF
-              </Button>
-            </p>
-          </iframe>
+        {pdfData ? (
+          <ScrollArea className="h-full">
+            <div className="p-4">
+              <Document
+                file={pdfData}
+                onLoadSuccess={onDocumentLoadSuccess}
+                className="flex flex-col items-center space-y-4"
+              >
+                {numPages && Array.from(new Array(numPages), (el, index) => (
+                  <Page
+                    key={`page_${index + 1}`}
+                    pageNumber={index + 1}
+                    width={Math.min(800, window.innerWidth * 0.8)}
+                    className="shadow-lg border border-gray-200 rounded-lg"
+                  />
+                ))}
+              </Document>
+            </div>
+          </ScrollArea>
         ) : (
           <div className="h-full flex items-center justify-center bg-muted/10">
             <div className="text-center space-y-4">
