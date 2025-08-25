@@ -26,11 +26,17 @@ export default function ObjectList({ objects, selectedObjectId, onSelectObject, 
     }
   };
 
-  const formatModifiedTime = (date: Date | null) => {
+  const formatModifiedTime = (date: Date | string | null) => {
     if (!date) return "Unknown";
     
+    // Convert to Date object if it's a string
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    
+    // Check if we have a valid date
+    if (isNaN(dateObj.getTime())) return "Unknown";
+    
     const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
+    const diffMs = now.getTime() - dateObj.getTime();
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffHours / 24);
     
@@ -38,7 +44,7 @@ export default function ObjectList({ objects, selectedObjectId, onSelectObject, 
     if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
     if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
     
-    return date.toLocaleDateString();
+    return dateObj.toLocaleDateString();
   };
 
   return (
