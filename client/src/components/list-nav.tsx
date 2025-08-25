@@ -75,8 +75,8 @@ export function ListNav() {
         )}
       </div>
       
-      <div className="flex-1 overflow-y-scroll overflow-x-hidden custom-scrollbar" style={{minHeight: '400px'}}>
-        <div className="p-4 space-y-2" style={{minHeight: '500px'}}>
+      <div className="flex-1 overflow-y-scroll overflow-x-hidden custom-scrollbar" style={{maxHeight: '70vh'}}>
+        <div className="p-4 space-y-2">
             {isLoading && (
             <>
               {Array.from({ length: 5 }).map((_, i) => (
