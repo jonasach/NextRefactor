@@ -5,7 +5,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { FaBox, FaInfo, FaCog, FaUser, FaCalendar } from 'react-icons/fa';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Button } from '@/components/ui/button';
+import { FaBox, FaInfo, FaCog, FaUser, FaCalendar, FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import { MdInventory } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 
@@ -15,6 +17,7 @@ export function FormOutput() {
   // All hooks must be declared at the top in consistent order
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [thumbnailLoading, setThumbnailLoading] = useState(false);
+  const [isDebugOpen, setIsDebugOpen] = useState(false);
 
   const { data: itemData, isLoading, error } = useQuery({
     queryKey: ['arena-item-detail', selectedGUID, selectedItemWorld?.arenaEndPoint],
@@ -298,18 +301,31 @@ export function FormOutput() {
           </Card>
         )}
 
-        {/* Raw Data (for debugging) */}
+        {/* Raw Data (for debugging) - Collapsible */}
         {process.env.NODE_ENV === 'development' && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Raw Data (Debug)</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <pre className="text-xs overflow-auto bg-muted p-4 rounded">
-                {JSON.stringify(itemData, null, 2)}
-              </pre>
-            </CardContent>
-          </Card>
+          <Collapsible open={isDebugOpen} onOpenChange={setIsDebugOpen}>
+            <Card>
+              <CardHeader>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" className="w-full justify-between p-0 h-auto">
+                    <CardTitle className="text-lg">Raw Data (Debug)</CardTitle>
+                    {isDebugOpen ? (
+                      <FaChevronDown className="h-4 w-4" />
+                    ) : (
+                      <FaChevronRight className="h-4 w-4" />
+                    )}
+                  </Button>
+                </CollapsibleTrigger>
+              </CardHeader>
+              <CollapsibleContent>
+                <CardContent>
+                  <pre className="text-xs overflow-auto bg-muted p-4 rounded max-h-96">
+                    {JSON.stringify(itemData, null, 2)}
+                  </pre>
+                </CardContent>
+              </CollapsibleContent>
+            </Card>
+          </Collapsible>
         )}
       </div>
     </ScrollArea>
