@@ -239,6 +239,72 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     setDropZoneDate(null);
   };
 
+  // Bulk create events function (for testing/demo purposes)
+  const createBulkEvents = async () => {
+    if (!templateGuid) return;
+    
+    const events = [
+      { name: "Design Review", description: "Initial design review session", date: "2025-08-15" },
+      { name: "Quality Audit", description: "Monthly quality audit process", date: "2025-08-18" },
+      { name: "Safety Check", description: "Safety compliance verification", date: "2025-08-22" },
+      { name: "Product Testing", description: "Final product testing phase", date: "2025-08-25" },
+      { name: "Documentation Review", description: "Review all project documentation", date: "2025-08-28" },
+      { name: "Client Presentation", description: "Present findings to client", date: "2025-09-02" },
+      { name: "Process Validation", description: "Validate manufacturing process", date: "2025-09-05" },
+      { name: "Compliance Check", description: "Regulatory compliance verification", date: "2025-09-08" }
+    ];
+
+    try {
+      for (const event of events) {
+        const newEvent = {
+          description: event.description,
+          name: event.name,
+          owner: {
+            guid: "YG0JOCE7QS9SBUDWU63X"
+          },
+          template: {
+            guid: templateGuid,
+            numberFormat: templateData?.numberFormats?.[0] ? {
+              prefix: {
+                guid: templateData.numberFormats[0].prefixes?.[0]?.guid
+              }
+            } : undefined
+          },
+          type: "Critical",
+          targetCompletionDateTime: event.date
+        };
+
+        await arenaPost('qualityprocesses', newEvent);
+        console.log(`Created event: ${event.name}`);
+        
+        // Small delay between requests to avoid overwhelming the API
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      
+      // Refresh calendar after all events are created
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+      
+      alert('Successfully created 8 demo events!');
+      
+    } catch (error) {
+      console.error('Failed to create bulk events:', error);
+      alert('Failed to create some events. Check console for details.');
+    }
+  };
+
+  // Auto-create demo events when template loads (one-time only)
+  useEffect(() => {
+    if (templateGuid && templateData && !sessionStorage.getItem(`demo-created-${templateGuid}`)) {
+      sessionStorage.setItem(`demo-created-${templateGuid}`, 'true');
+      setTimeout(() => {
+        console.log('Creating demo events...');
+        createBulkEvents();
+      }, 2000);
+    }
+  }, [templateGuid, templateData]);
+
   // Create new event function
   const handleCreateEvent = async () => {
     if (!templateGuid || !selectedDate || !createFormData.name.trim()) {
