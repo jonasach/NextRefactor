@@ -635,7 +635,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             isDetailPanelOpen ? 'translate-x-0' : 'translate-x-full'
           }`}>
             {/* Header with Close Button */}
-            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 px-8 py-8 flex items-start justify-between z-10">
+            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 px-10 py-10 flex items-start justify-between z-10">
               <div className="flex-1 pr-4">
                 <h2 className="text-2xl font-bold text-blue-800 dark:text-blue-300 leading-tight">{selectedAudit.id}</h2>
               </div>
@@ -654,12 +654,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </div>
             
             {/* Content */}
-            <div className="overflow-y-auto h-full pb-24">
-              <div className="px-8 py-8">
+            <div className="overflow-y-auto h-full pb-32">
+              <div className="px-10 py-10">
                 {(() => {
                   const qualityProcess = getSelectedQualityProcess();
                   return (
-                    <div className="space-y-8">
+                    <div className="space-y-10">
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Title</label>
                         <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 font-medium leading-relaxed break-words">{selectedAudit.title}</p>
