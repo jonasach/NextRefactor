@@ -505,29 +505,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   };
 
   const renderCalendarContent = () => {
-    if (isLoading) {
-      return (
-        <div className="flex items-center justify-center h-full">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-blue-600">Loading quality processes...</p>
-          </div>
-        </div>
-      );
-    }
-    
-    if (error) {
-      return (
-        <div className="flex items-center justify-center h-full">
-          <div className="text-center text-red-600">
-            <AlertCircle className="h-8 w-8 mx-auto mb-4" />
-            <p>Error loading quality processes</p>
-            <p className="text-sm mt-2">{String(error)}</p>
-          </div>
-        </div>
-      );
-    }
-    
+    // Always show the calendar view, even when loading
     switch (viewMode) {
       case 'year': return renderYearView();
       case 'month': return renderMonthView();
