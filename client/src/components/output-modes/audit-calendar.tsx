@@ -449,8 +449,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       ];
     }
     
-    // Combine templates with dates - limit to 4 events
-    const events = eventTemplates.slice(0, 4).map((template, index) => ({
+    // Combine templates with dates - limit to number of dates we have (2 events)
+    const events = eventTemplates.slice(0, eventDates.length).map((template, index) => ({
       ...template,
       date: eventDates[index]
     }));
@@ -547,7 +547,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         queryKey: ['/api/arena/qualityprocesses', templateGuid] 
       });
       
-      alert(`Successfully created 4 demo events for ${format(currentDate, 'MMMM yyyy')}!`);
+      alert(`Successfully created ${events.length} demo events for ${format(currentDate, 'MMMM yyyy')}!`);
       
     } catch (error) {
       console.error('Failed to create bulk events:', error);
