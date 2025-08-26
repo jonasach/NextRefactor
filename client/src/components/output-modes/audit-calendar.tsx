@@ -532,7 +532,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   };
 
   return (
-    <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
+    <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 ${className}`}>
       {/* Header with navigation and view controls */}
       <div className="bg-white dark:bg-gray-900 border-b border-blue-200 dark:border-gray-600 p-4 shadow-sm">
         <div className="flex items-center justify-between mb-4">
