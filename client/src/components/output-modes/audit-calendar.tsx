@@ -250,7 +250,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       // Refresh the calendar data by invalidating the query
       queryClient.invalidateQueries({ 
-        queryKey: [`qualityprocesses?limit=400&template.guid=${templateGuid}`] 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
       });
       
     } catch (error) {
