@@ -683,7 +683,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       {getStatusIcon(audit.status)}
                       <span className="font-medium">{audit.id}</span>
                     </div>
-                    <div className="text-xs opacity-90 mt-1 truncate">{audit.title}</div>
+                    <div className="text-xs opacity-90 mt-1 truncate font-medium">{audit.name}</div>
+                    <div className="text-xs opacity-75 mt-0.5 truncate">{audit.title}</div>
                   </div>
                 ))}
               </div>
