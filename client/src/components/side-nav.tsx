@@ -70,7 +70,7 @@ export function SideNav() {
   useEffect(() => {
     const loadArenaWorlds = async () => {
       try {
-        const response = await fetch('/arenaworlds.json');
+        const response = await fetch(`/arenaworlds.json?v=${Date.now()}`);
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
