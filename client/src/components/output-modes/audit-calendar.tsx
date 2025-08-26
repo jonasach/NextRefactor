@@ -50,9 +50,55 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<typeof dummyAudits[0] | null>(null);
+  const [draggedAudit, setDraggedAudit] = useState<typeof dummyAudits[0] | null>(null);
+  const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
+  const [audits, setAudits] = useState(dummyAudits);
 
   const getAuditsForDate = (date: Date) => {
-    return dummyAudits.filter(audit => isSameDay(audit.dueDate, date));
+    return audits.filter(audit => isSameDay(audit.dueDate, date));
+  };
+
+  // Handle drag start
+  const handleDragStart = (audit: typeof dummyAudits[0], e: React.DragEvent) => {
+    setDraggedAudit(audit);
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', audit.id);
+  };
+
+  // Handle drag over
+  const handleDragOver = (date: Date, e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDropZoneDate(date);
+  };
+
+  // Handle drag leave
+  const handleDragLeave = () => {
+    setDropZoneDate(null);
+  };
+
+  // Handle drop
+  const handleDrop = (targetDate: Date, e: React.DragEvent) => {
+    e.preventDefault();
+    if (draggedAudit && !isSameDay(draggedAudit.dueDate, targetDate)) {
+      // Update the audit's due date
+      const updatedAudits = audits.map(audit => 
+        audit.id === draggedAudit.id 
+          ? { ...audit, dueDate: targetDate }
+          : audit
+      );
+      setAudits(updatedAudits);
+      // In a real app, you would save this to the backend
+      console.log(`Moved audit ${draggedAudit.id} to ${format(targetDate, 'yyyy-MM-dd')}`);
+    }
+    setDraggedAudit(null);
+    setDropZoneDate(null);
+  };
+
+  // Handle drag end
+  const handleDragEnd = () => {
+    setDraggedAudit(null);
+    setDropZoneDate(null);
   };
 
   const getStatusColor = (status: string) => {
@@ -162,7 +208,12 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
               key={day.toISOString()}
               className={`p-2 min-h-[80px] border border-gray-200 ${
                 isCurrentMonth ? 'bg-white' : 'bg-gray-50'
-              } ${isDayToday ? 'ring-2 ring-blue-500' : ''} hover:bg-blue-50 transition-colors`}
+              } ${isDayToday ? 'ring-2 ring-blue-500' : ''} ${
+                dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
+              } hover:bg-blue-50 transition-colors`}
+              onDragOver={(e) => handleDragOver(day, e)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(day, e)}
             >
               <div className={`text-sm font-medium mb-1 ${
                 isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
@@ -182,10 +233,15 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
                 {dayAudits.map(audit => (
                   <div 
                     key={audit.id} 
-                    className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
+                    draggable
+                    className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
                       selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
+                    } ${
+                      draggedAudit?.id === audit.id ? 'opacity-50' : ''
                     }`}
                     onClick={() => setSelectedAudit(audit)}
+                    onDragStart={(e) => handleDragStart(audit, e)}
+                    onDragEnd={handleDragEnd}
                   >
                     {getStatusIcon(audit.status)}
                     <span className="truncate">{audit.id}</span>
@@ -254,7 +310,15 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
           const isDayToday = isToday(day);
           
           return (
-            <div key={day.toISOString()} className="border border-gray-200 bg-white">
+            <div 
+              key={day.toISOString()} 
+              className={`border border-gray-200 bg-white ${
+                dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
+              }`}
+              onDragOver={(e) => handleDragOver(day, e)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(day, e)}
+            >
               <div className={`p-2 text-center border-b ${isDayToday ? 'bg-blue-100 text-blue-800 font-bold' : 'bg-blue-50 text-blue-700'}`}>
                 <div className="text-xs">{format(day, 'EEE')}</div>
                 <div className="text-lg font-semibold">{format(day, 'd')}</div>
@@ -270,10 +334,15 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
                 {dayAudits.map(audit => (
                   <div 
                     key={audit.id} 
-                    className={`text-xs px-2 py-1 rounded cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
+                    draggable
+                    className={`text-xs px-2 py-1 rounded cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
                       selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
+                    } ${
+                      draggedAudit?.id === audit.id ? 'opacity-50' : ''
                     }`}
                     onClick={() => setSelectedAudit(audit)}
+                    onDragStart={(e) => handleDragStart(audit, e)}
+                    onDragEnd={handleDragEnd}
                   >
                     <div className="flex items-center gap-1">
                       {getStatusIcon(audit.status)}
@@ -317,10 +386,15 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
               {dayAudits.map(audit => (
                 <Card 
                   key={audit.id} 
-                  className={`border-blue-200 cursor-pointer hover:bg-blue-25 transition-colors ${
+                  draggable
+                  className={`border-blue-200 cursor-grab hover:cursor-grabbing hover:bg-blue-25 transition-colors ${
                     selectedAudit?.id === audit.id ? 'ring-2 ring-blue-400' : ''
+                  } ${
+                    draggedAudit?.id === audit.id ? 'opacity-50' : ''
                   }`}
                   onClick={() => setSelectedAudit(audit)}
+                  onDragStart={(e) => handleDragStart(audit, e)}
+                  onDragEnd={handleDragEnd}
                 >
                   <CardHeader>
                     <div className="flex items-center justify-between">
