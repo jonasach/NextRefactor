@@ -243,56 +243,81 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const createBulkEvents = async () => {
     if (!templateGuid || !templateData) return;
     
+    // Generate dates spread throughout the current month
+    const currentMonth = startOfMonth(currentDate);
+    const monthEnd = endOfMonth(currentDate);
+    const monthKey = format(currentDate, 'yyyy-MM');
+    
+    // Check if we already created events for this month/template combo
+    if (sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`)) {
+      return; // Already created for this month
+    }
+    
+    // Generate 8 dates spread throughout the month
+    const daysInMonth = monthEnd.getDate();
+    const eventDates = [];
+    for (let i = 0; i < 8; i++) {
+      const dayOfMonth = Math.floor((daysInMonth / 9) * (i + 1)) + 2; // Spread evenly with some offset
+      const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayOfMonth);
+      eventDates.push(format(eventDate, 'yyyy-MM-dd'));
+    }
+    
     // Generate contextual events based on template name and type
     const templateName = templateData.name?.toLowerCase() || '';
-    let events = [];
+    let eventTemplates = [];
     
     if (templateName.includes('action') || templateName.includes('corrective')) {
-      events = [
-        { name: "Root Cause Analysis", description: "Investigate underlying causes of the identified issue", date: "2025-08-15" },
-        { name: "Corrective Action Planning", description: "Develop comprehensive corrective action plan", date: "2025-08-18" },
-        { name: "Implementation Review", description: "Monitor corrective action implementation progress", date: "2025-08-22" },
-        { name: "Effectiveness Verification", description: "Verify effectiveness of implemented actions", date: "2025-08-25" },
-        { name: "Process Update", description: "Update process documentation and procedures", date: "2025-08-28" },
-        { name: "Training Completion", description: "Complete training on updated procedures", date: "2025-09-02" },
-        { name: "Final Verification", description: "Final verification of corrective action closure", date: "2025-09-05" },
-        { name: "Documentation Closure", description: "Complete all documentation and close action", date: "2025-09-08" }
+      eventTemplates = [
+        { name: "Root Cause Analysis", description: "Investigate underlying causes of the identified issue" },
+        { name: "Corrective Action Planning", description: "Develop comprehensive corrective action plan" },
+        { name: "Implementation Review", description: "Monitor corrective action implementation progress" },
+        { name: "Effectiveness Verification", description: "Verify effectiveness of implemented actions" },
+        { name: "Process Update", description: "Update process documentation and procedures" },
+        { name: "Training Completion", description: "Complete training on updated procedures" },
+        { name: "Final Verification", description: "Final verification of corrective action closure" },
+        { name: "Documentation Closure", description: "Complete all documentation and close action" }
       ];
     } else if (templateName.includes('audit') || templateName.includes('assessment')) {
-      events = [
-        { name: "Audit Planning", description: "Develop audit scope, objectives and criteria", date: "2025-08-15" },
-        { name: "Documentation Review", description: "Review relevant procedures and documentation", date: "2025-08-18" },
-        { name: "Field Assessment", description: "Conduct on-site audit activities", date: "2025-08-22" },
-        { name: "Evidence Collection", description: "Gather and analyze audit evidence", date: "2025-08-25" },
-        { name: "Findings Analysis", description: "Analyze findings and prepare audit report", date: "2025-08-28" },
-        { name: "Report Review", description: "Review audit report with stakeholders", date: "2025-09-02" },
-        { name: "Action Planning", description: "Develop action plan for identified issues", date: "2025-09-05" },
-        { name: "Follow-up Schedule", description: "Schedule follow-up activities and closure", date: "2025-09-08" }
+      eventTemplates = [
+        { name: "Audit Planning", description: "Develop audit scope, objectives and criteria" },
+        { name: "Documentation Review", description: "Review relevant procedures and documentation" },
+        { name: "Field Assessment", description: "Conduct on-site audit activities" },
+        { name: "Evidence Collection", description: "Gather and analyze audit evidence" },
+        { name: "Findings Analysis", description: "Analyze findings and prepare audit report" },
+        { name: "Report Review", description: "Review audit report with stakeholders" },
+        { name: "Action Planning", description: "Develop action plan for identified issues" },
+        { name: "Follow-up Schedule", description: "Schedule follow-up activities and closure" }
       ];
     } else if (templateName.includes('sample') || templateName.includes('testing')) {
-      events = [
-        { name: "Sample Collection", description: "Collect samples according to sampling plan", date: "2025-08-15" },
-        { name: "Sample Preparation", description: "Prepare samples for testing procedures", date: "2025-08-18" },
-        { name: "Initial Testing", description: "Conduct initial testing and measurements", date: "2025-08-22" },
-        { name: "Data Analysis", description: "Analyze test results and data patterns", date: "2025-08-25" },
-        { name: "Verification Testing", description: "Perform verification and repeat testing", date: "2025-08-28" },
-        { name: "Results Review", description: "Review results with quality team", date: "2025-09-02" },
-        { name: "Report Generation", description: "Generate comprehensive test report", date: "2025-09-05" },
-        { name: "Final Approval", description: "Obtain final approval and release results", date: "2025-09-08" }
+      eventTemplates = [
+        { name: "Sample Collection", description: "Collect samples according to sampling plan" },
+        { name: "Sample Preparation", description: "Prepare samples for testing procedures" },
+        { name: "Initial Testing", description: "Conduct initial testing and measurements" },
+        { name: "Data Analysis", description: "Analyze test results and data patterns" },
+        { name: "Verification Testing", description: "Perform verification and repeat testing" },
+        { name: "Results Review", description: "Review results with quality team" },
+        { name: "Report Generation", description: "Generate comprehensive test report" },
+        { name: "Final Approval", description: "Obtain final approval and release results" }
       ];
     } else {
       // Generic quality process events
-      events = [
-        { name: "Process Initiation", description: "Initialize quality process and assign resources", date: "2025-08-15" },
-        { name: "Planning Phase", description: "Develop detailed process execution plan", date: "2025-08-18" },
-        { name: "Execution Phase", description: "Execute planned quality activities", date: "2025-08-22" },
-        { name: "Monitoring Phase", description: "Monitor progress and quality metrics", date: "2025-08-25" },
-        { name: "Review Phase", description: "Review outcomes and identify improvements", date: "2025-08-28" },
-        { name: "Validation Phase", description: "Validate results against requirements", date: "2025-09-02" },
-        { name: "Documentation Phase", description: "Complete all required documentation", date: "2025-09-05" },
-        { name: "Process Closure", description: "Close process and capture lessons learned", date: "2025-09-08" }
+      eventTemplates = [
+        { name: "Process Initiation", description: "Initialize quality process and assign resources" },
+        { name: "Planning Phase", description: "Develop detailed process execution plan" },
+        { name: "Execution Phase", description: "Execute planned quality activities" },
+        { name: "Monitoring Phase", description: "Monitor progress and quality metrics" },
+        { name: "Review Phase", description: "Review outcomes and identify improvements" },
+        { name: "Validation Phase", description: "Validate results against requirements" },
+        { name: "Documentation Phase", description: "Complete all required documentation" },
+        { name: "Process Closure", description: "Close process and capture lessons learned" }
       ];
     }
+    
+    // Combine templates with dates
+    const events = eventTemplates.map((template, index) => ({
+      ...template,
+      date: eventDates[index]
+    }));
 
     try {
       for (const event of events) {
@@ -321,12 +346,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         await new Promise(resolve => setTimeout(resolve, 500));
       }
       
+      // Mark this month/template combo as created
+      sessionStorage.setItem(`demo-created-${templateGuid}-${monthKey}`, 'true');
+      
       // Refresh calendar after all events are created
       queryClient.invalidateQueries({ 
         queryKey: ['/api/arena/qualityprocesses', templateGuid] 
       });
       
-      alert('Successfully created 8 demo events!');
+      alert(`Successfully created 8 demo events for ${format(currentDate, 'MMMM yyyy')}!`);
       
     } catch (error) {
       console.error('Failed to create bulk events:', error);
@@ -334,16 +362,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
-  // Auto-create demo events when template loads (one-time only)
+  // Auto-create demo events when template loads or month changes
   useEffect(() => {
-    if (templateGuid && templateData && !sessionStorage.getItem(`demo-created-${templateGuid}`)) {
-      sessionStorage.setItem(`demo-created-${templateGuid}`, 'true');
+    const monthKey = format(currentDate, 'yyyy-MM');
+    if (templateGuid && templateData && !sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`)) {
       setTimeout(() => {
-        console.log('Creating demo events...');
+        console.log(`Creating demo events for ${format(currentDate, 'MMMM yyyy')}...`);
         createBulkEvents();
       }, 2000);
     }
-  }, [templateGuid, templateData]);
+  }, [templateGuid, templateData, currentDate]);
 
   // Create new event function
   const handleCreateEvent = async () => {
