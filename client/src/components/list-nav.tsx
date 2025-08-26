@@ -119,7 +119,7 @@ export function ListNav() {
                 </Card>
               )}
               
-              {arenaData.results.map((item: ArenaListItem) => (
+              {arenaData.results.filter((item: ArenaListItem) => item.active !== false).map((item: ArenaListItem) => (
                 <Card
                   key={item.guid}
                   className={cn(
