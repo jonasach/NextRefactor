@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, ChevronRight as ChevronRightIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery } from '@tanstack/react-query';
@@ -64,11 +64,20 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
-  const [isDetailPanelCollapsed, setIsDetailPanelCollapsed] = useState(false);
+  const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
   
   // Debug logging for selected audit changes
   useEffect(() => {
     console.log('AuditCalendar: selectedAudit changed to:', selectedAudit);
+  }, [selectedAudit]);
+  
+  // Open panel when audit is selected, close when deselected
+  useEffect(() => {
+    if (selectedAudit) {
+      setIsDetailPanelOpen(true);
+    } else {
+      setIsDetailPanelOpen(false);
+    }
   }, [selectedAudit]);
   
   // Clear selected audit when template changes
@@ -602,143 +611,135 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </div>
       </div>
 
-      {/* Main Content Area */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Calendar Panel - Dynamic width based on detail panel state */}
-        <div className={`${isDetailPanelCollapsed ? 'flex-1' : 'flex-[3]'} flex flex-col border-r border-blue-200`}>
-          <div className="flex-[3] xl:flex-[4] overflow-hidden">
-            {renderCalendarContent()}
-          </div>
-        </div>
-        
-        {/* Detail Panel - Collapsible */}
-        {!isDetailPanelCollapsed && (
-          <div className="flex-[2] xl:flex-[1] bg-white dark:bg-gray-900 overflow-auto">
-            {/* Collapse Button */}
-            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 p-2 flex justify-end z-10">
+      {/* Main Content Area - Full Width Calendar */}
+      <div className="flex-1 overflow-hidden">
+        {renderCalendarContent()}
+      </div>
+      
+      {/* Fly-out Detail Panel */}
+      {isDetailPanelOpen && selectedAudit && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => {
+              setSelectedAudit(null);
+              setIsDetailPanelOpen(false);
+            }}
+          />
+          
+          {/* Fly-out Panel */}
+          <div className={`fixed top-0 right-0 h-full w-full sm:w-96 lg:w-[28rem] xl:w-[32rem] bg-white dark:bg-gray-900 shadow-2xl z-50 transform transition-transform duration-300 ease-out ${
+            isDetailPanelOpen ? 'translate-x-0' : 'translate-x-full'
+          }`}>
+            {/* Header with Close Button */}
+            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 p-4 flex items-center justify-between z-10">
+              <h2 className="text-xl font-bold text-blue-800 dark:text-blue-300">{selectedAudit.id}</h2>
               <button
-                onClick={() => setIsDetailPanelCollapsed(true)}
-                className="p-1 hover:bg-blue-50 rounded transition-colors"
-                title="Collapse detail panel"
+                onClick={() => {
+                  setSelectedAudit(null);
+                  setIsDetailPanelOpen(false);
+                }}
+                className="p-2 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                title="Close detail panel"
               >
-                <ChevronRightIcon className="h-4 w-4 text-blue-600" />
+                <svg className="h-5 w-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
             
-            <div className="p-6 pt-2">
-          {selectedAudit ? (() => {
-            const qualityProcess = getSelectedQualityProcess();
-            return (
-              <div>
-                <h2 className="text-xl font-bold text-blue-800 mb-4">{selectedAudit.id}</h2>
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Title</label>
-                    <p className="text-lg text-gray-900 mt-1">{selectedAudit.title}</p>
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Status</label>
-                    <div className="mt-1">
-                      <Badge className={`${getStatusColor(selectedAudit.status)} text-sm px-3 py-1`}>
-                        {qualityProcess?.status || selectedAudit.status.replace('-', ' ').toUpperCase()}
-                      </Badge>
+            {/* Content */}
+            <div className="overflow-y-auto h-full pb-20">
+              <div className="p-6">
+                {(() => {
+                  const qualityProcess = getSelectedQualityProcess();
+                  return (
+                    <div className="space-y-6">
+                      <div>
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Title</label>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-1 font-medium">{selectedAudit.title}</p>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Status</label>
+                        <div className="mt-2">
+                          <Badge className={`${getStatusColor(selectedAudit.status)} text-sm px-3 py-1`}>
+                            {qualityProcess?.status || selectedAudit.status.replace('-', ' ').toUpperCase()}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Due Date</label>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
+                      </div>
+                      
+                      {selectedAudit.completedDate && (
+                        <div>
+                          <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Completed Date</label>
+                          <p className="text-lg text-gray-900 dark:text-gray-100 mt-1">{format(selectedAudit.completedDate, 'EEEE, MMMM d, yyyy')}</p>
+                        </div>
+                      )}
+                      
+                      {selectedAudit.currentStep && (
+                        <div>
+                          <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Current Step</label>
+                          <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.currentStep}</p>
+                        </div>
+                      )}
+                      
+                      <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Description</label>
+                        <p className="text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
+                          {selectedAudit.description}
+                        </p>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Owner</label>
+                        <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.assignedTo}</p>
+                        {qualityProcess?.owner?.email && (
+                          <p className="text-sm text-gray-600 dark:text-gray-400">{qualityProcess.owner.email}</p>
+                        )}
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Creator</label>
+                        <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.creator}</p>
+                        {qualityProcess?.creator?.email && (
+                          <p className="text-sm text-gray-600 dark:text-gray-400">{qualityProcess.creator.email}</p>
+                        )}
+                      </div>
+                      
+                      {qualityProcess?.guid && (
+                        <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
+                          <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">GUID</label>
+                          <p className="text-xs text-gray-600 dark:text-gray-400 font-mono mt-1 break-all">{qualityProcess.guid}</p>
+                        </div>
+                      )}
+                      
+                      {qualityProcess && Object.keys(qualityProcess).length > 0 && (
+                        <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
+                          <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Raw Data</label>
+                          <details className="mt-2">
+                            <summary className="text-sm text-blue-600 dark:text-blue-400 cursor-pointer hover:text-blue-800 dark:hover:text-blue-300">
+                              View Full Object Details
+                            </summary>
+                            <pre className="text-xs bg-gray-50 dark:bg-gray-800 p-3 rounded-md mt-2 overflow-auto max-h-60 text-gray-700 dark:text-gray-300">
+                              {JSON.stringify(qualityProcess, null, 2)}
+                            </pre>
+                          </details>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Due Date</label>
-                    <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
-                  </div>
-                  
-                  {selectedAudit.completedDate && (
-                    <div>
-                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Completed Date</label>
-                      <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.completedDate, 'EEEE, MMMM d, yyyy')}</p>
-                    </div>
-                  )}
-                  
-                  {selectedAudit.currentStep && (
-                    <div>
-                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Current Step</label>
-                      <p className="text-gray-900 mt-1">{selectedAudit.currentStep}</p>
-                    </div>
-                  )}
-                  
-                  <div className="border-t border-blue-100 pt-4 mt-6">
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Description</label>
-                    <p className="text-gray-700 mt-2 leading-relaxed">
-                      {selectedAudit.description}
-                    </p>
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Owner</label>
-                    <p className="text-gray-900 mt-1">{selectedAudit.assignedTo}</p>
-                    {qualityProcess?.owner?.email && (
-                      <p className="text-sm text-gray-600">{qualityProcess.owner.email}</p>
-                    )}
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Creator</label>
-                    <p className="text-gray-900 mt-1">{selectedAudit.creator}</p>
-                    {qualityProcess?.creator?.email && (
-                      <p className="text-sm text-gray-600">{qualityProcess.creator.email}</p>
-                    )}
-                  </div>
-                  
-                  {qualityProcess?.guid && (
-                    <div className="border-t border-blue-100 pt-4 mt-6">
-                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">GUID</label>
-                      <p className="text-xs text-gray-600 font-mono mt-1 break-all">{qualityProcess.guid}</p>
-                    </div>
-                  )}
-                  
-                  {qualityProcess && Object.keys(qualityProcess).length > 0 && (
-                    <div className="border-t border-blue-100 pt-4 mt-6">
-                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Raw Data</label>
-                      <details className="mt-2">
-                        <summary className="text-sm text-blue-600 cursor-pointer hover:text-blue-800">
-                          View Full Object Details
-                        </summary>
-                        <pre className="text-xs bg-gray-50 p-3 rounded-md mt-2 overflow-auto max-h-60 text-gray-700">
-                          {JSON.stringify(qualityProcess, null, 2)}
-                        </pre>
-                      </details>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })() : (
-            <div className="h-full flex items-center justify-center text-center">
-              <div>
-                <CalendarIcon className="h-16 w-16 mx-auto text-blue-300 mb-4" />
-                <h3 className="text-lg font-semibold text-blue-800 mb-2">Select an Event</h3>
-                <p className="text-blue-600">
-                  Click on any event item in the calendar to view its details here.
-                </p>
+                  );
+                })()}
               </div>
             </div>
-          )}
-            </div>
           </div>
-        )}
-        
-        {/* Expand Button - Shows when panel is collapsed */}
-        {isDetailPanelCollapsed && (
-          <div className="w-8 bg-white dark:bg-gray-900 border-l border-blue-200 dark:border-gray-600 flex flex-col justify-center">
-            <button
-              onClick={() => setIsDetailPanelCollapsed(false)}
-              className="p-2 hover:bg-blue-50 transition-colors transform -rotate-90"
-              title="Expand detail panel"
-            >
-              <ChevronRightIcon className="h-4 w-4 text-blue-600" />
-            </button>
-          </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 }
