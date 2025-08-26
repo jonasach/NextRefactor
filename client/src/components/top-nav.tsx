@@ -49,37 +49,37 @@ export function TopNav() {
             variant="ghost"
             size="sm"
             onClick={handleHomeClick}
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50"
+            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
             data-testid="button-home"
           >
-            <FaHome className="h-5 w-5 text-blue-600" />
-            <span className="text-blue-700 font-medium">Home</span>
+            <FaHome className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <span className="text-blue-700 dark:text-blue-300 font-medium">Home</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50"
+            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
           >
-            <FaSearch className="h-5 w-5 text-green-600" />
-            <span className="text-blue-700 font-medium">Search</span>
+            <FaSearch className="h-5 w-5 text-green-600 dark:text-green-400" />
+            <span className="text-blue-700 dark:text-blue-300 font-medium">Search</span>
           </Button>
           
           <Button
             variant="ghost"
             size="sm"
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50"
+            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
           >
-            <FaBell className="h-5 w-5 text-orange-600" />
-            <span className="text-blue-700 font-medium">Alerts</span>
+            <FaBell className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+            <span className="text-blue-700 dark:text-blue-300 font-medium">Alerts</span>
           </Button>
         </div>
 
         {/* Arena Session ID Display */}
         {arenaSessionId && (
-          <div className="flex items-center space-x-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg">
-            <span className="text-xs font-medium text-blue-700">Session:</span>
-            <span className="text-xs font-mono font-semibold text-blue-800 bg-white px-2 py-1 rounded border">
+          <div className="flex items-center space-x-2 px-3 py-1.5 bg-blue-50 dark:bg-gray-800 border border-blue-200 dark:border-gray-600 rounded-lg">
+            <span className="text-xs font-medium text-blue-700 dark:text-blue-300">Session:</span>
+            <span className="text-xs font-mono font-semibold text-blue-800 dark:text-blue-200 bg-white dark:bg-gray-700 px-2 py-1 rounded border dark:border-gray-500">
               {arenaSessionId.slice(-8)}
             </span>
           </div>
@@ -94,11 +94,11 @@ export function TopNav() {
             variant={showSettingsNav ? "default" : "ghost"}
             size="sm"
             onClick={() => setShowSettingsNav(!showSettingsNav)}
-            className={`h-12 px-4 flex-col gap-1 text-xs ${showSettingsNav ? 'bg-blue-600 text-white' : 'nav-item-blue hover:bg-blue-50'}`}
+            className={`h-12 px-4 flex-col gap-1 text-xs ${showSettingsNav ? 'bg-blue-600 text-white' : 'nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950'}`}
             data-testid="button-settings"
           >
-            <FaCog className={`h-5 w-5 ${showSettingsNav ? 'text-white' : 'text-purple-600'}`} />
-            <span className={`font-medium ${showSettingsNav ? 'text-white' : 'text-blue-700'}`}>Settings</span>
+            <FaCog className={`h-5 w-5 ${showSettingsNav ? 'text-white' : 'text-purple-600 dark:text-purple-400'}`} />
+            <span className={`font-medium ${showSettingsNav ? 'text-white' : 'text-blue-700 dark:text-blue-300'}`}>Settings</span>
           </Button>
         </div>
 
