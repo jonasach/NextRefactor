@@ -352,8 +352,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       ];
     }
     
-    // Combine templates with dates
-    const events = eventTemplates.map((template, index) => ({
+    // Combine templates with dates - limit to 4 events
+    const events = eventTemplates.slice(0, 4).map((template, index) => ({
       ...template,
       date: eventDates[index]
     }));
@@ -383,21 +383,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         console.log(`Created event: ${event.name}`);
         
         // If we have a created event response, add affected item to step 1
-        if (createdEvent?.guid && templateData?.steps?.[0]?.guid) {
+        if (createdEvent?.guid) {
           try {
-            const affectedPayload = {
-              "notes": "Allied Electronics Inc.",
-              "affected": {
-                "guid": "VDXGLBDERQ9FYHMC0ZH6"
-              }
-            };
-            
-            const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${templateData.steps[0].guid}/affected`;
-            await arenaPost(affectedEndpoint, affectedPayload);
-            console.log(`Added affected item to event: ${event.name}`);
+            // Use the current step from the created event response instead of template step
+            const stepGuid = createdEvent.currentStep?.guid;
+            if (stepGuid) {
+              const affectedPayload = {
+                "notes": "Allied Electronics Inc.",
+                "affected": {
+                  "guid": "VDXGLBDERQ9FYHMC0ZH6"
+                }
+              };
+              
+              const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
+              console.log(`Attempting to add affected item to step: ${stepGuid} for event: ${createdEvent.guid}`);
+              await arenaPost(affectedEndpoint, affectedPayload);
+              console.log(`Successfully added affected item to event: ${event.name}`);
+            } else {
+              console.warn(`No step GUID found for event: ${event.name}`);
+            }
           } catch (affectedError) {
-            console.warn(`Failed to add affected item to ${event.name}:`, affectedError);
+            console.error(`Failed to add affected item to ${event.name}:`, affectedError);
           }
+        } else {
+          console.warn(`No event GUID received for: ${event.name}`);
         }
         
         // Small delay between requests to avoid overwhelming the API
