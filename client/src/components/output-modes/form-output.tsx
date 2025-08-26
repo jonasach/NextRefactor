@@ -332,6 +332,8 @@ export function FormOutput() {
                         <div className="flex gap-2 text-xs text-orange-600 mt-1">
                           {result.quantity && <span>Qty: {result.quantity}</span>}
                           {result.lineNumber && <span>Line: {result.lineNumber}</span>}
+                          {result.item?.revisionNumber && <span>Rev: {result.item.revisionNumber}</span>}
+                          {result.item?.revisionStatus && <span>{result.item.revisionStatus}</span>}
                         </div>
                       </div>
                     </div>
