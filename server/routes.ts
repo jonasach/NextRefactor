@@ -287,9 +287,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
 
-      const data = await response.json();
-      console.log('Arena DELETE Response:', response.status, data);
-      res.status(response.status).json(data);
+      console.log('Arena DELETE Response Status:', response.status);
+      
+      // Handle empty response body for successful DELETE
+      if (response.status === 204 || response.status === 200) {
+        console.log('Delete successful');
+        res.status(200).json({ success: true, message: 'Quality process deleted successfully' });
+      } else {
+        const data = await response.json();
+        console.log('Arena DELETE Response:', response.status, data);
+        res.status(response.status).json(data);
+      }
     } catch (error) {
       console.error('Arena DELETE error:', error);
       res.status(500).json({ message: "Arena DELETE request failed" });
