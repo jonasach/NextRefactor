@@ -714,9 +714,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             <div className="h-full flex items-center justify-center text-center">
               <div>
                 <CalendarIcon className="h-16 w-16 mx-auto text-blue-300 mb-4" />
-                <h3 className="text-lg font-semibold text-blue-800 mb-2">Select an Audit</h3>
+                <h3 className="text-lg font-semibold text-blue-800 mb-2">Select an Event</h3>
                 <p className="text-blue-600">
-                  Click on any audit item in the calendar to view its details here.
+                  Click on any event item in the calendar to view its details here.
                 </p>
               </div>
             </div>

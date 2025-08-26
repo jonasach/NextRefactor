@@ -60,7 +60,7 @@
     {
         "id": "6",
         "parentId": null,
-        "label": "Audit Calendar",
+        "label": "Event Calendar",
         "icon": "FcCalendar",
         "selectedPage": "arenalist",
         "arenaEndPoint": "settings/qualityprocesses/templates",
