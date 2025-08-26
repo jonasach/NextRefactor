@@ -293,16 +293,16 @@ export function FormOutput() {
                 {/* Image */}
                 <div className="flex justify-center">
                   {thumbnailLoading ? (
-                    <Skeleton className="w-48 h-48" />
+                    <Skeleton className="w-96 h-96" />
                   ) : thumbnailUrl ? (
                     <img 
                       src={thumbnailUrl} 
                       alt="Item Thumbnail" 
-                      className="max-w-48 max-h-48 object-contain"
+                      className="max-w-96 max-h-96 object-contain"
                       data-testid="img-item-thumbnail"
                     />
                   ) : (
-                    <div className="w-48 h-48 flex items-center justify-center">
+                    <div className="w-96 h-96 flex items-center justify-center">
                       <span className="text-gray-400 text-sm">No image available</span>
                     </div>
                   )}
