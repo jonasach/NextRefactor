@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -362,16 +362,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
-  // Auto-create demo events when template loads or month changes
-  useEffect(() => {
-    const monthKey = format(currentDate, 'yyyy-MM');
-    if (templateGuid && templateData && !sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`)) {
-      setTimeout(() => {
-        console.log(`Creating demo events for ${format(currentDate, 'MMMM yyyy')}...`);
-        createBulkEvents();
-      }, 2000);
-    }
-  }, [templateGuid, templateData, currentDate]);
+  // Manual bulk event creation (removed auto-creation)
 
   // Create new event function
   const handleCreateEvent = async () => {
@@ -798,7 +789,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </Button>
           </div>
 
-          {/* View Toggle */}
+          {/* View Toggle and Actions */}
           <div className="flex items-center space-x-2">
             {(['year', 'month', 'week', 'day'] as ViewMode[]).map(mode => (
               <Button
@@ -814,17 +805,31 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 {mode.charAt(0).toUpperCase() + mode.slice(1)}
               </Button>
             ))}
+            
+            {/* Add Sample Events Button */}
+            {templateGuid && templateData && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={createBulkEvents}
+                className="border-green-300 text-green-700 hover:bg-green-50 ml-4"
+                data-testid="button-add-sample-events"
+              >
+                <Plus className="h-4 w-4 mr-1" />
+                Add Sample Events
+              </Button>
+            )}
+            
+            {/* Today button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCurrentDate(new Date())}
+              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            >
+              Today
+            </Button>
           </div>
-
-          {/* Today button */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCurrentDate(new Date())}
-            className="border-blue-300 text-blue-700 hover:bg-blue-50"
-          >
-            Today
-          </Button>
         </div>
         
         {/* Legend */}
