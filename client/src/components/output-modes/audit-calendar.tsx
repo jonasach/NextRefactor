@@ -293,7 +293,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           return (
             <div
               key={day.toISOString()}
-              className={`p-2 min-h-[120px] lg:min-h-[160px] xl:min-h-[200px] border border-gray-200 ${
+              className={`p-2 min-h-[80px] lg:min-h-[100px] xl:min-h-[120px] border border-gray-200 ${
                 isCurrentMonth ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800'
               } ${isDayToday ? 'ring-2 ring-blue-500' : ''} ${
                 dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
