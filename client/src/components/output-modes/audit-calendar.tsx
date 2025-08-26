@@ -632,7 +632,13 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </div>
             <div className="space-y-1">
               {monthAudits.slice(0, 3).map((audit: CalendarAudit) => (
-                <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm ${getStatusColor(audit.status)}`}>
+                <div 
+                  key={audit.id} 
+                  className={`text-xs px-1 py-0.5 rounded-sm cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status)}`}
+                  onClick={() => setSelectedAudit(audit)}
+                  onMouseEnter={(e) => handleMouseEnter(audit, e)}
+                  onMouseLeave={handleMouseLeave}
+                >
                   {audit.id}
                 </div>
               ))}
