@@ -633,17 +633,19 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             isDetailPanelOpen ? 'translate-x-0' : 'translate-x-full'
           }`}>
             {/* Header with Close Button */}
-            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 p-4 flex items-center justify-between z-10">
-              <h2 className="text-xl font-bold text-blue-800 dark:text-blue-300">{selectedAudit.id}</h2>
+            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 px-6 py-6 flex items-start justify-between z-10">
+              <div className="flex-1 pr-4">
+                <h2 className="text-2xl font-bold text-blue-800 dark:text-blue-300 leading-tight">{selectedAudit.id}</h2>
+              </div>
               <button
                 onClick={() => {
                   setSelectedAudit(null);
                   setIsDetailPanelOpen(false);
                 }}
-                className="p-2 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors"
+                className="p-2 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-lg transition-colors flex-shrink-0"
                 title="Close detail panel"
               >
-                <svg className="h-5 w-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-6 w-6 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
