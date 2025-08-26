@@ -300,7 +300,7 @@ export function FormOutput() {
           )}
 
           {/* Where Used - Bottom Right */}
-          <Card className="bg-gradient-to-br from-orange-50 to-amber-100 border-orange-200">
+          <Card className="border-orange-200 bg-white/70 backdrop-blur">
             <CardHeader className="bg-gradient-to-r from-orange-50 to-orange-100">
               <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
                 <div className="h-6 w-6 rounded bg-orange-100 flex items-center justify-center mr-2">
