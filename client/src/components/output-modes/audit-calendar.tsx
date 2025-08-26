@@ -371,6 +371,50 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
+  // Close/Complete quality process
+  const closeQualityProcess = async (audit: CalendarAudit) => {
+    if (!audit) return;
+    
+    // Find the quality process by audit ID
+    const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
+    if (!qualityProcess) {
+      console.error('Could not find quality process for audit:', audit.id);
+      return;
+    }
+
+    try {
+      console.log(`Closing quality process: ${audit.id} (${qualityProcess.guid})`);
+      
+      const closePayload = {
+        qualityProcess: {
+          guid: qualityProcess.guid
+        },
+        complete: true,
+        comment: `${audit.id} has been resolved.`
+      };
+      
+      const closeResponse = await arenaPost('qualityprocesses/statuschanges', closePayload);
+      console.log(`Close response:`, closeResponse);
+      
+      // Refresh the calendar data
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+      
+      // Close any open panels if this was the selected audit
+      if (selectedAudit?.id === audit.id) {
+        setSelectedAudit(null);
+      }
+      
+      console.log(`Successfully closed quality process: ${audit.id}`);
+    } catch (error) {
+      console.error(`Failed to close quality process: ${audit.id}`, error);
+      console.error(`Error details:`, JSON.stringify(error, null, 2));
+    } finally {
+      setShowContextMenu(false);
+    }
+  };
+
   // Bulk create events function (for testing/demo purposes)
   const createBulkEvents = async () => {
     if (!templateGuid || !templateData) {
@@ -1166,6 +1210,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             top: `${contextMenuPosition.y}px` 
           }}
         >
+          <button
+            onClick={() => closeQualityProcess(contextMenuEvent)}
+            className="w-full px-4 py-2 text-left text-green-600 hover:bg-green-50 flex items-center gap-2"
+            data-testid="button-close-event"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+            Close Event
+          </button>
           <button
             onClick={() => deleteQualityProcess(contextMenuEvent)}
             className="w-full px-4 py-2 text-left text-red-600 hover:bg-red-50 flex items-center gap-2"
