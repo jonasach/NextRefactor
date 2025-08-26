@@ -13,7 +13,7 @@ export function CalendarOutput() {
   
   return (
     <AuditCalendar 
-      className="h-full" 
+      className="h-full w-full" 
       templateGuid={templateGuid}
     />
   );
