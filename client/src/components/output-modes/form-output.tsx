@@ -39,6 +39,7 @@ export function FormOutput() {
   // Fetch thumbnail for Items world - useEffect must always be called
   React.useEffect(() => {
     const isItemsWorld = selectedItemWorld?.arenaEndPoint === 'items';
+    let currentThumbnailUrl: string | null = null;
     
     if (isItemsWorld && selectedGUID && arenaSessionId) {
       setThumbnailLoading(true);
@@ -55,6 +56,7 @@ export function FormOutput() {
       })
       .then(blob => {
         const url = URL.createObjectURL(blob);
+        currentThumbnailUrl = url;
         setThumbnailUrl(url);
       })
       .catch(error => {
@@ -70,11 +72,11 @@ export function FormOutput() {
     }
 
     return () => {
-      if (thumbnailUrl) {
-        URL.revokeObjectURL(thumbnailUrl);
+      if (currentThumbnailUrl) {
+        URL.revokeObjectURL(currentThumbnailUrl);
       }
     };
-  }, [selectedItemWorld?.arenaEndPoint, selectedGUID, arenaSessionId, thumbnailUrl]);
+  }, [selectedItemWorld?.arenaEndPoint, selectedGUID, arenaSessionId]); // Fixed infinite loop by removing thumbnailUrl dependency
 
   if (isLoading) {
     return (
@@ -134,15 +136,17 @@ export function FormOutput() {
             {thumbnailLoading ? (
               <Skeleton className="w-48 h-48 rounded-lg" />
             ) : thumbnailUrl ? (
-              <img 
-                src={thumbnailUrl} 
-                alt="Item Thumbnail" 
-                className="max-w-48 max-h-48 rounded-lg shadow-md object-contain"
-                data-testid="img-item-thumbnail"
-              />
+              <div className="w-48 h-48 bg-white rounded-lg shadow-md border border-gray-200 flex items-center justify-center overflow-hidden">
+                <img 
+                  src={thumbnailUrl} 
+                  alt="Item Thumbnail" 
+                  className="max-w-full max-h-full object-contain"
+                  data-testid="img-item-thumbnail"
+                />
+              </div>
             ) : (
-              <div className="w-48 h-48 bg-muted rounded-lg flex items-center justify-center">
-                <span className="text-muted-foreground text-sm">No image available</span>
+              <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                <span className="text-gray-500 text-sm">No image available</span>
               </div>
             )}
           </div>
