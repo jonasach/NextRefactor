@@ -23,7 +23,6 @@ import {
 } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 import { cn } from '@/lib/utils';
-import { useQuery } from '@tanstack/react-query';
 
 interface ArenaWorld {
   id: string;
@@ -58,23 +57,14 @@ const getIconWithColor = (iconName: string) => {
 export function SideNav() {
   const [menuItems, setMenuItems] = useState<ArenaWorld[]>([]);
   const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
-  const [dynamicTemplates, setDynamicTemplates] = useState<ArenaWorld[]>([]);
   
   const {
     setShowListNav,
     setShowSideNav,
     setShowMainBody,
     setSelectedItemWorld,
-    setExternalURL,
-    arenaGet
+    setExternalURL
   } = useArena();
-
-  // Fetch quality process templates for dynamic menu
-  const { data: templatesData } = useQuery({
-    queryKey: ['/api/arena/templates'],
-    queryFn: () => arenaGet('settings/qualityprocesses/templates'),
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
 
   // Load Arena worlds configuration
   useEffect(() => {
@@ -103,23 +93,6 @@ export function SideNav() {
     loadArenaWorlds();
   }, []);
 
-  // Update menu items when templates are loaded
-  useEffect(() => {
-    if (templatesData?.results && menuItems.length > 0) {
-      const templates = templatesData.results.map((template: any, index: number) => ({
-        id: `template_${template.guid}`,
-        parentId: '6',
-        label: template.name,
-        icon: 'FcCalendar',
-        selectedPage: 'calendar',
-        templateGuid: template.guid,
-        outputPage: 'CalendarOutput'
-      }));
-      
-      // Add templates to dynamic templates
-      setDynamicTemplates(templates);
-    }
-  }, [templatesData, menuItems]);
 
   const handleItemClick = (item: ArenaWorld) => {
     setSelectedItemWorld(item);
@@ -180,14 +153,6 @@ export function SideNav() {
     }
   };
 
-  // Get all child items (static + dynamic templates)
-  const getAllChildren = (parentId: string) => {
-    const staticChildren = menuItems.filter(item => item.parentId === parentId);
-    if (parentId === '6') {
-      return [...staticChildren, ...dynamicTemplates];
-    }
-    return staticChildren;
-  };
 
   const renderMenuItem = (item: ArenaWorld, level = 0) => {
     // Safety check for required fields
@@ -198,8 +163,7 @@ export function SideNav() {
     
     const { icon: IconComponent, color: iconColor, bgColor } = getIconWithColor(item.icon);
     const isOpen = openItems[item.id];
-    const allChildren = getAllChildren(item.id);
-    const hasChildren = (item.children && item.children.length > 0) || allChildren.length > 0;
+    const hasChildren = item.children && item.children.length > 0;
 
     return (
       <div key={item.id} className={cn("mb-1", level > 0 && "ml-4")}>
@@ -226,7 +190,10 @@ export function SideNav() {
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1">
-              {allChildren.map(child => renderMenuItem(child, level + 1))}
+              {item.children?.map(childId => {
+                const child = menuItems.find(item => item.id === childId);
+                return child ? renderMenuItem(child, level + 1) : null;
+              })}
             </CollapsibleContent>
           </Collapsible>
         ) : (

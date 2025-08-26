@@ -63,16 +63,10 @@
         "parentId": null,
         "label": "Audit Calendar",
         "icon": "FcCalendar",
-        "children": ["61", "62", "63", "64"],
-        "loadTemplates": true
-    },
-    {
-        "id": "61",
-        "parentId": "6",
-        "label": "All Templates",
-        "icon": "FcCalendar",
-        "selectedPage": "calendar",
-        "arenaEndPoint": "qualityprocesses?limit=100",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/qualityprocesses/templates",
+        "arenaListName": "name",
+        "arenaListNumber": "shortName",
         "outputPage":"CalendarOutput"
     },
     {
