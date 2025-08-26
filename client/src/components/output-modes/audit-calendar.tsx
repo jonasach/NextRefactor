@@ -407,7 +407,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               try {
                 const affectedPayload1 = {
                   "affected": {
-                    "guid": "VDXGLBDERQ9FYHMC0ZH6"
+                    "guid": "7P9SXLNGZ1KQ9SXLNGZ9"
                   }
                 };
                 
@@ -421,7 +421,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 // Try approach 2: Different payload structure
                 try {
                   const affectedPayload2 = {
-                    "guid": "VDXGLBDERQ9FYHMC0ZH6",
+                    "guid": "7P9SXLNGZ1KQ9SXLNGZ9",
                     "notes": "Allied Electronics Inc."
                   };
                   
@@ -432,7 +432,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   
                   // Try approach 3: Just the GUID
                   try {
-                    const affectedPayload3 = "VDXGLBDERQ9FYHMC0ZH6";
+                    const affectedPayload3 = "7P9SXLNGZ1KQ9SXLNGZ9";
                     
                     await arenaPost(affectedEndpoint, affectedPayload3);
                     console.log(`Successfully added affected item (approach 3) to event: ${event.name}`);
