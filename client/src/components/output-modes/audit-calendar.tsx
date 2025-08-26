@@ -65,6 +65,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
   
+  // Debug logging for selected audit changes
+  useEffect(() => {
+    console.log('AuditCalendar: selectedAudit changed to:', selectedAudit);
+  }, [selectedAudit]);
+  
   // Get the full Arena data for the selected audit
   const getSelectedQualityProcess = () => {
     if (!selectedAudit || !qualityData?.results) return null;
@@ -314,7 +319,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     } ${
                       draggedAudit?.id === audit.id ? 'opacity-50' : ''
                     }`}
-                    onClick={() => setSelectedAudit(audit)}
+                    onClick={() => {
+                      console.log('Calendar item clicked:', audit.id, audit);
+                      setSelectedAudit(audit);
+                    }}
                     onDragStart={(e) => handleDragStart(audit, e)}
                     onDragEnd={handleDragEnd}
                   >
