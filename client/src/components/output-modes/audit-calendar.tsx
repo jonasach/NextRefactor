@@ -662,7 +662,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     <div className="space-y-6">
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Title</label>
-                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-1 font-medium">{selectedAudit.title}</p>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 font-medium leading-relaxed break-words">{selectedAudit.title}</p>
                       </div>
                       
                       <div>
@@ -676,43 +676,43 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Due Date</label>
-                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 break-words">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
                       </div>
                       
                       {selectedAudit.completedDate && (
                         <div>
                           <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Completed Date</label>
-                          <p className="text-lg text-gray-900 dark:text-gray-100 mt-1">{format(selectedAudit.completedDate, 'EEEE, MMMM d, yyyy')}</p>
+                          <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 break-words">{format(selectedAudit.completedDate, 'EEEE, MMMM d, yyyy')}</p>
                         </div>
                       )}
                       
                       {selectedAudit.currentStep && (
                         <div>
                           <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Current Step</label>
-                          <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.currentStep}</p>
+                          <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 break-words">{selectedAudit.currentStep}</p>
                         </div>
                       )}
                       
                       <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Description</label>
-                        <p className="text-gray-700 dark:text-gray-300 mt-2 leading-relaxed">
+                        <div className="text-gray-700 dark:text-gray-300 mt-3 leading-relaxed break-words whitespace-pre-wrap">
                           {selectedAudit.description}
-                        </p>
+                        </div>
                       </div>
                       
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Owner</label>
-                        <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.assignedTo}</p>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 break-words">{selectedAudit.assignedTo}</p>
                         {qualityProcess?.owner?.email && (
-                          <p className="text-sm text-gray-600 dark:text-gray-400">{qualityProcess.owner.email}</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 break-words">{qualityProcess.owner.email}</p>
                         )}
                       </div>
                       
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Creator</label>
-                        <p className="text-gray-900 dark:text-gray-100 mt-1">{selectedAudit.creator}</p>
+                        <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 break-words">{selectedAudit.creator}</p>
                         {qualityProcess?.creator?.email && (
-                          <p className="text-sm text-gray-600 dark:text-gray-400">{qualityProcess.creator.email}</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 break-words">{qualityProcess.creator.email}</p>
                         )}
                       </div>
                       
