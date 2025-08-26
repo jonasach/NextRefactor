@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery } from '@tanstack/react-query';
@@ -64,11 +64,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
+  const [isDetailPanelCollapsed, setIsDetailPanelCollapsed] = useState(false);
   
   // Debug logging for selected audit changes
   useEffect(() => {
     console.log('AuditCalendar: selectedAudit changed to:', selectedAudit);
   }, [selectedAudit]);
+  
+  // Clear selected audit when template changes
+  useEffect(() => {
+    setSelectedAudit(null);
+  }, [templateGuid]);
   
   // Get the full Arena data for the selected audit
   const getSelectedQualityProcess = () => {
@@ -597,15 +603,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
       {/* Main Content Area */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Calendar Panel - ~5/8 width */}
-        <div className="flex-[3] flex flex-col border-r border-blue-200">
+        {/* Calendar Panel - Dynamic width based on detail panel state */}
+        <div className={`${isDetailPanelCollapsed ? 'flex-1' : 'flex-[3]'} flex flex-col border-r border-blue-200`}>
           <div className="flex-1 overflow-hidden">
             {renderCalendarContent()}
           </div>
         </div>
         
-        {/* Detail Panel - ~3/8 width */}
-        <div className="flex-[2] bg-white p-6 overflow-auto">
+        {/* Detail Panel - Collapsible */}
+        {!isDetailPanelCollapsed && (
+          <div className="flex-[2] bg-white overflow-auto">
+            {/* Collapse Button */}
+            <div className="sticky top-0 bg-white border-b border-blue-100 p-2 flex justify-end z-10">
+              <button
+                onClick={() => setIsDetailPanelCollapsed(true)}
+                className="p-1 hover:bg-blue-50 rounded transition-colors"
+                title="Collapse detail panel"
+              >
+                <ChevronRightIcon className="h-4 w-4 text-blue-600" />
+              </button>
+            </div>
+            
+            <div className="p-6 pt-2">
           {selectedAudit ? (() => {
             const qualityProcess = getSelectedQualityProcess();
             return (
@@ -702,7 +721,22 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </div>
             </div>
           )}
-        </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Expand Button - Shows when panel is collapsed */}
+        {isDetailPanelCollapsed && (
+          <div className="w-8 bg-white border-l border-blue-200 flex flex-col justify-center">
+            <button
+              onClick={() => setIsDetailPanelCollapsed(false)}
+              className="p-2 hover:bg-blue-50 transition-colors transform -rotate-90"
+              title="Expand detail panel"
+            >
+              <ChevronRightIcon className="h-4 w-4 text-blue-600" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
