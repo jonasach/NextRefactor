@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
@@ -53,6 +54,12 @@ interface CalendarAudit {
   completedDate?: Date;
 }
 
+// Supplier interface
+interface Supplier {
+  name: string;
+  guid: string;
+}
+
 type ViewMode = 'year' | 'month' | 'week' | 'day';
 
 
@@ -72,6 +79,33 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     name: '',
     description: ''
   });
+  
+  // Supplier selection state
+  const [selectedSupplier, setSelectedSupplier] = useState<string>('7P9SXLNGZ1KQ9SXLNGZ9'); // Default to Force Electronics
+  
+  // Available suppliers with GUIDs
+  const suppliers: Supplier[] = [
+    { name: 'Force Electronics', guid: '7P9SXLNGZ1KQ9SXLNGZ9' },
+    { name: 'Molex', guid: '8QATYMOH02LRATYMOH03' },
+    { name: 'Mouser Electronics', guid: '9RBUZNPI13MSBUZNPI15' },
+    { name: 'Jabil', guid: 'ASCV0OQJ24NTCV0OQJ2R' },
+    { name: 'DIGI-KEY', guid: 'BTDW1PRK35OUDW1PRK3H' },
+    { name: 'Future Electronics (FAI)', guid: 'CUEX2QSL46PVEX2QSL46' },
+    { name: 'Microchip', guid: 'DVFY3RTM57QWFY3RTM55' },
+    { name: 'Hampton Components, Inc.', guid: 'EWGZ4SUN68RXGZ4SUN6H' },
+    { name: 'Sage Packaging', guid: 'FXH05TVO79SYH05TVO7C' },
+    { name: 'Zip-LinQ', guid: 'GYI16UWP8ATZI16UWP82' },
+    { name: 'FOXCONN', guid: 'HZJ27VXQ9BU0J27VXQ9K' },
+    { name: 'Cables to Go', guid: 'I0K38WYRACV1K38WYRAU' },
+    { name: 'McMaster Carr', guid: 'J1L49XZSBDW2L49XZSBQ' },
+    { name: 'Ababa Bolt', guid: 'K2M5AY0TCEX3M5AY0TCG' },
+    { name: 'Bay Area Label', guid: 'L3N6BZ1UDFY4N6BZ1UDM' },
+    { name: 'Creative Labels', guid: 'M4O7C02VEGZ5O7C02VE4' },
+    { name: 'Edge Electronics', guid: 'N5P8D13WFH06P8D13WFU' },
+    { name: 'NEC', guid: 'O6Q9E24XGI17Q9E24XGR' },
+    { name: 'Arrk', guid: 'Q8SBG46ZIK39SBG46ZHB' },
+    { name: 'Pyramids Technology Corp', guid: 'R9TCH570JL4ATCH570IX' }
+  ];
   
   // Debug logging for selected audit changes
   useEffect(() => {
@@ -455,7 +489,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               try {
                 const affectedPayload1 = {
                   "affected": {
-                    "guid": "7P9SXLNGZ1KQ9SXLNGZ9"
+                    "guid": selectedSupplier
                   }
                 };
                 
@@ -469,8 +503,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 // Try approach 2: Different payload structure
                 try {
                   const affectedPayload2 = {
-                    "guid": "7P9SXLNGZ1KQ9SXLNGZ9",
-                    "notes": "Allied Electronics Inc."
+                    "guid": selectedSupplier,
+                    "notes": suppliers.find(s => s.guid === selectedSupplier)?.name || "Selected Supplier"
                   };
                   
                   const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
@@ -481,7 +515,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   
                   // Try approach 3: Just the GUID
                   try {
-                    const affectedPayload3 = "7P9SXLNGZ1KQ9SXLNGZ9";
+                    const affectedPayload3 = selectedSupplier;
                     
                     const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
                     await arenaPost(affectedEndpoint, affectedPayload3);
@@ -1011,6 +1045,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             >
               Today
             </Button>
+          </div>
+        </div>
+        
+        {/* Supplier Selection */}
+        <div className="flex items-center justify-center mb-4">
+          <div className="flex items-center space-x-3 bg-white rounded-lg p-3 shadow-sm border border-blue-200">
+            <User className="h-4 w-4 text-blue-600" />
+            <span className="text-sm font-medium text-blue-700">Supplier:</span>
+            <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
+              <SelectTrigger className="w-[250px] border-blue-300">
+                <SelectValue placeholder="Select a supplier" />
+              </SelectTrigger>
+              <SelectContent>
+                {suppliers.map((supplier) => (
+                  <SelectItem key={supplier.guid} value={supplier.guid}>
+                    {supplier.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         
