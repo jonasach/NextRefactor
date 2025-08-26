@@ -268,7 +268,13 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
                   </div>
                 )}
                 {dayAudits.map(audit => (
-                  <div key={audit.id} className={`text-xs px-2 py-1 rounded ${getStatusColor(audit.status)}`}>
+                  <div 
+                    key={audit.id} 
+                    className={`text-xs px-2 py-1 rounded cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
+                      selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
+                    }`}
+                    onClick={() => setSelectedAudit(audit)}
+                  >
                     <div className="flex items-center gap-1">
                       {getStatusIcon(audit.status)}
                       <span className="font-medium">{audit.id}</span>
