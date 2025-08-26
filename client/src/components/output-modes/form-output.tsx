@@ -291,19 +291,17 @@ export function FormOutput() {
             <CardContent>
               <div className="flex justify-center">
                 {thumbnailLoading ? (
-                  <Skeleton className="w-48 h-48 rounded-lg" />
+                  <Skeleton className="w-48 h-48" />
                 ) : thumbnailUrl ? (
-                  <div className="w-48 h-48 bg-white rounded-lg shadow-md border border-gray-200 flex items-center justify-center overflow-hidden">
-                    <img 
-                      src={thumbnailUrl} 
-                      alt="Item Thumbnail" 
-                      className="max-w-full max-h-full object-contain"
-                      data-testid="img-item-thumbnail"
-                    />
-                  </div>
+                  <img 
+                    src={thumbnailUrl} 
+                    alt="Item Thumbnail" 
+                    className="max-w-48 max-h-48 object-contain"
+                    data-testid="img-item-thumbnail"
+                  />
                 ) : (
-                  <div className="w-48 h-48 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
-                    <span className="text-gray-500 text-sm">No image available</span>
+                  <div className="w-48 h-48 flex items-center justify-center">
+                    <span className="text-gray-400 text-sm">No image available</span>
                   </div>
                 )}
               </div>
