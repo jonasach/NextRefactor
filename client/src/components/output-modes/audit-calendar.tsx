@@ -1108,8 +1108,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           </div>
         </div>
         
-        {/* Supplier Selection */}
-        <div className="flex items-center justify-center mb-4">
+        {/* Supplier Selection and Legend in one row */}
+        <div className="flex items-center justify-between mb-4 space-x-6">
+          {/* Supplier Selection */}
           <div className="flex items-center space-x-3 bg-white rounded-lg p-3 shadow-sm border border-blue-200">
             <User className="h-4 w-4 text-blue-600" />
             <span className="text-sm font-medium text-blue-700">Supplier:</span>
@@ -1126,25 +1127,25 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </SelectContent>
             </Select>
           </div>
-        </div>
-        
-        {/* Legend */}
-        <div className="flex items-center justify-center space-x-6 py-2 bg-blue-25 rounded-lg">
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-red-500"></div>
-            <span className="text-sm font-medium text-blue-700">Overdue</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
-            <span className="text-sm font-medium text-blue-700">In Progress</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-green-500"></div>
-            <span className="text-sm font-medium text-blue-700">Completed</span>
-          </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
-            <span className="text-sm font-medium text-blue-700">Pending</span>
+          
+          {/* Legend */}
+          <div className="flex items-center space-x-6 py-2 bg-blue-25 rounded-lg px-4">
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-red-500"></div>
+              <span className="text-sm font-medium text-blue-700">Overdue</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <span className="text-sm font-medium text-blue-700">In Progress</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-green-500"></div>
+              <span className="text-sm font-medium text-blue-700">Completed</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+              <span className="text-sm font-medium text-blue-700">Pending</span>
+            </div>
           </div>
         </div>
       </div>
