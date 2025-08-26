@@ -595,6 +595,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     }}
                     onDragStart={(e) => handleDragStart(audit, e)}
                     onDragEnd={handleDragEnd}
+                    onMouseEnter={(e) => handleMouseEnter(audit, e)}
+                    onMouseLeave={handleMouseLeave}
                   >
                     {getStatusIcon(audit.status)}
                     <span className="truncate">{audit.id}</span>
