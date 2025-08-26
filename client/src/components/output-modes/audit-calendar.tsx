@@ -584,7 +584,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div 
                     key={audit.id} 
                     draggable
-                    className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
+                    className={`text-xs px-1 py-0.5 rounded-sm cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
                       selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
                     } ${
                       draggedAudit?.id === audit.id ? 'opacity-50' : ''
@@ -598,10 +598,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onMouseEnter={(e) => handleMouseEnter(audit, e)}
                     onMouseLeave={handleMouseLeave}
                   >
-                    {getStatusIcon(audit.status)}
-                    <div className="truncate">
-                      <span className="font-medium">{audit.id}</span>
-                      <span className="text-xs opacity-90 ml-1">{audit.name}</span>
+                    <div className="flex items-start gap-1">
+                      {getStatusIcon(audit.status)}
+                      <div className="min-w-0 flex-1">
+                        <span className="font-medium block">{audit.id}</span>
+                        <span className="text-xs opacity-90 block break-words">{audit.name}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -642,9 +644,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onMouseEnter={(e) => handleMouseEnter(audit, e)}
                   onMouseLeave={handleMouseLeave}
                 >
-                  <div className="truncate">
-                    <span className="font-medium">{audit.id}</span>
-                    <div className="text-xs opacity-90">{audit.name}</div>
+                  <div className="min-w-0">
+                    <span className="font-medium block">{audit.id}</span>
+                    <div className="text-xs opacity-90 break-words">{audit.name}</div>
                   </div>
                 </div>
               ))}
