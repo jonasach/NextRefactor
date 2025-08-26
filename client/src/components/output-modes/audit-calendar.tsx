@@ -285,7 +285,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
     return (
-      <div className="grid grid-cols-7 gap-1 h-full">
+      <div className="w-full grid grid-cols-7 gap-1 h-full">
         {/* Day headers */}
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
           <div key={day} className="p-2 text-center font-semibold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-gray-800 border-b border-blue-200 dark:border-gray-600">
@@ -612,8 +612,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       </div>
 
       {/* Main Content Area - Full Width Calendar */}
-      <div className="flex-1 overflow-hidden">
-        {renderCalendarContent()}
+      <div className="flex-1 w-full overflow-hidden">
+        <div className="w-full h-full">
+          {renderCalendarContent()}
+        </div>
       </div>
       
       {/* Fly-out Detail Panel */}
