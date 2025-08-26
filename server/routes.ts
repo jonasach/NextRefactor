@@ -242,6 +242,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpointName}`;
       
+      console.log('Arena POST request:', {
+        url: remoteApiUrl,
+        payload: req.body
+      });
+      
       const response = await fetch(remoteApiUrl, {
         method: 'POST',
         headers: {
@@ -252,6 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const data = await response.json();
+      console.log('Arena API Response:', response.status, data);
       res.status(response.status).json(data);
     } catch (error) {
       console.error('Arena POST error:', error);
