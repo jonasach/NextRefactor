@@ -358,7 +358,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         <Card key={i} className="border-blue-200 hover:border-blue-400 cursor-pointer transition-colors">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-bold text-blue-800">
-              {format(monthDate, 'MMMM')}
+              {format(monthDate, 'MMM')}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
