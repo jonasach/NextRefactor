@@ -27,6 +27,7 @@ interface ArenaContextValue extends ArenaState {
   arenaGet: (endpoint: string) => Promise<any>;
   arenaPut: (endpoint: string, data: any) => Promise<any>;
   arenaPost: (endpoint: string, data: any) => Promise<any>;
+  arenaDelete: (endpoint: string) => Promise<any>;
 }
 
 const ArenaContext = createContext<ArenaContextValue | undefined>(undefined);
@@ -192,6 +193,29 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     return response.json();
   };
 
+  // Arena DELETE function
+  const arenaDelete = async (endpoint: string): Promise<any> => {
+    if (!arenaSessionId) {
+      throw new Error('No Arena session');
+    }
+
+    const response = await fetch(`/api/arena/delete?endpoint=${encodeURIComponent(endpoint)}`, {
+      method: 'DELETE',
+      headers: {
+        'arena-session-id': arenaSessionId,
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      console.log('Arena DELETE error response:', error);
+      const errorMsg = error.errors?.[0]?.message || error.message || 'Arena DELETE failed';
+      throw new Error(`${errorMsg} (Code: ${error.errors?.[0]?.code || 'unknown'})`);
+    }
+
+    return response.json();
+  };
+
   const value: ArenaContextValue = {
     // State
     arenaSessionId,
@@ -219,6 +243,7 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     arenaGet,
     arenaPut,
     arenaPost,
+    arenaDelete,
   };
 
   return (

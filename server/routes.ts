@@ -265,6 +265,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/arena/delete", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const endpointName = req.query.endpoint as string;
+
+      if (!arenaSessionId || !endpointName) {
+        return res.status(400).json({ message: 'Session ID and endpoint name are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpointName}`;
+      
+      console.log('Arena DELETE request:', {
+        url: remoteApiUrl
+      });
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'DELETE',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      console.log('Arena DELETE Response:', response.status, data);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error('Arena DELETE error:', error);
+      res.status(500).json({ message: "Arena DELETE request failed" });
+    }
+  });
+
   app.get("/api/arena/filecontent", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;

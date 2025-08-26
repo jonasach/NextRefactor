@@ -92,7 +92,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [hoveredAudit, setHoveredAudit] = useState<CalendarAudit | null>(null);
   const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
   const [showTooltip, setShowTooltip] = useState(false);
-  const { arenaGet, arenaPut, arenaPost } = useArena();
+  const [showContextMenu, setShowContextMenu] = useState(false);
+  const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
+  const [contextMenuEvent, setContextMenuEvent] = useState<CalendarAudit | null>(null);
+  const { arenaGet, arenaPut, arenaPost, arenaDelete } = useArena();
   const queryClient = useQueryClient();
   
   // Clear selected audit when template changes and force reload data
@@ -278,14 +281,63 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     setShowTooltip(false);
   };
 
+  // Handle right-click context menu
+  const handleContextMenu = (e: React.MouseEvent, audit: CalendarAudit) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setContextMenuPosition({ x: e.clientX, y: e.clientY });
+    setContextMenuEvent(audit);
+    setShowContextMenu(true);
+  };
+
+  // Close context menu when clicking elsewhere
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setShowContextMenu(false);
+    };
+    
+    if (showContextMenu) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [showContextMenu]);
+
+  // Delete quality process
+  const deleteQualityProcess = async (audit: CalendarAudit) => {
+    if (!audit) return;
+    
+    // Find the quality process by audit ID
+    const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
+    if (!qualityProcess) {
+      console.error('Could not find quality process for audit:', audit.id);
+      return;
+    }
+
+    try {
+      console.log(`Deleting quality process: ${audit.id} (${qualityProcess.guid})`);
+      await arenaDelete(`qualityprocesses/${qualityProcess.guid}`);
+      
+      // Refresh the calendar data
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+      
+      // Close any open panels if this was the selected audit
+      if (selectedAudit?.id === audit.id) {
+        setSelectedAudit(null);
+      }
+      
+      console.log(`Successfully deleted quality process: ${audit.id}`);
+    } catch (error) {
+      console.error(`Failed to delete quality process: ${audit.id}`, error);
+    } finally {
+      setShowContextMenu(false);
+    }
+  };
+
   // Bulk create events function (for testing/demo purposes)
   const createBulkEvents = async () => {
-    console.log('createBulkEvents function called');
-    console.log('templateGuid:', templateGuid);
-    console.log('templateData:', templateData);
-    
     if (!templateGuid || !templateData) {
-      console.log('Missing templateGuid or templateData, returning early');
       return;
     }
     
@@ -294,18 +346,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const monthEnd = endOfMonth(currentDate);
     const monthKey = format(currentDate, 'yyyy-MM');
     
-    console.log('Month key:', monthKey);
-    console.log('Checking session storage for:', `demo-created-${templateGuid}-${monthKey}`);
-    
     // Check if we already created events for this month/template combo
     const alreadyCreated = sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`);
     if (alreadyCreated) {
-      console.log('Events already created for this month/template combo, returning early');
       alert('Events have already been created for this month with this template. Try a different month or template.');
       return; // Already created for this month
     }
-    
-    console.log('Proceeding to create events...');
     
     // Generate 2 dates spread throughout the month
     const daysInMonth = monthEnd.getDate();
@@ -425,6 +471,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     "notes": "Allied Electronics Inc."
                   };
                   
+                  const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
                   await arenaPost(affectedEndpoint, affectedPayload2);
                   console.log(`Successfully added affected item (approach 2) to event: ${event.name}`);
                 } catch (error2) {
@@ -434,6 +481,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   try {
                     const affectedPayload3 = "7P9SXLNGZ1KQ9SXLNGZ9";
                     
+                    const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
                     await arenaPost(affectedEndpoint, affectedPayload3);
                     console.log(`Successfully added affected item (approach 3) to event: ${event.name}`);
                   } catch (error3) {
@@ -679,6 +727,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onDragEnd={handleDragEnd}
                     onMouseEnter={(e) => handleMouseEnter(audit, e)}
                     onMouseLeave={handleMouseLeave}
+                    onContextMenu={(e) => handleContextMenu(e, audit)}
                   >
                     <div className="flex items-start gap-1">
                       {getStatusIcon(audit.status)}
@@ -725,6 +774,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onClick={() => setSelectedAudit(audit)}
                   onMouseEnter={(e) => handleMouseEnter(audit, e)}
                   onMouseLeave={handleMouseLeave}
+                  onContextMenu={(e) => handleContextMenu(e, audit)}
                 >
                   <div className="min-w-0">
                     <span className="font-medium block">{audit.id}</span>
@@ -796,6 +846,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onDragEnd={handleDragEnd}
                     onMouseEnter={(e) => handleMouseEnter(audit, e)}
                     onMouseLeave={handleMouseLeave}
+                    onContextMenu={(e) => handleContextMenu(e, audit)}
                   >
                     <div className="flex items-center gap-1">
                       {getStatusIcon(audit.status)}
@@ -940,10 +991,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  console.log('Add Sample Events button clicked!');
-                  createBulkEvents();
-                }}
+                onClick={createBulkEvents}
                 className="border-green-300 text-green-700 hover:bg-green-50 ml-4"
                 data-testid="button-add-sample-events"
               >
@@ -992,6 +1040,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </div>
       </div>
       
+      {/* Context Menu */}
+      {showContextMenu && contextMenuEvent && (
+        <div 
+          className="fixed bg-white border border-gray-300 rounded-lg shadow-lg py-1 z-50"
+          style={{ 
+            left: `${contextMenuPosition.x}px`, 
+            top: `${contextMenuPosition.y}px` 
+          }}
+        >
+          <button
+            onClick={() => deleteQualityProcess(contextMenuEvent)}
+            className="w-full px-4 py-2 text-left text-red-600 hover:bg-red-50 flex items-center gap-2"
+            data-testid="button-delete-event"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Delete Event
+          </button>
+        </div>
+      )}
+
       {/* Hover Tooltip */}
       {hoveredAudit && hoverPosition && showTooltip && (
         <div 
