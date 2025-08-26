@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +29,8 @@ export function ListNav() {
     arenaSessionId,
     arenaGet
   } = useArena();
+  
+  const [searchTerm, setSearchTerm] = useState('');
 
   // Fetch Arena data based on selected world
   const { data: arenaData, isLoading, error } = useQuery({
@@ -56,6 +60,27 @@ export function ListNav() {
   const handleItemSelect = (item: ArenaListItem) => {
     setSelectedGUID(item.guid);
   };
+  
+  // Filter items based on search term
+  const filteredResults = useMemo(() => {
+    if (!arenaData?.results || !searchTerm.trim()) {
+      return arenaData?.results || [];
+    }
+    
+    const searchLower = searchTerm.toLowerCase();
+    return arenaData.results.filter((item: ArenaListItem) => {
+      const searchableText = [
+        item.name,
+        item.number,
+        item.title,
+        item.shortName,
+        item.description,
+        typeof item.category === 'string' ? item.category : item.category?.name
+      ].filter(Boolean).join(' ').toLowerCase();
+      
+      return searchableText.includes(searchLower);
+    });
+  }, [arenaData?.results, searchTerm]);
 
   if (!selectedItemWorld) {
     return (
@@ -86,10 +111,23 @@ export function ListNav() {
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500"></div>
             <p className="text-sm font-medium text-blue-600">
-              {arenaData.count || 0} items available
+              {filteredResults.length} of {arenaData.count || 0} items {searchTerm ? 'shown' : 'available'}
             </p>
           </div>
         )}
+        
+        {/* Search field */}
+        <div className="relative mt-3">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-blue-400" />
+          <Input
+            type="text"
+            placeholder={`Search ${selectedItemWorld.label.toLowerCase()}...`}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 border-blue-200 focus:border-blue-400 focus:ring-blue-400 bg-white"
+            data-testid="input-search-items"
+          />
+        </div>
       </div>
       
       <div className="flex-1 overflow-y-scroll overflow-x-hidden custom-scrollbar" style={{maxHeight: '70vh'}}>
@@ -113,13 +151,21 @@ export function ListNav() {
 
           {!isLoading && !error && arenaData?.results && (
             <>
-              {arenaData.results.length === 0 && (
+              {filteredResults.length === 0 && arenaData?.results?.length > 0 && (
+                <Card className="p-4">
+                  <p className="text-muted-foreground text-sm">
+                    {searchTerm ? `No items match "${searchTerm}"` : 'No items found'}
+                  </p>
+                </Card>
+              )}
+              
+              {arenaData?.results?.length === 0 && (
                 <Card className="p-4">
                   <p className="text-muted-foreground text-sm">No items found</p>
                 </Card>
               )}
               
-              {arenaData.results.filter((item: ArenaListItem) => item.active !== false).map((item: ArenaListItem) => (
+              {filteredResults.filter((item: ArenaListItem) => item.active !== false).map((item: ArenaListItem) => (
                 <Card
                   key={item.guid}
                   className={cn(
