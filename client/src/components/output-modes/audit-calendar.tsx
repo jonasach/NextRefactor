@@ -246,16 +246,21 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Hover handlers for tooltip
   const handleMouseEnter = (audit: CalendarAudit, event: React.MouseEvent) => {
+    console.log('Mouse enter triggered for:', audit.id);
     const rect = event.currentTarget.getBoundingClientRect();
     setHoveredAudit(audit);
     setHoverPosition({ 
       x: rect.left + rect.width / 2, 
       y: rect.top - 10 
     });
-    setTimeout(() => setShowTooltip(true), 100);
+    setTimeout(() => {
+      console.log('Showing tooltip for:', audit.id);
+      setShowTooltip(true);
+    }, 100);
   };
 
   const handleMouseLeave = () => {
+    console.log('Mouse leave triggered');
     setHoveredAudit(null);
     setHoverPosition(null);
     setShowTooltip(false);
@@ -277,7 +282,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Generate 8 dates spread throughout the month
     const daysInMonth = monthEnd.getDate();
-    const eventDates = [];
+    const eventDates: string[] = [];
     for (let i = 0; i < 8; i++) {
       const dayOfMonth = Math.floor((daysInMonth / 9) * (i + 1)) + 2; // Spread evenly with some offset
       const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayOfMonth);
