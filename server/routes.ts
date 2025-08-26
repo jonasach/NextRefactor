@@ -231,6 +231,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/arena/post", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const endpointName = req.query.endpoint as string;
+
+      if (!arenaSessionId || !endpointName) {
+        return res.status(400).json({ message: 'Session ID and endpoint name are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpointName}`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena_session_id': arenaSessionId,
+        },
+        body: JSON.stringify(req.body),
+      });
+
+      const data = await response.json();
+      res.status(response.status).json(data);
+    } catch (error) {
+      res.status(500).json({ message: "Arena POST request failed" });
+    }
+  });
+
   app.get("/api/arena/filecontent", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;

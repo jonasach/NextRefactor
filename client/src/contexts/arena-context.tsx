@@ -26,6 +26,7 @@ interface ArenaContextValue extends ArenaState {
   arenaLogout: () => Promise<void>;
   arenaGet: (endpoint: string) => Promise<any>;
   arenaPut: (endpoint: string, data: any) => Promise<any>;
+  arenaPost: (endpoint: string, data: any) => Promise<any>;
 }
 
 const ArenaContext = createContext<ArenaContextValue | undefined>(undefined);
@@ -166,6 +167,29 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     return response.json();
   };
 
+  // Arena POST function
+  const arenaPost = async (endpoint: string, data: any): Promise<any> => {
+    if (!arenaSessionId) {
+      throw new Error('No Arena session');
+    }
+
+    const response = await fetch(`/api/arena/post?endpoint=${encodeURIComponent(endpoint)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'arena-session-id': arenaSessionId,
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Arena POST failed');
+    }
+
+    return response.json();
+  };
+
   const value: ArenaContextValue = {
     // State
     arenaSessionId,
@@ -192,6 +216,7 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     arenaLogout: arenaLogoutMutation.mutateAsync,
     arenaGet,
     arenaPut,
+    arenaPost,
   };
 
   return (

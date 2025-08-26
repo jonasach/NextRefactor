@@ -98,7 +98,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   };
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
-  const { arenaGet, arenaPut } = useArena();
+  const { arenaGet, arenaPut, arenaPost } = useArena();
   
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
@@ -238,8 +238,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
       console.log('Creating new event:', newEvent);
       
-      // Create the event via Arena API
-      await arenaPut('qualityprocesses', newEvent);
+      // Create the event via Arena API (using POST for creation)
+      const response = await arenaPost('qualityprocesses', newEvent);
+      console.log('Event created successfully:', response);
       
       // Reset form and close panel
       setCreateFormData({ name: '', description: '' });
@@ -250,6 +251,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
     } catch (error) {
       console.error('Failed to create event:', error);
+      // Show error to user but still close the dialog for now
+      alert('Failed to create event. Please try again.');
+      // Reset form and close panel even on error for now
+      setCreateFormData({ name: '', description: '' });
+      setIsCreatePanelOpen(false);
+      setSelectedDate(null);
     }
   };
 
