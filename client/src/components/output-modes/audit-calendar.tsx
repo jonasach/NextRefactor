@@ -243,11 +243,13 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Hover handlers for tooltip
   const handleMouseEnter = (audit: CalendarAudit, event: React.MouseEvent) => {
+    console.log('Mouse enter on audit:', audit.id);
     setHoveredAudit(audit);
     setHoverPosition({ x: event.clientX, y: event.clientY });
   };
 
   const handleMouseLeave = () => {
+    console.log('Mouse leave');
     setHoveredAudit(null);
     setHoverPosition(null);
   };
@@ -883,13 +885,13 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       </div>
       
       {/* Hover Tooltip */}
-      {hoveredAudit && hoverPosition && (
+      {hoveredAudit && hoverPosition && (console.log('Rendering tooltip for:', hoveredAudit.id, 'at position:', hoverPosition),
         <div 
           className="fixed bg-white dark:bg-gray-800 border border-blue-200 dark:border-gray-600 rounded-lg shadow-lg p-4 z-50 max-w-sm pointer-events-none"
           style={{ 
             left: hoverPosition.x + 10, 
-            top: hoverPosition.y - 100,
-            transform: hoverPosition.x > window.innerWidth - 300 ? 'translateX(-100%)' : 'none'
+            top: Math.max(20, hoverPosition.y - 100),
+            transform: hoverPosition.x > (typeof window !== 'undefined' ? window.innerWidth - 300 : 800) ? 'translateX(-100%)' : 'none'
           }}
         >
           <div className="space-y-3">
