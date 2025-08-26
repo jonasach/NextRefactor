@@ -42,6 +42,15 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
     }
   };
 
+  const getStatusDotColor = (status: string) => {
+    switch (status) {
+      case 'overdue': return 'bg-red-500';
+      case 'in-progress': return 'bg-yellow-500';
+      case 'completed': return 'bg-green-500';
+      default: return 'bg-blue-500';
+    }
+  };
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'overdue': return <AlertCircle className="h-2 w-2" />;
@@ -141,6 +150,13 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
               
               {/* Audit indicators */}
               <div className="space-y-1">
+                {dayAudits.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-1">
+                    {dayAudits.map(audit => (
+                      <div key={audit.id} className={`w-2 h-2 rounded-full ${getStatusDotColor(audit.status)}`}></div>
+                    ))}
+                  </div>
+                )}
                 {dayAudits.map(audit => (
                   <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 ${getStatusColor(audit.status)}`}>
                     {getStatusIcon(audit.status)}
@@ -216,6 +232,13 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
                 <div className="text-lg font-semibold">{format(day, 'd')}</div>
               </div>
               <div className="p-2 min-h-[200px] space-y-1">
+                {dayAudits.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mb-2">
+                    {dayAudits.map(audit => (
+                      <div key={audit.id} className={`w-3 h-3 rounded-full ${getStatusDotColor(audit.status)}`}></div>
+                    ))}
+                  </div>
+                )}
                 {dayAudits.map(audit => (
                   <div key={audit.id} className={`text-xs px-2 py-1 rounded ${getStatusColor(audit.status)}`}>
                     <div className="flex items-center gap-1">
@@ -295,10 +318,10 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   };
 
   return (
-    <div className={`h-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
+    <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
       {/* Header with navigation and view controls */}
       <div className="bg-white border-b border-blue-200 p-4 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-4">
           {/* Navigation */}
           <div className="flex items-center space-x-4">
             <Button
@@ -352,11 +375,33 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
             Today
           </Button>
         </div>
+        
+        {/* Legend */}
+        <div className="flex items-center justify-center space-x-6 py-2 bg-blue-25 rounded-lg">
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 rounded-full bg-red-500"></div>
+            <span className="text-sm font-medium text-blue-700">Overdue</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <span className="text-sm font-medium text-blue-700">In Progress</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            <span className="text-sm font-medium text-blue-700">Completed</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+            <span className="text-sm font-medium text-blue-700">Pending</span>
+          </div>
+        </div>
       </div>
 
       {/* Calendar Content */}
-      <div className="flex-1 overflow-hidden">
-        {renderCalendarContent()}
+      <div className="flex-1 overflow-hidden w-full">
+        <div className="h-full w-full">
+          {renderCalendarContent()}
+        </div>
       </div>
     </div>
   );
