@@ -95,10 +95,11 @@ export function SideNav() {
 
 
   const handleItemClick = (item: ArenaWorld) => {
+    console.log('SideNav: Clicked item:', item);
     setSelectedItemWorld(item);
 
     // Handle collapsible items
-    if (item.children || item.id === '6') {
+    if (item.children) {
       setOpenItems(prev => ({
         ...prev,
         [item.id]: !prev[item.id]
