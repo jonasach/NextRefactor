@@ -7,7 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Button } from '@/components/ui/button';
-import { FaBox, FaInfo, FaCog, FaUser, FaCalendar, FaChevronDown, FaChevronRight } from 'react-icons/fa';
+import { FaBox, FaInfo, FaCog, FaUser, FaCalendar, FaChevronDown, FaChevronRight, FaLink } from 'react-icons/fa';
 import { MdInventory } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 
@@ -18,6 +18,27 @@ export function FormOutput() {
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [thumbnailLoading, setThumbnailLoading] = useState(false);
   const [isDebugOpen, setIsDebugOpen] = useState(false);
+
+  // Where Used query
+  const { data: whereUsedData, isLoading: whereUsedLoading } = useQuery({
+    queryKey: ['arena-whereused', selectedGUID],
+    queryFn: async () => {
+      if (!selectedGUID || !selectedItemWorld?.arenaEndPoint || !arenaSessionId || selectedItemWorld.arenaEndPoint !== 'items') {
+        return null;
+      }
+
+      try {
+        const endpoint = `items/${selectedGUID}/whereused`;
+        const response = await arenaGet(endpoint);
+        return response;
+      } catch (error) {
+        console.error('Failed to fetch where used data:', error);
+        throw error;
+      }
+    },
+    enabled: !!selectedGUID && !!selectedItemWorld?.arenaEndPoint && !!arenaSessionId && selectedItemWorld.arenaEndPoint === 'items',
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
 
   const { data: itemData, isLoading, error } = useQuery({
     queryKey: ['arena-item-detail', selectedGUID, selectedItemWorld?.arenaEndPoint],
@@ -278,20 +299,50 @@ export function FormOutput() {
             </Card>
           )}
 
-          {/* Placeholder - Bottom Right */}
-          <Card className="bg-gray-50 border-dashed border-2 border-gray-300">
-            <CardHeader className="bg-gradient-to-r from-gray-100 to-gray-200">
-              <CardTitle className="text-lg font-bold text-gray-600 flex items-center">
-                <div className="h-6 w-6 rounded bg-gray-200 flex items-center justify-center mr-2">
-                  <FaBox className="h-3 w-3 text-gray-400" />
+          {/* Where Used - Bottom Right */}
+          <Card className="bg-gradient-to-br from-orange-50 to-amber-100 border-orange-200">
+            <CardHeader className="bg-gradient-to-r from-orange-50 to-orange-100">
+              <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
+                <div className="h-6 w-6 rounded bg-orange-100 flex items-center justify-center mr-2">
+                  <FaLink className="h-3 w-3 text-orange-600" />
                 </div>
-                Reserved
+                Where Used
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex justify-center items-center h-48">
-                <span className="text-gray-400 text-sm">Available for future use</span>
-              </div>
+            <CardContent className="space-y-3">
+              {whereUsedLoading ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+              ) : whereUsedData?.results && whereUsedData.results.length > 0 ? (
+                <div className="space-y-2 max-h-40 overflow-y-auto">
+                  {whereUsedData.results.slice(0, 5).map((item: any, index: number) => (
+                    <div key={index} className="flex justify-between items-start py-1 border-b border-orange-100 last:border-b-0">
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-semibold text-blue-700 block truncate">
+                          {item.number || item.name || 'Unknown'}
+                        </span>
+                        {item.name && item.number && (
+                          <span className="text-xs text-blue-600 block truncate">
+                            {item.name}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  {whereUsedData.results.length > 5 && (
+                    <div className="text-xs text-orange-600 font-medium">
+                      +{whereUsedData.results.length - 5} more items
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex justify-center items-center h-32">
+                  <span className="text-orange-500 text-sm">No items found</span>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
