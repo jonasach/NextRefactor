@@ -103,7 +103,7 @@ export default function Dashboard() {
 
         {/* Main Body - Arena Object Details */}
         <div className={cn(
-          "flex-1 transition-all duration-300 ease-in-out overflow-hidden",
+          "flex-1 w-full transition-all duration-300 ease-in-out overflow-hidden",
           showMainBody ? "flex" : "hidden"
         )}>
           {showMainBody && <MainBody />}

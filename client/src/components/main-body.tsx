@@ -52,7 +52,7 @@ export function MainBody() {
   };
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800">
+    <div className="h-full w-full flex flex-col bg-gradient-to-br from-white to-blue-50 dark:from-gray-900 dark:to-gray-800">
       {renderOutputMode()}
     </div>
   );
