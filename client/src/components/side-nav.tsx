@@ -206,7 +206,7 @@ export function SideNav() {
             <CollapsibleTrigger asChild>
               <Button
                 variant="ghost"
-                className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50"
+                className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
                 onClick={() => handleItemClick(item)}
                 data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
               >
@@ -214,11 +214,11 @@ export function SideNav() {
                   <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
                     <IconComponent className={`h-4 w-4 ${iconColor}`} />
                   </div>
-                  <span className="flex-1 text-left font-medium text-blue-700">{item.id === '6' ? 'Event Calendar' : item.label}</span>
+                  <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.id === '6' ? 'Event Calendar' : item.label}</span>
                   {isOpen ? (
-                    <ChevronDown className="h-4 w-4 flex-shrink-0 text-blue-500" />
+                    <ChevronDown className="h-4 w-4 flex-shrink-0 text-blue-500 dark:text-blue-400" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-blue-500" />
+                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-blue-500 dark:text-blue-400" />
                   )}
                 </div>
               </Button>
@@ -233,7 +233,7 @@ export function SideNav() {
         ) : (
           <Button
             variant="ghost"
-            className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50"
+            className="w-full justify-start h-11 px-3 nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
             onClick={() => handleItemClick(item)}
             data-testid={`button-nav-${item.label?.toLowerCase().replace(/\s+/g, '-') || 'unknown'}`}
           >
@@ -241,7 +241,7 @@ export function SideNav() {
               <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
                 <IconComponent className={`h-4 w-4 ${iconColor}`} />
               </div>
-              <span className="flex-1 text-left font-medium text-blue-700">{item.id === '6' ? 'Event Calendar' : item.label}</span>
+              <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.id === '6' ? 'Event Calendar' : item.label}</span>
             </div>
           </Button>
         )}
@@ -250,10 +250,10 @@ export function SideNav() {
   };
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
-      <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
-        <h2 className="text-lg font-bold text-blue-800">Navigation</h2>
-        <p className="text-xs text-blue-600 mt-1">Product Lifecycle Management</p>
+    <div className="h-full flex flex-col overflow-hidden dark:bg-gray-900">
+      <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-900 dark:border-gray-700">
+        <h2 className="text-lg font-bold text-blue-800 dark:text-blue-300">Navigation</h2>
+        <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">Product Lifecycle Management</p>
       </div>
       
       <div className="flex-1 overflow-hidden">
