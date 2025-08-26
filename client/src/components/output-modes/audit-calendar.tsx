@@ -631,11 +631,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           />
           
           {/* Fly-out Panel */}
-          <div className={`fixed top-0 right-0 h-full w-full sm:w-96 lg:w-[28rem] xl:w-[32rem] bg-white dark:bg-gray-900 shadow-2xl z-50 transform transition-transform duration-300 ease-out ${
+          <div className={`fixed top-0 right-0 h-full w-full sm:w-[28rem] lg:w-[36rem] xl:w-[40rem] bg-white dark:bg-gray-900 shadow-2xl z-50 transform transition-transform duration-300 ease-out ${
             isDetailPanelOpen ? 'translate-x-0' : 'translate-x-full'
           }`}>
             {/* Header with Close Button */}
-            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 px-6 py-6 flex items-start justify-between z-10">
+            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 px-8 py-8 flex items-start justify-between z-10">
               <div className="flex-1 pr-4">
                 <h2 className="text-2xl font-bold text-blue-800 dark:text-blue-300 leading-tight">{selectedAudit.id}</h2>
               </div>
@@ -654,12 +654,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </div>
             
             {/* Content */}
-            <div className="overflow-y-auto h-full pb-20">
-              <div className="p-6">
+            <div className="overflow-y-auto h-full pb-24">
+              <div className="px-8 py-8">
                 {(() => {
                   const qualityProcess = getSelectedQualityProcess();
                   return (
-                    <div className="space-y-6">
+                    <div className="space-y-8">
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Title</label>
                         <p className="text-lg text-gray-900 dark:text-gray-100 mt-2 font-medium leading-relaxed break-words">{selectedAudit.title}</p>
