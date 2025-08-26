@@ -514,14 +514,14 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
       {/* Main Content Area */}
       <div className="flex flex-1 overflow-hidden">
         {/* Calendar Panel - ~5/8 width */}
-        <div className="flex-1 max-w-[62%] flex flex-col border-r border-blue-200">
+        <div className="flex-[3] flex flex-col border-r border-blue-200">
           <div className="flex-1 overflow-hidden">
             {renderCalendarContent()}
           </div>
         </div>
         
         {/* Detail Panel - ~3/8 width */}
-        <div className="w-80 bg-white p-6 overflow-auto">
+        <div className="flex-[2] bg-white p-6 overflow-auto">
           {selectedAudit ? (
             <div>
               <h2 className="text-xl font-bold text-blue-800 mb-4">{selectedAudit.id}</h2>
