@@ -585,8 +585,61 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       console.log('Creating new event:', newEvent);
       
       // Create the event via Arena API (using POST for creation)
-      const response = await arenaPost('qualityprocesses', newEvent);
-      console.log('Event created successfully:', response);
+      const createdEvent = await arenaPost('qualityprocesses', newEvent);
+      console.log('Event created successfully:', createdEvent);
+      
+      // Add affected item to step 1 (same as bulk creation)
+      if (createdEvent?.guid) {
+        try {
+          const stepGuid = createdEvent.currentStep?.guid;
+          if (stepGuid) {
+            // Try approach 1: Simple affected item structure
+            try {
+              const affectedPayload1 = {
+                "affected": {
+                  "guid": selectedSupplier
+                }
+              };
+              
+              const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
+              console.log(`Adding affected item to manually created event: ${createdEvent.number}`);
+              await arenaPost(affectedEndpoint, affectedPayload1);
+              console.log(`Successfully added affected item to event: ${createdEvent.number}`);
+            } catch (error1) {
+              console.log(`Approach 1 failed, trying approach 2...`);
+              
+              // Try approach 2: Different payload structure
+              try {
+                const affectedPayload2 = {
+                  "guid": selectedSupplier,
+                  "notes": suppliers.find(s => s.guid === selectedSupplier)?.name || "Selected Supplier"
+                };
+                
+                const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
+                await arenaPost(affectedEndpoint, affectedPayload2);
+                console.log(`Successfully added affected item (approach 2) to event: ${createdEvent.number}`);
+              } catch (error2) {
+                console.log(`Approach 2 failed, trying approach 3...`);
+                
+                // Try approach 3: Just the GUID
+                try {
+                  const affectedPayload3 = selectedSupplier;
+                  
+                  const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`;
+                  await arenaPost(affectedEndpoint, affectedPayload3);
+                  console.log(`Successfully added affected item (approach 3) to event: ${createdEvent.number}`);
+                } catch (error3) {
+                  console.warn(`All approaches failed for adding affected item to ${createdEvent.number}`);
+                }
+              }
+            }
+          } else {
+            console.warn(`No step GUID found for event: ${createdEvent.number}`);
+          }
+        } catch (affectedError) {
+          console.error(`Failed to add affected item to ${createdEvent.number}:`, affectedError);
+        }
+      }
       
       // Reset form and close panel
       setCreateFormData({ name: '', description: '' });
