@@ -318,17 +318,21 @@ export function FormOutput() {
                 </div>
               ) : whereUsedData?.results && whereUsedData.results.length > 0 ? (
                 <div className="space-y-2 max-h-40 overflow-y-auto">
-                  {whereUsedData.results.slice(0, 5).map((item: any, index: number) => (
+                  {whereUsedData.results.slice(0, 5).map((result: any, index: number) => (
                     <div key={index} className="flex justify-between items-start py-1 border-b border-orange-100 last:border-b-0">
                       <div className="flex-1 min-w-0">
                         <span className="text-xs font-semibold text-blue-700 block truncate">
-                          {item.number || item.name || 'Unknown'}
+                          {result.item?.number || 'Unknown'}
                         </span>
-                        {item.name && item.number && (
+                        {result.item?.name && (
                           <span className="text-xs text-blue-600 block truncate">
-                            {item.name}
+                            {result.item.name}
                           </span>
                         )}
+                        <div className="flex gap-2 text-xs text-orange-600 mt-1">
+                          {result.quantity && <span>Qty: {result.quantity}</span>}
+                          {result.lineNumber && <span>Line: {result.lineNumber}</span>}
+                        </div>
                       </div>
                     </div>
                   ))}
