@@ -49,6 +49,7 @@ interface AuditCalendarProps {
 export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
+  const [selectedAudit, setSelectedAudit] = useState<typeof dummyAudits[0] | null>(null);
 
   const getAuditsForDate = (date: Date) => {
     return dummyAudits.filter(audit => isSameDay(audit.dueDate, date));
@@ -179,7 +180,13 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
                   </div>
                 )}
                 {dayAudits.map(audit => (
-                  <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 ${getStatusColor(audit.status)}`}>
+                  <div 
+                    key={audit.id} 
+                    className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status)} ${
+                      selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
+                    }`}
+                    onClick={() => setSelectedAudit(audit)}
+                  >
                     {getStatusIcon(audit.status)}
                     <span className="truncate">{audit.id}</span>
                   </div>
@@ -302,7 +309,13 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
           ) : (
             <div className="space-y-4">
               {dayAudits.map(audit => (
-                <Card key={audit.id} className="border-blue-200">
+                <Card 
+                  key={audit.id} 
+                  className={`border-blue-200 cursor-pointer hover:bg-blue-25 transition-colors ${
+                    selectedAudit?.id === audit.id ? 'ring-2 ring-blue-400' : ''
+                  }`}
+                  onClick={() => setSelectedAudit(audit)}
+                >
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg font-bold text-blue-800">
@@ -339,7 +352,7 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   };
 
   return (
-    <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
+    <div className={`h-full w-full flex bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
       {/* Header with navigation and view controls */}
       <div className="bg-white border-b border-blue-200 p-4 shadow-sm">
         <div className="flex items-center justify-between mb-4">
@@ -418,10 +431,70 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
         </div>
       </div>
 
-      {/* Calendar Content */}
-      <div className="flex-1 overflow-hidden w-full">
-        <div className="h-full w-full">
-          {renderCalendarContent()}
+      {/* Main Content Area */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Calendar Panel - ~5/8 width */}
+        <div className="flex-1 max-w-[62%] flex flex-col border-r border-blue-200">
+          <div className="flex-1 overflow-hidden">
+            {renderCalendarContent()}
+          </div>
+        </div>
+        
+        {/* Detail Panel - ~3/8 width */}
+        <div className="w-80 bg-white p-6 overflow-auto">
+          {selectedAudit ? (
+            <div>
+              <h2 className="text-xl font-bold text-blue-800 mb-4">{selectedAudit.id}</h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Title</label>
+                  <p className="text-lg text-gray-900 mt-1">{selectedAudit.title}</p>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Due Date</label>
+                  <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Status</label>
+                  <div className="mt-1">
+                    <Badge className={`${getStatusColor(selectedAudit.status)} text-sm px-3 py-1`}>
+                      {selectedAudit.status.replace('-', ' ').toUpperCase()}
+                    </Badge>
+                  </div>
+                </div>
+                
+                <div className="border-t border-blue-100 pt-4 mt-6">
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Description</label>
+                  <p className="text-gray-700 mt-2 leading-relaxed">
+                    This audit ensures compliance with regulatory requirements and internal quality standards. 
+                    Review includes documentation verification, process validation, and corrective action tracking.
+                  </p>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Assigned To</label>
+                  <p className="text-gray-900 mt-1">Quality Assurance Team</p>
+                </div>
+                
+                <div>
+                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Priority</label>
+                  <p className="text-gray-900 mt-1">{selectedAudit.status === 'overdue' ? 'High' : 'Medium'}</p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="h-full flex items-center justify-center text-center">
+              <div>
+                <CalendarIcon className="h-16 w-16 mx-auto text-blue-300 mb-4" />
+                <h3 className="text-lg font-semibold text-blue-800 mb-2">Select an Audit</h3>
+                <p className="text-blue-600">
+                  Click on any audit item in the calendar to view its details here.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
