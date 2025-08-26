@@ -292,11 +292,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return; // Already created for this month
     }
     
-    // Generate 8 dates spread throughout the month
+    // Generate 4 dates spread throughout the month
     const daysInMonth = monthEnd.getDate();
     const eventDates: string[] = [];
-    for (let i = 0; i < 8; i++) {
-      const dayOfMonth = Math.floor((daysInMonth / 9) * (i + 1)) + 2; // Spread evenly with some offset
+    for (let i = 0; i < 4; i++) {
+      const dayOfMonth = Math.floor((daysInMonth / 5) * (i + 1)) + 2; // Spread evenly with some offset
       const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayOfMonth);
       eventDates.push(format(eventDate, 'yyyy-MM-dd'));
     }
@@ -378,8 +378,27 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           targetCompletionDateTime: event.date
         };
 
-        await arenaPost('qualityprocesses', newEvent);
+        // Create the event and get the response
+        const createdEvent = await arenaPost('qualityprocesses', newEvent);
         console.log(`Created event: ${event.name}`);
+        
+        // If we have a created event response, add affected item to step 1
+        if (createdEvent?.guid && templateData?.steps?.[0]?.guid) {
+          try {
+            const affectedPayload = {
+              "notes": "Allied Electronics Inc.",
+              "affected": {
+                "guid": "VDXGLBDERQ9FYHMC0ZH6"
+              }
+            };
+            
+            const affectedEndpoint = `qualityprocesses/${createdEvent.guid}/steps/${templateData.steps[0].guid}/affected`;
+            await arenaPost(affectedEndpoint, affectedPayload);
+            console.log(`Added affected item to event: ${event.name}`);
+          } catch (affectedError) {
+            console.warn(`Failed to add affected item to ${event.name}:`, affectedError);
+          }
+        }
         
         // Small delay between requests to avoid overwhelming the API
         await new Promise(resolve => setTimeout(resolve, 500));
@@ -393,7 +412,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         queryKey: ['/api/arena/qualityprocesses', templateGuid] 
       });
       
-      alert(`Successfully created 8 demo events for ${format(currentDate, 'MMMM yyyy')}!`);
+      alert(`Successfully created 4 demo events for ${format(currentDate, 'MMMM yyyy')}!`);
       
     } catch (error) {
       console.error('Failed to create bulk events:', error);
