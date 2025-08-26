@@ -279,7 +279,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       <div className="grid grid-cols-7 gap-1 h-full">
         {/* Day headers */}
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} className="p-2 text-center font-semibold text-blue-800 bg-blue-50 border-b border-blue-200">
+          <div key={day} className="p-2 text-center font-semibold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-gray-800 border-b border-blue-200 dark:border-gray-600">
             {day}
           </div>
         ))}
@@ -294,17 +294,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             <div
               key={day.toISOString()}
               className={`p-2 min-h-[120px] lg:min-h-[160px] xl:min-h-[200px] border border-gray-200 ${
-                isCurrentMonth ? 'bg-white' : 'bg-gray-50'
+                isCurrentMonth ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800'
               } ${isDayToday ? 'ring-2 ring-blue-500' : ''} ${
                 dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
-              } hover:bg-blue-50 transition-colors`}
+              } hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors`}
               onDragOver={(e) => handleDragOver(day, e)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(day, e)}
             >
               <div className={`text-sm font-medium mb-1 ${
                 isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
-              } ${isDayToday ? 'text-blue-600 font-bold' : ''}`}>
+              } ${isDayToday ? 'text-blue-600 dark:text-blue-400 font-bold' : 'text-gray-900 dark:text-gray-100'}`}>
                 {format(day, 'd')}
               </div>
               
@@ -357,12 +357,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       months.push(
         <Card key={i} className="border-blue-200 hover:border-blue-400 cursor-pointer transition-colors">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-bold text-blue-800">
+            <CardTitle className="text-sm font-bold text-blue-800 dark:text-blue-300">
               {format(monthDate, 'MMM')}
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
-            <div className="text-xs text-blue-600 mb-2">
+            <div className="text-xs text-blue-600 dark:text-blue-400 mb-2">
               {monthAudits.length} audit{monthAudits.length !== 1 ? 's' : ''}
             </div>
             <div className="space-y-1">
@@ -525,7 +525,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   return (
     <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
       {/* Header with navigation and view controls */}
-      <div className="bg-white border-b border-blue-200 p-4 shadow-sm">
+      <div className="bg-white dark:bg-gray-900 border-b border-blue-200 dark:border-gray-600 p-4 shadow-sm">
         <div className="flex items-center justify-between mb-4">
           {/* Navigation */}
           <div className="flex items-center space-x-4">
@@ -615,7 +615,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         {!isDetailPanelCollapsed && (
           <div className="flex-[2] bg-white overflow-auto">
             {/* Collapse Button */}
-            <div className="sticky top-0 bg-white border-b border-blue-100 p-2 flex justify-end z-10">
+            <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 p-2 flex justify-end z-10">
               <button
                 onClick={() => setIsDetailPanelCollapsed(true)}
                 className="p-1 hover:bg-blue-50 rounded transition-colors"
@@ -728,7 +728,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         
         {/* Expand Button - Shows when panel is collapsed */}
         {isDetailPanelCollapsed && (
-          <div className="w-8 bg-white border-l border-blue-200 flex flex-col justify-center">
+          <div className="w-8 bg-white dark:bg-gray-900 border-l border-blue-200 dark:border-gray-600 flex flex-col justify-center">
             <button
               onClick={() => setIsDetailPanelCollapsed(false)}
               className="p-2 hover:bg-blue-50 transition-colors transform -rotate-90"
