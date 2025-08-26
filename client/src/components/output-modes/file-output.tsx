@@ -276,9 +276,12 @@ export function FileOutput() {
               <Separator className="bg-blue-200" />
               
               {/* Metadata Cards - Now Collapsible */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {/* File Information */}
-                <Card className="border-blue-200 bg-white/70 backdrop-blur">
+              <div className="grid grid-cols-1 gap-4">
+                {/* Conditionally render metadata cards or just AI Analysis */}
+                {!aiAnalysis ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* File Information */}
+                    <Card className="border-blue-200 bg-white/70 backdrop-blur">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base font-bold text-blue-800 flex items-center">
                       <div className="h-6 w-6 rounded bg-blue-100 flex items-center justify-center mr-2">
@@ -313,10 +316,10 @@ export function FileOutput() {
                       </div>
                     )}
                   </CardContent>
-                </Card>
+                    </Card>
 
-                {/* File Details */}
-                <Card className="border-orange-200 bg-white/70 backdrop-blur">
+                    {/* File Details */}
+                    <Card className="border-orange-200 bg-white/70 backdrop-blur">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base font-bold text-blue-800 flex items-center">
                       <div className="h-6 w-6 rounded bg-orange-100 flex items-center justify-center mr-2">
@@ -351,10 +354,12 @@ export function FileOutput() {
                       </div>
                     )}
                   </CardContent>
-                </Card>
+                    </Card>
+                  </div>
+                ) : null}
 
-                {/* AI Analysis Panel */}
-                <Card className="border-purple-200 bg-white/70 backdrop-blur md:col-span-1">
+                {/* AI Analysis Panel - Full width when showing analysis */}
+                <Card className="border-purple-200 bg-white/70 backdrop-blur">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base font-bold text-blue-800 flex items-center justify-between">
                       <div className="flex items-center">
