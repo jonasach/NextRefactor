@@ -106,7 +106,7 @@ export function ListNav() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
-        <h3 className="text-lg font-bold text-blue-800">{selectedItemWorld.label === 'Event Calendar' ? 'Quality Templates' : selectedItemWorld.label}</h3>
+        <h3 className="text-lg font-bold text-blue-800">{selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : selectedItemWorld.label}</h3>
         {arenaData && (
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500"></div>
