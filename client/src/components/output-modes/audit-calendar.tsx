@@ -232,8 +232,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             }
           } : undefined
         },
-        type: "Design",
-        targetCompletionDateTime: selectedDate.toISOString()
+        type: "Critical",
+        targetCompletionDateTime: selectedDate.toISOString().split('T')[0]
       };
 
       console.log('Creating new event:', newEvent);
