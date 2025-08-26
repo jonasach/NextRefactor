@@ -315,7 +315,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
     try {
       console.log(`Deleting quality process: ${audit.id} (${qualityProcess.guid})`);
-      await arenaDelete(`qualityprocesses/${qualityProcess.guid}`);
+      const deleteResponse = await arenaDelete(`qualityprocesses/${qualityProcess.guid}`);
+      console.log(`Delete response:`, deleteResponse);
       
       // Refresh the calendar data
       queryClient.invalidateQueries({ 
@@ -330,6 +331,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       console.log(`Successfully deleted quality process: ${audit.id}`);
     } catch (error) {
       console.error(`Failed to delete quality process: ${audit.id}`, error);
+      console.error(`Error details:`, JSON.stringify(error, null, 2));
     } finally {
       setShowContextMenu(false);
     }

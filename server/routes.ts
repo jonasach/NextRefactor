@@ -288,15 +288,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       console.log('Arena DELETE Response Status:', response.status);
+      console.log('Arena DELETE Response Headers:', Object.fromEntries(response.headers.entries()));
       
-      // Handle empty response body for successful DELETE
-      if (response.status === 204 || response.status === 200) {
-        console.log('Delete successful');
+      // Try to get response text first
+      const responseText = await response.text();
+      console.log('Arena DELETE Response Body:', responseText);
+      
+      // Handle different response scenarios
+      if (response.status === 204) {
+        console.log('Delete successful (204 No Content)');
         res.status(200).json({ success: true, message: 'Quality process deleted successfully' });
+      } else if (response.status === 200) {
+        console.log('Delete successful (200 OK)');
+        // Try to parse as JSON if there's content
+        if (responseText) {
+          try {
+            const data = JSON.parse(responseText);
+            res.status(200).json(data);
+          } catch (e) {
+            res.status(200).json({ success: true, message: 'Quality process deleted successfully', raw: responseText });
+          }
+        } else {
+          res.status(200).json({ success: true, message: 'Quality process deleted successfully' });
+        }
       } else {
-        const data = await response.json();
-        console.log('Arena DELETE Response:', response.status, data);
-        res.status(response.status).json(data);
+        // Error response
+        try {
+          const data = JSON.parse(responseText);
+          console.log('Arena DELETE Error:', response.status, data);
+          res.status(response.status).json(data);
+        } catch (e) {
+          console.log('Arena DELETE Error (non-JSON):', response.status, responseText);
+          res.status(response.status).json({ error: responseText || 'Delete failed' });
+        }
       }
     } catch (error) {
       console.error('Arena DELETE error:', error);
