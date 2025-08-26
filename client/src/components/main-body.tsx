@@ -9,7 +9,8 @@ import { RawOutput } from '@/components/output-modes/raw-output';
 export function MainBody() {
   const { selectedItemWorld, selectedGUID } = useArena();
 
-  if (!selectedItemWorld || !selectedGUID) {
+  // Calendar output doesn't require a selectedGUID since it shows all audits
+  if (!selectedItemWorld || (!selectedGUID && selectedItemWorld?.outputPage !== 'CalendarOutput')) {
     return (
       <div className="h-full flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100">
         <div className="text-center">
