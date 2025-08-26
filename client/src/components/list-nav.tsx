@@ -9,11 +9,14 @@ import { cn } from '@/lib/utils';
 
 interface ArenaListItem {
   guid: string;
-  number: string;
+  number?: string;
   name: string;
   title?: string;
   status?: string;
   category?: string | { guid: string; name: string };
+  shortName?: string;
+  active?: boolean;
+  description?: string;
 }
 
 export function ListNav() {
@@ -127,10 +130,12 @@ export function ListNav() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <h4 className="text-sm font-semibold text-blue-800 line-clamp-2">
-                          {selectedItemWorld.arenaListName === 'number' ? item.number : item.name}
+                          {selectedItemWorld.arenaListName === 'number' ? (item.number || item.name) : item.name}
                         </h4>
                         <p className="text-xs font-medium text-blue-600 line-clamp-1">
-                          {selectedItemWorld.arenaListNumber === 'name' ? item.name : item.title || item.number}
+                          {selectedItemWorld.arenaListNumber === 'name' ? item.name : 
+                           selectedItemWorld.arenaListNumber === 'shortName' ? item.shortName : 
+                           item.title || item.number || item.shortName}
                         </p>
                       </div>
                       {item.status && (

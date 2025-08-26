@@ -191,7 +191,7 @@ export function SideNav() {
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1">
               {item.children?.map(childId => {
-                const child = menuItems.find(item => item.id === childId);
+                const child = menuItems.find(menuItem => menuItem.id === childId);
                 return child ? renderMenuItem(child, level + 1) : null;
               })}
             </CollapsibleContent>
