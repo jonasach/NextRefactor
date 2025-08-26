@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -88,6 +88,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
+  const [hoveredAudit, setHoveredAudit] = useState<CalendarAudit | null>(null);
+  const [hoverPosition, setHoverPosition] = useState<{ x: number; y: number } | null>(null);
   const { arenaGet, arenaPut, arenaPost } = useArena();
   const queryClient = useQueryClient();
   
@@ -237,6 +239,23 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const handleDragEnd = () => {
     setDraggedAudit(null);
     setDropZoneDate(null);
+  };
+
+  // Hover handlers for tooltip
+  const handleMouseEnter = (audit: CalendarAudit, event: React.MouseEvent) => {
+    setHoveredAudit(audit);
+    setHoverPosition({ x: event.clientX, y: event.clientY });
+  };
+
+  const handleMouseLeave = () => {
+    setHoveredAudit(null);
+    setHoverPosition(null);
+  };
+
+  const handleMouseMove = (event: React.MouseEvent) => {
+    if (hoveredAudit) {
+      setHoverPosition({ x: event.clientX, y: event.clientY });
+    }
   };
 
   // Bulk create events function (for testing/demo purposes)
@@ -669,6 +688,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onClick={() => setSelectedAudit(audit)}
                     onDragStart={(e) => handleDragStart(audit, e)}
                     onDragEnd={handleDragEnd}
+                    onMouseEnter={(e) => handleMouseEnter(audit, e)}
+                    onMouseLeave={handleMouseLeave}
+                    onMouseMove={handleMouseMove}
                   >
                     <div className="flex items-center gap-1">
                       {getStatusIcon(audit.status)}
@@ -860,6 +882,62 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </div>
       </div>
       
+      {/* Hover Tooltip */}
+      {hoveredAudit && hoverPosition && (
+        <div 
+          className="fixed bg-white dark:bg-gray-800 border border-blue-200 dark:border-gray-600 rounded-lg shadow-lg p-4 z-50 max-w-sm pointer-events-none"
+          style={{ 
+            left: hoverPosition.x + 10, 
+            top: hoverPosition.y - 100,
+            transform: hoverPosition.x > window.innerWidth - 300 ? 'translateX(-100%)' : 'none'
+          }}
+        >
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-blue-800 dark:text-blue-200">{hoveredAudit.id}</h3>
+              <Badge className={getStatusColor(hoveredAudit.status)}>
+                {hoveredAudit.status.replace('-', ' ')}
+              </Badge>
+            </div>
+            
+            <div className="space-y-2">
+              <div className="flex items-start gap-2">
+                <FileText className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                <div>
+                  <p className="font-medium text-blue-800 dark:text-blue-200">{hoveredAudit.name}</p>
+                  <p className="text-sm text-blue-600 dark:text-blue-300">{hoveredAudit.title}</p>
+                </div>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-blue-600" />
+                <span className="text-sm text-blue-700 dark:text-blue-300">{hoveredAudit.assignedTo}</span>
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-blue-600" />
+                <span className="text-sm text-blue-700 dark:text-blue-300">
+                  Due: {format(hoveredAudit.dueDate, 'MMM d, yyyy')}
+                </span>
+              </div>
+              
+              {hoveredAudit.currentStep && (
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-4 rounded-full bg-blue-500 flex-shrink-0"></div>
+                  <span className="text-sm text-blue-700 dark:text-blue-300">
+                    Current: {hoveredAudit.currentStep}
+                  </span>
+                </div>
+              )}
+            </div>
+            
+            <div className="text-xs text-blue-500 dark:text-blue-400 pt-2 border-t border-blue-100 dark:border-gray-600">
+              Click to view details • Drag to move date
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Fly-out Detail Panel */}
       {isDetailPanelOpen && selectedAudit && (
         <>
