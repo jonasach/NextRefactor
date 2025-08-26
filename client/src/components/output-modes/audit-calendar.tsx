@@ -65,6 +65,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
   const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
+  const [isCreatePanelOpen, setIsCreatePanelOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+  const [createFormData, setCreateFormData] = useState({
+    name: '',
+    description: ''
+  });
   
   // Debug logging for selected audit changes
   useEffect(() => {
@@ -92,7 +98,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   };
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
-  const { arenaGet } = useArena();
+  const { arenaGet, arenaPut } = useArena();
   
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
@@ -104,6 +110,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     queryFn: () => arenaGet(endpoint),
     staleTime: 5 * 60 * 1000, // 5 minutes
     enabled: !!templateGuid, // Only fetch when a template is selected
+  });
+
+  // Fetch template data to get number format info
+  const { data: templateData } = useQuery({
+    queryKey: ['/api/arena/templates', templateGuid],
+    queryFn: () => arenaGet(`settings/qualityprocesses/templates/${templateGuid}`),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!templateGuid,
   });
 
   // Transform Arena data to calendar audit format
@@ -195,6 +209,48 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const handleDragEnd = () => {
     setDraggedAudit(null);
     setDropZoneDate(null);
+  };
+
+  // Create new event function
+  const handleCreateEvent = async () => {
+    if (!templateGuid || !selectedDate || !createFormData.name.trim()) {
+      return;
+    }
+
+    try {
+      const newEvent = {
+        description: createFormData.description || "New Quality Process",
+        name: createFormData.name,
+        owner: {
+          guid: "GYI16WXX6DUDWFYHPRY3" // Hardcoded owner GUID as requested
+        },
+        template: {
+          guid: templateGuid,
+          numberFormat: templateData?.numberFormats?.[0] ? {
+            prefix: {
+              guid: templateData.numberFormats[0].prefixes?.[0]?.guid
+            }
+          } : undefined
+        },
+        type: "Design",
+        targetCompletionDateTime: selectedDate.toISOString()
+      };
+
+      console.log('Creating new event:', newEvent);
+      
+      // Create the event via Arena API
+      await arenaPut('qualityprocesses', newEvent);
+      
+      // Reset form and close panel
+      setCreateFormData({ name: '', description: '' });
+      setIsCreatePanelOpen(false);
+      setSelectedDate(null);
+      
+      // TODO: Refresh the calendar data
+      
+    } catch (error) {
+      console.error('Failed to create event:', error);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -310,6 +366,13 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               onDragOver={(e) => handleDragOver(day, e)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(day, e)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                if (templateGuid && isCurrentMonth) {
+                  setSelectedDate(day);
+                  setIsCreatePanelOpen(true);
+                }
+              }}
             >
               <div className={`text-sm font-medium mb-1 ${
                 isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
@@ -739,6 +802,98 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     </div>
                   );
                 })()}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Create Event Panel */}
+      {isCreatePanelOpen && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => {
+              setIsCreatePanelOpen(false);
+              setSelectedDate(null);
+              setCreateFormData({ name: '', description: '' });
+            }}
+          />
+          
+          {/* Create Panel */}
+          <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md bg-white dark:bg-gray-900 shadow-2xl z-50 rounded-lg border border-blue-200 dark:border-gray-600">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-blue-100 dark:border-gray-600">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-300">Create New Event</h3>
+                <button
+                  onClick={() => {
+                    setIsCreatePanelOpen(false);
+                    setSelectedDate(null);
+                    setCreateFormData({ name: '', description: '' });
+                  }}
+                  className="p-1 hover:bg-blue-50 dark:hover:bg-gray-700 rounded transition-colors"
+                >
+                  <svg className="h-5 w-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              {selectedDate && (
+                <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                  {format(selectedDate, 'EEEE, MMMM d, yyyy')}
+                </p>
+              )}
+            </div>
+            
+            {/* Form */}
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Event Name *
+                </label>
+                <input
+                  type="text"
+                  value={createFormData.name}
+                  onChange={(e) => setCreateFormData(prev => ({ ...prev, name: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                  placeholder="Enter event name"
+                  autoFocus
+                />
+              </div>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Description
+                </label>
+                <textarea
+                  value={createFormData.description}
+                  onChange={(e) => setCreateFormData(prev => ({ ...prev, description: e.target.value }))}
+                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                  placeholder="Enter event description (optional)"
+                  rows={3}
+                />
+              </div>
+              
+              <div className="flex items-center justify-end space-x-3 pt-4">
+                <button
+                  onClick={() => {
+                    setIsCreatePanelOpen(false);
+                    setSelectedDate(null);
+                    setCreateFormData({ name: '', description: '' });
+                  }}
+                  className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleCreateEvent}
+                  disabled={!createFormData.name.trim()}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-md transition-colors"
+                >
+                  Create Event
+                </button>
               </div>
             </div>
           </div>
