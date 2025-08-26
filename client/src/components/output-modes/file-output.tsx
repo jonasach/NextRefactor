@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Download, FileText, File, Calendar, ChevronDown, ChevronUp, Sparkles, Brain, Lightbulb, CheckCircle } from 'lucide-react';
+import { Download, FileText, File, Calendar, ChevronDown, ChevronUp, Sparkles, Brain, Lightbulb, CheckCircle, RotateCcw } from 'lucide-react';
 import { FaFileAlt, FaInfo, FaClock } from 'react-icons/fa';
 import { useArena } from '@/contexts/arena-context';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -121,6 +121,11 @@ export function FileOutput() {
     } finally {
       setIsAnalyzing(false);
     }
+  };
+
+  const resetAnalysis = () => {
+    setAiAnalysis(null);
+    setAnalysisError(null);
   };
 
   const handleDownload = () => {
@@ -368,25 +373,39 @@ export function FileOutput() {
                         </div>
                         AI Analysis
                       </div>
-                      <Button
-                        onClick={analyzeDocument}
-                        disabled={isAnalyzing || !pdfData}
-                        size="sm"
-                        className="bg-purple-600 hover:bg-purple-700 text-white"
-                        data-testid="button-analyze-pdf"
-                      >
-                        {isAnalyzing ? (
-                          <div className="flex items-center">
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
-                            Analyzing...
-                          </div>
-                        ) : (
-                          <div className="flex items-center">
-                            <Sparkles className="h-3 w-3 mr-2" />
-                            Analyze
-                          </div>
+                      <div className="flex gap-2">
+                        {aiAnalysis && (
+                          <Button
+                            onClick={resetAnalysis}
+                            size="sm"
+                            variant="outline"
+                            className="border-purple-300 text-purple-700 hover:bg-purple-50"
+                            data-testid="button-reset-analysis"
+                          >
+                            <RotateCcw className="h-3 w-3 mr-2" />
+                            Reset
+                          </Button>
                         )}
-                      </Button>
+                        <Button
+                          onClick={analyzeDocument}
+                          disabled={isAnalyzing || !pdfData}
+                          size="sm"
+                          className="bg-purple-600 hover:bg-purple-700 text-white"
+                          data-testid="button-analyze-pdf"
+                        >
+                          {isAnalyzing ? (
+                            <div className="flex items-center">
+                              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
+                              Analyzing...
+                            </div>
+                          ) : (
+                            <div className="flex items-center">
+                              <Sparkles className="h-3 w-3 mr-2" />
+                              {aiAnalysis ? 'Re-analyze' : 'Analyze'}
+                            </div>
+                          )}
+                        </Button>
+                      </div>
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
