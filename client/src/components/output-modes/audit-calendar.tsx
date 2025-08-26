@@ -222,7 +222,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         description: createFormData.description || "New Quality Process",
         name: createFormData.name,
         owner: {
-          guid: "GYI16WXX6DUDWFYHPRY3" // Hardcoded owner GUID as requested
+          guid: "L3N6B1MZBS9SBUDWU63I" // Joseph SC Erickson
         },
         template: {
           guid: templateGuid,
