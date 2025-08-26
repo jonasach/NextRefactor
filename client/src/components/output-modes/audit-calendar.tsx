@@ -225,8 +225,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           guid: "GYI16WXX6DUDWFYHPRY3" // Hardcoded owner GUID as requested
         },
         template: {
-          guid: templateGuid
+          guid: templateGuid,
+          numberFormat: templateData?.numberFormats?.[0] ? {
+            prefix: {
+              guid: templateData.numberFormats[0].prefixes?.[0]?.guid
+            }
+          } : undefined
         },
+        type: "Design",
         targetCompletionDateTime: selectedDate.toISOString()
       };
 
