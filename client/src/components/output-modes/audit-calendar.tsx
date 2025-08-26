@@ -60,7 +60,7 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   // Fetch quality processes from Arena API
   const { data: qualityData, isLoading, error } = useQuery({
     queryKey: ['/api/arena/qualityprocesses'],
-    queryFn: () => arenaGet('qualityprocesses'),
+    queryFn: () => arenaGet('qualityprocesses?limit=100'),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
