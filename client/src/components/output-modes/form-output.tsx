@@ -130,42 +130,44 @@ export function FormOutput() {
   return (
     <ScrollArea className="h-full">
       <div className="p-6 space-y-6">
-        {/* Thumbnail for Items */}
-        {isItemsWorld && (
-          <div className="flex justify-center">
-            {thumbnailLoading ? (
-              <Skeleton className="w-48 h-48 rounded-lg" />
-            ) : thumbnailUrl ? (
-              <div className="w-48 h-48 bg-white rounded-lg shadow-md border border-gray-200 flex items-center justify-center overflow-hidden">
-                <img 
-                  src={thumbnailUrl} 
-                  alt="Item Thumbnail" 
-                  className="max-w-full max-h-full object-contain"
-                  data-testid="img-item-thumbnail"
-                />
-              </div>
-            ) : (
-              <div className="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
-                <span className="text-gray-500 text-sm">No image available</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Header */}
+        {/* Header with thumbnail */}
         <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
           <div className="flex items-start justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
-                <MdInventory className="h-6 w-6 text-blue-600" />
-              </div>
-              <div className="space-y-1">
-                <h1 className="text-2xl font-bold text-blue-800">
-                  {itemData.name || itemData.number || 'Untitled'}
-                </h1>
-                <p className="text-blue-600 font-medium">
-                  {itemData.title || itemData.description || 'No description'}
-                </p>
+            <div className="flex items-start space-x-4">
+              {/* Thumbnail for Items - now inline with header */}
+              {isItemsWorld && (
+                <div className="flex-shrink-0">
+                  {thumbnailLoading ? (
+                    <Skeleton className="w-20 h-20 rounded-lg" />
+                  ) : thumbnailUrl ? (
+                    <div className="w-20 h-20 bg-white rounded-lg shadow-md border border-gray-200 flex items-center justify-center overflow-hidden">
+                      <img 
+                        src={thumbnailUrl} 
+                        alt="Item Thumbnail" 
+                        className="max-w-full max-h-full object-contain"
+                        data-testid="img-item-thumbnail"
+                      />
+                    </div>
+                  ) : (
+                    <div className="w-20 h-20 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+                      <span className="text-gray-500 text-xs">No image</span>
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              <div className="flex items-center space-x-3">
+                <div className="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                  <MdInventory className="h-6 w-6 text-blue-600" />
+                </div>
+                <div className="space-y-1">
+                  <h1 className="text-2xl font-bold text-blue-800">
+                    {itemData.name || itemData.number || 'Untitled'}
+                  </h1>
+                  <p className="text-blue-600 font-medium">
+                    {itemData.title || itemData.description || 'No description'}
+                  </p>
+                </div>
               </div>
             </div>
             {itemData.status && (
