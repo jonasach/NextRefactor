@@ -751,6 +751,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onClick={() => setSelectedAudit(audit)}
                   onDragStart={(e) => handleDragStart(audit, e)}
                   onDragEnd={handleDragEnd}
+                  onMouseEnter={(e) => handleMouseEnter(audit, e)}
+                  onMouseLeave={handleMouseLeave}
                 >
                   <CardHeader>
                     <div className="flex items-center justify-between">
