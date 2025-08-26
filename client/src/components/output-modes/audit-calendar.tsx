@@ -5,23 +5,39 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 
-// Dummy audit data - spread across current and surrounding months
+// Dummy audit data - spread across current and surrounding months with different days of the week
 const dummyAudits = [
-  { id: 'AUDIT-10001', title: 'Safety Compliance Review', dueDate: new Date(2025, 7, 5), status: 'pending' },
-  { id: 'AUDIT-10011', title: 'Fire Safety Check', dueDate: new Date(2025, 7, 5), status: 'overdue' },
-  { id: 'AUDIT-10002', title: 'Quality Process Audit', dueDate: new Date(2025, 7, 12), status: 'in-progress' },
-  { id: 'AUDIT-10003', title: 'ISO 9001 Certification', dueDate: new Date(2025, 7, 18), status: 'overdue' },
-  { id: 'AUDIT-10012', title: 'Equipment Calibration', dueDate: new Date(2025, 7, 18), status: 'completed' },
-  { id: 'AUDIT-10013', title: 'Training Records Review', dueDate: new Date(2025, 7, 18), status: 'pending' },
-  { id: 'AUDIT-10004', title: 'Environmental Impact Assessment', dueDate: new Date(2025, 7, 25), status: 'pending' },
-  { id: 'AUDIT-10005', title: 'Financial Controls Review', dueDate: new Date(2025, 8, 3), status: 'completed' },
-  { id: 'AUDIT-10014', title: 'IT Security Scan', dueDate: new Date(2025, 8, 3), status: 'in-progress' },
-  { id: 'AUDIT-10006', title: 'Data Security Audit', dueDate: new Date(2025, 8, 10), status: 'pending' },
-  { id: 'AUDIT-10007', title: 'Supplier Quality Review', dueDate: new Date(2025, 8, 15), status: 'in-progress' },
-  { id: 'AUDIT-10008', title: 'Product Safety Validation', dueDate: new Date(2025, 8, 22), status: 'pending' },
-  { id: 'AUDIT-10015', title: 'Waste Management Audit', dueDate: new Date(2025, 8, 22), status: 'overdue' },
-  { id: 'AUDIT-10009', title: 'Regulatory Compliance Check', dueDate: new Date(2025, 6, 28), status: 'pending' },
-  { id: 'AUDIT-10010', title: 'Process Improvement Review', dueDate: new Date(2025, 9, 5), status: 'pending' },
+  // Week of Aug 3-9, 2025 (Monday to Sunday)
+  { id: 'AUDIT-10001', title: 'Safety Compliance Review', dueDate: new Date(2025, 7, 4), status: 'pending' }, // Monday
+  { id: 'AUDIT-10011', title: 'Fire Safety Check', dueDate: new Date(2025, 7, 6), status: 'overdue' }, // Wednesday
+  { id: 'AUDIT-10016', title: 'Chemical Storage Audit', dueDate: new Date(2025, 7, 8), status: 'completed' }, // Friday
+  
+  // Week of Aug 10-16, 2025
+  { id: 'AUDIT-10002', title: 'Quality Process Audit', dueDate: new Date(2025, 7, 11), status: 'in-progress' }, // Monday
+  { id: 'AUDIT-10017', title: 'Vendor Assessment', dueDate: new Date(2025, 7, 13), status: 'pending' }, // Wednesday
+  { id: 'AUDIT-10018', title: 'Documentation Review', dueDate: new Date(2025, 7, 15), status: 'overdue' }, // Friday
+  
+  // Week of Aug 17-23, 2025
+  { id: 'AUDIT-10003', title: 'ISO 9001 Certification', dueDate: new Date(2025, 7, 19), status: 'overdue' }, // Tuesday
+  { id: 'AUDIT-10012', title: 'Equipment Calibration', dueDate: new Date(2025, 7, 20), status: 'completed' }, // Wednesday
+  { id: 'AUDIT-10013', title: 'Training Records Review', dueDate: new Date(2025, 7, 21), status: 'pending' }, // Thursday
+  { id: 'AUDIT-10019', title: 'Energy Efficiency Audit', dueDate: new Date(2025, 7, 22), status: 'in-progress' }, // Friday
+  
+  // Week of Aug 24-30, 2025
+  { id: 'AUDIT-10004', title: 'Environmental Impact Assessment', dueDate: new Date(2025, 7, 26), status: 'pending' }, // Tuesday
+  { id: 'AUDIT-10020', title: 'Workplace Safety Inspection', dueDate: new Date(2025, 7, 28), status: 'completed' }, // Thursday
+  
+  // September audits
+  { id: 'AUDIT-10005', title: 'Financial Controls Review', dueDate: new Date(2025, 8, 2), status: 'completed' }, // Tuesday
+  { id: 'AUDIT-10014', title: 'IT Security Scan', dueDate: new Date(2025, 8, 4), status: 'in-progress' }, // Thursday
+  { id: 'AUDIT-10006', title: 'Data Security Audit', dueDate: new Date(2025, 8, 9), status: 'pending' }, // Tuesday
+  { id: 'AUDIT-10007', title: 'Supplier Quality Review', dueDate: new Date(2025, 8, 12), status: 'in-progress' }, // Friday
+  { id: 'AUDIT-10008', title: 'Product Safety Validation', dueDate: new Date(2025, 8, 17), status: 'pending' }, // Wednesday
+  { id: 'AUDIT-10015', title: 'Waste Management Audit', dueDate: new Date(2025, 8, 19), status: 'overdue' }, // Friday
+  
+  // Other months
+  { id: 'AUDIT-10009', title: 'Regulatory Compliance Check', dueDate: new Date(2025, 6, 29), status: 'pending' }, // Tuesday
+  { id: 'AUDIT-10010', title: 'Process Improvement Review', dueDate: new Date(2025, 9, 3), status: 'pending' }, // Friday
 ];
 
 type ViewMode = 'year' | 'month' | 'week' | 'day';
