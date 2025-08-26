@@ -258,7 +258,7 @@ export function SideNav() {
       <div className="flex-1 overflow-hidden">
         <ScrollArea className="h-full">
           <div className="p-4 space-y-2">
-            {menuItems.map(item => renderMenuItem(item))}
+            {menuItems.filter(item => !item.parentId).map(item => renderMenuItem(item))}
           </div>
         </ScrollArea>
       </div>
