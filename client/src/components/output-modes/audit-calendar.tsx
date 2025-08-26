@@ -85,7 +85,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
   const { arenaGet } = useArena();
   
-  // Fetch quality processes from Arena API (with optional template filter)
+  // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
     ? `qualityprocesses?limit=400&template.guid=${templateGuid}`
     : 'qualityprocesses?limit=400';
@@ -94,6 +94,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     queryKey: ['/api/arena/qualityprocesses', templateGuid],
     queryFn: () => arenaGet(endpoint),
     staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!templateGuid, // Only fetch when a template is selected
   });
 
   // Transform Arena data to calendar audit format
