@@ -8,13 +8,18 @@ import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInte
 // Dummy audit data - spread across current and surrounding months
 const dummyAudits = [
   { id: 'AUDIT-10001', title: 'Safety Compliance Review', dueDate: new Date(2025, 7, 5), status: 'pending' },
+  { id: 'AUDIT-10011', title: 'Fire Safety Check', dueDate: new Date(2025, 7, 5), status: 'overdue' },
   { id: 'AUDIT-10002', title: 'Quality Process Audit', dueDate: new Date(2025, 7, 12), status: 'in-progress' },
   { id: 'AUDIT-10003', title: 'ISO 9001 Certification', dueDate: new Date(2025, 7, 18), status: 'overdue' },
+  { id: 'AUDIT-10012', title: 'Equipment Calibration', dueDate: new Date(2025, 7, 18), status: 'completed' },
+  { id: 'AUDIT-10013', title: 'Training Records Review', dueDate: new Date(2025, 7, 18), status: 'pending' },
   { id: 'AUDIT-10004', title: 'Environmental Impact Assessment', dueDate: new Date(2025, 7, 25), status: 'pending' },
   { id: 'AUDIT-10005', title: 'Financial Controls Review', dueDate: new Date(2025, 8, 3), status: 'completed' },
+  { id: 'AUDIT-10014', title: 'IT Security Scan', dueDate: new Date(2025, 8, 3), status: 'in-progress' },
   { id: 'AUDIT-10006', title: 'Data Security Audit', dueDate: new Date(2025, 8, 10), status: 'pending' },
   { id: 'AUDIT-10007', title: 'Supplier Quality Review', dueDate: new Date(2025, 8, 15), status: 'in-progress' },
   { id: 'AUDIT-10008', title: 'Product Safety Validation', dueDate: new Date(2025, 8, 22), status: 'pending' },
+  { id: 'AUDIT-10015', title: 'Waste Management Audit', dueDate: new Date(2025, 8, 22), status: 'overdue' },
   { id: 'AUDIT-10009', title: 'Regulatory Compliance Check', dueDate: new Date(2025, 6, 28), status: 'pending' },
   { id: 'AUDIT-10010', title: 'Process Improvement Review', dueDate: new Date(2025, 9, 5), status: 'pending' },
 ];
