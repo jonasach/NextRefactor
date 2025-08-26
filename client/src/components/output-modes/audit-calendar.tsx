@@ -189,18 +189,38 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   };
 
   // Handle drop
-  const handleDrop = (targetDate: Date, e: React.DragEvent) => {
+  const handleDrop = async (targetDate: Date, e: React.DragEvent) => {
     e.preventDefault();
     if (draggedAudit && !isSameDay(draggedAudit.dueDate, targetDate)) {
-      // Update the audit's due date
-      const updatedAudits = audits.map(audit => 
-        audit.id === draggedAudit.id 
-          ? { ...audit, dueDate: targetDate }
-          : audit
-      );
-      setAudits(updatedAudits);
-      // In a real app, you would save this to the backend
-      console.log(`Moved audit ${draggedAudit.id} to ${format(targetDate, 'yyyy-MM-dd')}`);
+      try {
+        // Find the quality process to get its GUID
+        const qualityProcess = qualityData.results.find((item: QualityProcess) => item.number === draggedAudit.id);
+        if (!qualityProcess) {
+          console.error('Quality process not found for audit:', draggedAudit.id);
+          return;
+        }
+
+        // Update the target completion date via Arena API
+        const updateData = {
+          targetCompletionDateTime: targetDate.toISOString().split('T')[0]
+        };
+
+        console.log(`Updating audit ${draggedAudit.id} (${qualityProcess.guid}) to ${format(targetDate, 'yyyy-MM-dd')}`);
+        
+        await arenaPut(`qualityprocesses/${qualityProcess.guid}`, updateData);
+        
+        // Refresh the calendar data
+        queryClient.invalidateQueries({ 
+          queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+        });
+        
+        console.log('Successfully updated target completion date');
+        
+      } catch (error) {
+        console.error('Failed to update audit date:', error);
+        // Show error to user
+        alert('Failed to update event date. Please try again.');
+      }
     }
     setDraggedAudit(null);
     setDropZoneDate(null);
