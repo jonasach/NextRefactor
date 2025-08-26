@@ -54,31 +54,28 @@ interface CalendarAudit {
 
 type ViewMode = 'year' | 'month' | 'week' | 'day';
 
+
 interface AuditCalendarProps {
   className?: string;
+  templateGuid?: string;
 }
 
-export function AuditCalendar({ className = '' }: AuditCalendarProps) {
+export function AuditCalendar({ className = '', templateGuid }: AuditCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
-  const [selectedTemplate, setSelectedTemplate] = useState<QualityTemplate | null>(null);
   const { arenaGet } = useArena();
   
-  // Fetch quality process templates
-  const { data: templatesData, isLoading: templatesLoading } = useQuery({
-    queryKey: ['/api/arena/templates'],
-    queryFn: () => arenaGet('settings/qualityprocesses/templates'),
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
-  
-  // Fetch quality processes from Arena API (only when template is selected)
+  // Fetch quality processes from Arena API (with optional template filter)
+  const endpoint = templateGuid 
+    ? `qualityprocesses?limit=100&template.guid=${templateGuid}`
+    : 'qualityprocesses?limit=100';
+    
   const { data: qualityData, isLoading, error } = useQuery({
-    queryKey: ['/api/arena/qualityprocesses', selectedTemplate?.guid],
-    queryFn: () => selectedTemplate ? arenaGet(`qualityprocesses?limit=100&template.guid=${selectedTemplate.guid}`) : Promise.resolve(null),
-    enabled: !!selectedTemplate,
+    queryKey: ['/api/arena/qualityprocesses', templateGuid],
+    queryFn: () => arenaGet(endpoint),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -493,70 +490,6 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
     );
   };
 
-  // Render template selection panel
-  const renderTemplateSelection = () => {
-    if (templatesLoading) {
-      return (
-        <div className="flex items-center justify-center h-full">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-blue-600">Loading templates...</p>
-          </div>
-        </div>
-      );
-    }
-
-    const templates = templatesData?.results || [];
-    
-    return (
-      <div className="p-8 max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-blue-800 mb-4">Quality Process Templates</h1>
-          <p className="text-blue-600 text-lg">Select a template to view its associated quality processes in the calendar</p>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {templates.map((template: QualityTemplate) => (
-            <Card 
-              key={template.guid} 
-              className="border-blue-200 hover:border-blue-400 hover:shadow-lg transition-all duration-200 cursor-pointer"
-              onClick={() => setSelectedTemplate(template)}
-            >
-              <CardHeader>
-                <CardTitle className="text-lg font-bold text-blue-800 line-clamp-2">
-                  {template.name}
-                </CardTitle>
-                {template.shortName && (
-                  <p className="text-sm text-blue-600 font-medium">{template.shortName}</p>
-                )}
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Badge className={template.active ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}>
-                      {template.active ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </div>
-                  {template.description && (
-                    <p className="text-sm text-gray-600 line-clamp-3">{template.description}</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-        
-        {templates.length === 0 && (
-          <div className="text-center py-12">
-            <AlertCircle className="h-16 w-16 mx-auto text-blue-300 mb-4" />
-            <h3 className="text-xl font-bold text-blue-800 mb-2">No Templates Found</h3>
-            <p className="text-blue-600">No quality process templates are available at this time.</p>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const renderCalendarContent = () => {
     if (isLoading) {
       return (
@@ -590,43 +523,10 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
     }
   };
 
-  // Show template selection if no template is selected
-  if (!selectedTemplate) {
-    return (
-      <div className={`h-full w-full bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
-        {renderTemplateSelection()}
-      </div>
-    );
-  }
-
   return (
     <div className={`h-full w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
       {/* Header with navigation and view controls */}
       <div className="bg-white border-b border-blue-200 p-4 shadow-sm">
-        {/* Template Header */}
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-blue-100">
-          <div className="flex items-center space-x-4">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSelectedTemplate(null)}
-              className="border-blue-300 text-blue-700 hover:bg-blue-50"
-            >
-              <ChevronLeft className="h-4 w-4 mr-2" />
-              Back to Templates
-            </Button>
-            <div>
-              <h2 className="text-lg font-bold text-blue-800">{selectedTemplate.name}</h2>
-              {selectedTemplate.shortName && (
-                <p className="text-sm text-blue-600">{selectedTemplate.shortName}</p>
-              )}
-            </div>
-          </div>
-          <Badge className={selectedTemplate.active ? 'bg-green-500 text-white' : 'bg-gray-500 text-white'}>
-            {selectedTemplate.active ? 'Active' : 'Inactive'}
-          </Badge>
-        </div>
-        
         <div className="flex items-center justify-between mb-4">
           {/* Navigation */}
           <div className="flex items-center space-x-4">
