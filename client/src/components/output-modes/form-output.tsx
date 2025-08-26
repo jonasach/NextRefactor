@@ -289,21 +289,62 @@ export function FormOutput() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex justify-center">
-                {thumbnailLoading ? (
-                  <Skeleton className="w-48 h-48" />
-                ) : thumbnailUrl ? (
-                  <img 
-                    src={thumbnailUrl} 
-                    alt="Item Thumbnail" 
-                    className="max-w-48 max-h-48 object-contain"
-                    data-testid="img-item-thumbnail"
-                  />
-                ) : (
-                  <div className="w-48 h-48 flex items-center justify-center">
-                    <span className="text-gray-400 text-sm">No image available</span>
-                  </div>
-                )}
+              <div className="space-y-4">
+                {/* Image */}
+                <div className="flex justify-center">
+                  {thumbnailLoading ? (
+                    <Skeleton className="w-48 h-48" />
+                  ) : thumbnailUrl ? (
+                    <img 
+                      src={thumbnailUrl} 
+                      alt="Item Thumbnail" 
+                      className="max-w-48 max-h-48 object-contain"
+                      data-testid="img-item-thumbnail"
+                    />
+                  ) : (
+                    <div className="w-48 h-48 flex items-center justify-center">
+                      <span className="text-gray-400 text-sm">No image available</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Image Metadata */}
+                <div className="space-y-2 border-t border-gray-100 pt-4">
+                  {itemData?.number && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-semibold text-blue-700">Item Number:</span>
+                      <span className="text-sm text-blue-600 font-mono">{itemData.number}</span>
+                    </div>
+                  )}
+                  
+                  {itemData?.revisionNumber && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-semibold text-blue-700">Revision:</span>
+                      <span className="text-sm text-blue-600">{itemData.revisionNumber}</span>
+                    </div>
+                  )}
+                  
+                  {itemData?.category?.name && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-semibold text-blue-700">Category:</span>
+                      <span className="text-sm text-blue-600">{itemData.category.name}</span>
+                    </div>
+                  )}
+                  
+                  {itemData?.assemblyType && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-semibold text-blue-700">Assembly Type:</span>
+                      <span className="text-sm text-blue-600">{itemData.assemblyType.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
+                    </div>
+                  )}
+                  
+                  {itemData?.effectiveDateTime && (
+                    <div className="flex justify-between items-center">
+                      <span className="text-sm font-semibold text-blue-700">Effective Date:</span>
+                      <span className="text-sm text-blue-600">{new Date(itemData.effectiveDateTime).toLocaleDateString()}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </CardContent>
           </Card>
