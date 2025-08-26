@@ -247,6 +247,53 @@ export function FormOutput() {
               )}
             </CardContent>
           </Card>
+
+          {/* Item Image - Bottom Left */}
+          {isItemsWorld && (
+            <Card className="bg-white shadow-sm">
+              <CardHeader className="bg-gradient-to-r from-gray-50 to-gray-100">
+                <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
+                  <div className="h-6 w-6 rounded bg-blue-100 flex items-center justify-center mr-2">
+                    <FaBox className="h-3 w-3 text-blue-600" />
+                  </div>
+                  Item Image
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex justify-center items-center h-48">
+                  {thumbnailLoading ? (
+                    <Skeleton className="w-40 h-40" />
+                  ) : thumbnailUrl ? (
+                    <img 
+                      src={thumbnailUrl} 
+                      alt="Item Thumbnail" 
+                      className="max-w-40 max-h-40 object-contain"
+                      data-testid="img-item-thumbnail"
+                    />
+                  ) : (
+                    <span className="text-gray-400 text-sm">No image available</span>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Placeholder - Bottom Right */}
+          <Card className="bg-gray-50 border-dashed border-2 border-gray-300">
+            <CardHeader className="bg-gradient-to-r from-gray-100 to-gray-200">
+              <CardTitle className="text-lg font-bold text-gray-600 flex items-center">
+                <div className="h-6 w-6 rounded bg-gray-200 flex items-center justify-center mr-2">
+                  <FaBox className="h-3 w-3 text-gray-400" />
+                </div>
+                Reserved
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex justify-center items-center h-48">
+                <span className="text-gray-400 text-sm">Available for future use</span>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Custom Attributes */}
@@ -277,78 +324,6 @@ export function FormOutput() {
           </Card>
         )}
 
-        {/* Thumbnail Section for Items */}
-        {isItemsWorld && (
-          <Card className="bg-white shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-bold text-blue-800 flex items-center">
-                <div className="h-6 w-6 rounded bg-blue-100 flex items-center justify-center mr-2">
-                  <FaBox className="h-3 w-3 text-blue-600" />
-                </div>
-                Item Image
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {/* Image */}
-                <div className="flex justify-center">
-                  {thumbnailLoading ? (
-                    <Skeleton className="w-96 h-96" />
-                  ) : thumbnailUrl ? (
-                    <img 
-                      src={thumbnailUrl} 
-                      alt="Item Thumbnail" 
-                      className="max-w-96 max-h-96 object-contain"
-                      data-testid="img-item-thumbnail"
-                    />
-                  ) : (
-                    <div className="w-96 h-96 flex items-center justify-center">
-                      <span className="text-gray-400 text-sm">No image available</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Image Metadata */}
-                <div className="space-y-2 border-t border-gray-100 pt-4">
-                  {itemData?.number && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-blue-700">Item Number:</span>
-                      <span className="text-sm text-blue-600 font-mono">{itemData.number}</span>
-                    </div>
-                  )}
-                  
-                  {itemData?.revisionNumber && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-blue-700">Revision:</span>
-                      <span className="text-sm text-blue-600">{itemData.revisionNumber}</span>
-                    </div>
-                  )}
-                  
-                  {itemData?.category?.name && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-blue-700">Category:</span>
-                      <span className="text-sm text-blue-600">{itemData.category.name}</span>
-                    </div>
-                  )}
-                  
-                  {itemData?.assemblyType && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-blue-700">Assembly Type:</span>
-                      <span className="text-sm text-blue-600">{itemData.assemblyType.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
-                    </div>
-                  )}
-                  
-                  {itemData?.effectiveDateTime && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-semibold text-blue-700">Effective Date:</span>
-                      <span className="text-sm text-blue-600">{new Date(itemData.effectiveDateTime).toLocaleDateString()}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
         {/* Raw Data (for debugging) - Collapsible */}
         {process.env.NODE_ENV === 'development' && (
