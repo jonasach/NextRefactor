@@ -96,7 +96,20 @@ export function SideNav() {
 
   const handleItemClick = (item: ArenaWorld) => {
     console.log('SideNav: Clicked item:', item);
-    setSelectedItemWorld(item);
+    
+    // Special handling for Audit Calendar - force correct endpoint
+    if (item.id === '6') {
+      const correctedItem = {
+        ...item,
+        arenaEndPoint: 'settings/qualityprocesses/templates',
+        arenaListName: 'name',
+        arenaListNumber: 'shortName'
+      };
+      console.log('SideNav: Using corrected item for Audit Calendar:', correctedItem);
+      setSelectedItemWorld(correctedItem);
+    } else {
+      setSelectedItemWorld(item);
+    }
 
     // Handle collapsible items
     if (item.children) {
