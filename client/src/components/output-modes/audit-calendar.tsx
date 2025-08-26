@@ -1023,6 +1023,43 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                         )}
                       </div>
                       
+                      {qualityProcess?.steps && qualityProcess.steps.length > 0 && (
+                        <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
+                          <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Steps</label>
+                          <div className="mt-3 space-y-3">
+                            {qualityProcess.steps.map((step: any, index: number) => (
+                              <div 
+                                key={step.guid || index} 
+                                className="flex flex-col p-3 bg-blue-50 dark:bg-gray-800 rounded-md border border-blue-100 dark:border-gray-700"
+                              >
+                                <div className="flex items-center justify-between mb-2">
+                                  <span className="text-sm font-medium text-blue-800 dark:text-blue-300">
+                                    Step {index + 1}
+                                  </span>
+                                  {step.name && (
+                                    <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                                      {step.name}
+                                    </span>
+                                  )}
+                                </div>
+                                {step.description && (
+                                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    {step.description}
+                                  </p>
+                                )}
+                                {step.attributes && step.attributes.length > 0 && (
+                                  <div className="mt-2 pt-2 border-t border-blue-200 dark:border-gray-600">
+                                    <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                                      {step.attributes.length} attribute{step.attributes.length !== 1 ? 's' : ''}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                       {qualityProcess?.guid && (
                         <div className="border-t border-blue-100 dark:border-gray-600 pt-6">
                           <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">GUID</label>
