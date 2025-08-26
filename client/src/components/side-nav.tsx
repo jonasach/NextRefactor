@@ -8,6 +8,7 @@ import {
   FaFileAlt, 
   FaExchangeAlt, 
   FaChartBar, 
+  FaChartLine,
   FaCog,
   FaGlobe,
   FaFolder,
@@ -19,7 +20,12 @@ import {
   MdSettings, 
   MdDescription,
   MdOutlineChangeCircle,
-  MdVerifiedUser
+  MdVerifiedUser,
+  MdMemory,
+  MdSync,
+  MdList,
+  MdAccountTree,
+  MdViewList
 } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 import { cn } from '@/lib/utils';
@@ -49,6 +55,19 @@ const getIconWithColor = (iconName: string) => {
     'FcGlobe': { icon: FaGlobe, color: 'text-teal-600', bgColor: 'bg-teal-100' },
     'FcFolder': { icon: FaFolder, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
     'FcCalendar': { icon: FaCalendarAlt, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    // New colorful icons
+    'FcElectronics': { icon: MdMemory, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    'FcSynchronize': { icon: MdSync, color: 'text-green-600', bgColor: 'bg-green-100' },
+    'FcApproval': { icon: MdVerifiedUser, color: 'text-green-600', bgColor: 'bg-green-100' },
+    'FcLineChart': { icon: FaChartLine, color: 'text-purple-600', bgColor: 'bg-purple-100' },
+    'FcPlanner': { icon: FaCalendarAlt, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    'FcSettings': { icon: MdSettings, color: 'text-gray-600', bgColor: 'bg-gray-100' },
+    'FcTemplate': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    'FcList': { icon: MdList, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
+    'FcWorkflow': { icon: MdAccountTree, color: 'text-teal-600', bgColor: 'bg-teal-100' },
+    'FcViewDetails': { icon: MdViewList, color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
+    'FcOrgUnit': { icon: MdSettings, color: 'text-gray-600', bgColor: 'bg-gray-100' },
+    'FcSurvey': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
   };
   
   return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600', bgColor: 'bg-gray-100' };
