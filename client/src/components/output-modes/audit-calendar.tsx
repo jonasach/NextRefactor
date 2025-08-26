@@ -307,11 +307,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     console.log('Proceeding to create events...');
     
-    // Generate 4 dates spread throughout the month
+    // Generate 2 dates spread throughout the month
     const daysInMonth = monthEnd.getDate();
     const eventDates: string[] = [];
-    for (let i = 0; i < 4; i++) {
-      const dayOfMonth = Math.floor((daysInMonth / 5) * (i + 1)) + 2; // Spread evenly with some offset
+    for (let i = 0; i < 2; i++) {
+      const dayOfMonth = Math.floor((daysInMonth / 3) * (i + 1)) + 2; // Spread evenly with some offset
       const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayOfMonth);
       eventDates.push(format(eventDate, 'yyyy-MM-dd'));
     }
