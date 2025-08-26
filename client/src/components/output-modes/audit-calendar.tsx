@@ -81,8 +81,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   
   // Fetch quality processes from Arena API (with optional template filter)
   const endpoint = templateGuid 
-    ? `qualityprocesses?limit=100&template.guid=${templateGuid}`
-    : 'qualityprocesses?limit=100';
+    ? `qualityprocesses?limit=400&template.guid=${templateGuid}`
+    : 'qualityprocesses?limit=400';
     
   const { data: qualityData, isLoading, error } = useQuery({
     queryKey: ['/api/arena/qualityprocesses', templateGuid],
