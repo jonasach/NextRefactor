@@ -1,44 +1,47 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
+import { useArena } from '@/contexts/arena-context';
+import { useQuery } from '@tanstack/react-query';
 
-// Dummy audit data - spread across current and surrounding months with different days of the week
-const dummyAudits = [
-  // Week of Aug 3-9, 2025 (Monday to Sunday)
-  { id: 'AUDIT-10001', title: 'Safety Compliance Review', dueDate: new Date(2025, 7, 4), status: 'pending' }, // Monday
-  { id: 'AUDIT-10011', title: 'Fire Safety Check', dueDate: new Date(2025, 7, 6), status: 'overdue' }, // Wednesday
-  { id: 'AUDIT-10016', title: 'Chemical Storage Audit', dueDate: new Date(2025, 7, 8), status: 'completed' }, // Friday
-  
-  // Week of Aug 10-16, 2025
-  { id: 'AUDIT-10002', title: 'Quality Process Audit', dueDate: new Date(2025, 7, 11), status: 'in-progress' }, // Monday
-  { id: 'AUDIT-10017', title: 'Vendor Assessment', dueDate: new Date(2025, 7, 13), status: 'pending' }, // Wednesday
-  { id: 'AUDIT-10018', title: 'Documentation Review', dueDate: new Date(2025, 7, 15), status: 'overdue' }, // Friday
-  
-  // Week of Aug 17-23, 2025
-  { id: 'AUDIT-10003', title: 'ISO 9001 Certification', dueDate: new Date(2025, 7, 19), status: 'overdue' }, // Tuesday
-  { id: 'AUDIT-10012', title: 'Equipment Calibration', dueDate: new Date(2025, 7, 20), status: 'completed' }, // Wednesday
-  { id: 'AUDIT-10013', title: 'Training Records Review', dueDate: new Date(2025, 7, 21), status: 'pending' }, // Thursday
-  { id: 'AUDIT-10019', title: 'Energy Efficiency Audit', dueDate: new Date(2025, 7, 22), status: 'in-progress' }, // Friday
-  
-  // Week of Aug 24-30, 2025
-  { id: 'AUDIT-10004', title: 'Environmental Impact Assessment', dueDate: new Date(2025, 7, 26), status: 'pending' }, // Tuesday
-  { id: 'AUDIT-10020', title: 'Workplace Safety Inspection', dueDate: new Date(2025, 7, 28), status: 'completed' }, // Thursday
-  
-  // September audits
-  { id: 'AUDIT-10005', title: 'Financial Controls Review', dueDate: new Date(2025, 8, 2), status: 'completed' }, // Tuesday
-  { id: 'AUDIT-10014', title: 'IT Security Scan', dueDate: new Date(2025, 8, 4), status: 'in-progress' }, // Thursday
-  { id: 'AUDIT-10006', title: 'Data Security Audit', dueDate: new Date(2025, 8, 9), status: 'pending' }, // Tuesday
-  { id: 'AUDIT-10007', title: 'Supplier Quality Review', dueDate: new Date(2025, 8, 12), status: 'in-progress' }, // Friday
-  { id: 'AUDIT-10008', title: 'Product Safety Validation', dueDate: new Date(2025, 8, 17), status: 'pending' }, // Wednesday
-  { id: 'AUDIT-10015', title: 'Waste Management Audit', dueDate: new Date(2025, 8, 19), status: 'overdue' }, // Friday
-  
-  // Other months
-  { id: 'AUDIT-10009', title: 'Regulatory Compliance Check', dueDate: new Date(2025, 6, 29), status: 'pending' }, // Tuesday
-  { id: 'AUDIT-10010', title: 'Process Improvement Review', dueDate: new Date(2025, 9, 3), status: 'pending' }, // Friday
-];
+// Interface for quality process data from Arena API
+interface QualityProcess {
+  guid: string;
+  number: string;
+  name: string;
+  description: string;
+  status: string;
+  targetCompletionDateTime: string;
+  completedDateTime?: string;
+  creator: {
+    fullName: string;
+    email: string;
+  };
+  owner: {
+    fullName: string;
+    email: string;
+  };
+  currentStep?: {
+    name: string;
+  };
+}
+
+// Transformed audit interface for calendar display
+interface CalendarAudit {
+  id: string;
+  title: string;
+  dueDate: Date;
+  status: string;
+  description: string;
+  assignedTo: string;
+  priority: string;
+  creator: string;
+  currentStep?: string;
+  completedDate?: Date;
+}
 
 type ViewMode = 'year' | 'month' | 'week' | 'day';
 
@@ -49,17 +52,68 @@ interface AuditCalendarProps {
 export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
-  const [selectedAudit, setSelectedAudit] = useState<typeof dummyAudits[0] | null>(null);
-  const [draggedAudit, setDraggedAudit] = useState<typeof dummyAudits[0] | null>(null);
+  const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
+  const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
-  const [audits, setAudits] = useState(dummyAudits);
+  const { arenaGet } = useArena();
+  
+  // Fetch quality processes from Arena API
+  const { data: qualityData, isLoading, error } = useQuery({
+    queryKey: ['/api/arena/qualityprocesses'],
+    queryFn: () => arenaGet('qualityprocesses'),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Transform Arena data to calendar audit format
+  const transformQualityData = (data: any): CalendarAudit[] => {
+    if (!data?.results) return [];
+    
+    return data.results.map((item: QualityProcess) => {
+      const dueDate = new Date(item.targetCompletionDateTime);
+      const completedDate = item.completedDateTime ? new Date(item.completedDateTime) : undefined;
+      const now = new Date();
+      
+      // Determine status based on Arena data and dates
+      let calendarStatus = 'pending';
+      if (item.status === 'COMPLETED') {
+        calendarStatus = 'completed';
+      } else if (item.status === 'IN_PROGRESS' || item.status === 'ACTIVE') {
+        calendarStatus = 'in-progress';
+      } else if (dueDate < now && item.status !== 'COMPLETED') {
+        calendarStatus = 'overdue';
+      }
+      
+      return {
+        id: item.number,
+        title: item.name,
+        dueDate,
+        status: calendarStatus,
+        description: item.description || 'No description available',
+        assignedTo: item.owner?.fullName || 'Unassigned',
+        priority: 'Medium', // Arena doesn't provide priority, defaulting
+        creator: item.creator?.fullName || 'Unknown',
+        currentStep: item.currentStep?.name,
+        completedDate
+      };
+    });
+  };
+
+  const [audits, setAudits] = useState<CalendarAudit[]>([]);
+  
+  // Update audits when quality data is loaded
+  useEffect(() => {
+    if (qualityData) {
+      const transformedData = transformQualityData(qualityData);
+      setAudits(transformedData);
+    }
+  }, [qualityData]);
 
   const getAuditsForDate = (date: Date) => {
     return audits.filter(audit => isSameDay(audit.dueDate, date));
   };
 
   // Handle drag start
-  const handleDragStart = (audit: typeof dummyAudits[0], e: React.DragEvent) => {
+  const handleDragStart = (audit: CalendarAudit, e: React.DragEvent) => {
     setDraggedAudit(audit);
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', audit.id);
@@ -259,7 +313,7 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
     const months = [];
     for (let i = 0; i < 12; i++) {
       const monthDate = new Date(currentDate.getFullYear(), i, 1);
-      const monthAudits = dummyAudits.filter(audit => 
+      const monthAudits = audits.filter((audit: CalendarAudit) => 
         audit.dueDate.getFullYear() === currentDate.getFullYear() && 
         audit.dueDate.getMonth() === i
       );
@@ -276,7 +330,7 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
               {monthAudits.length} audit{monthAudits.length !== 1 ? 's' : ''}
             </div>
             <div className="space-y-1">
-              {monthAudits.slice(0, 3).map(audit => (
+              {monthAudits.slice(0, 3).map((audit: CalendarAudit) => (
                 <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm ${getStatusColor(audit.status)}`}>
                   {audit.id}
                 </div>
@@ -422,6 +476,29 @@ export function AuditCalendar({ className = '' }: AuditCalendarProps) {
   };
 
   const renderCalendarContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-blue-600">Loading quality processes...</p>
+          </div>
+        </div>
+      );
+    }
+    
+    if (error) {
+      return (
+        <div className="flex items-center justify-center h-full">
+          <div className="text-center text-red-600">
+            <AlertCircle className="h-8 w-8 mx-auto mb-4" />
+            <p>Error loading quality processes</p>
+            <p className="text-sm mt-2">{String(error)}</p>
+          </div>
+        </div>
+      );
+    }
+    
     switch (viewMode) {
       case 'year': return renderYearView();
       case 'month': return renderMonthView();
