@@ -227,9 +227,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         template: {
           guid: templateGuid
         },
-        numberFormat: templateData?.numberFormats?.[0] ? {
-          guid: templateData.numberFormats[0].guid
-        } : undefined,
         targetCompletionDateTime: selectedDate.toISOString()
       };
 
