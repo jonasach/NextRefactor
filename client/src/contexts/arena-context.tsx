@@ -184,7 +184,9 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.message || 'Arena POST failed');
+      console.log('Arena POST error response:', error);
+      const errorMsg = error.errors?.[0]?.message || error.message || 'Arena POST failed';
+      throw new Error(`${errorMsg} (Code: ${error.errors?.[0]?.code || 'unknown'})`);
     }
 
     return response.json();
