@@ -7,6 +7,7 @@ import { Settings, Home, Mail, Search, Bell } from 'lucide-react';
 import { FaHome, FaCog, FaEnvelope, FaBell, FaSearch, FaUser } from 'react-icons/fa';
 import { MdDashboard, MdSettings } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export function TopNav() {
   const { 
@@ -29,7 +30,7 @@ export function TopNav() {
   };
 
   return (
-    <div className="outlook-ribbon">
+    <div className="outlook-ribbon dark:bg-gray-900 dark:border-gray-700">
       <div className="flex h-16 items-center px-6 gap-4">
         {/* Arena PLM Brand */}
         <div className="flex items-center gap-3">
@@ -37,8 +38,8 @@ export function TopNav() {
             <MdDashboard className="h-6 w-6 text-white" />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-lg text-gray-800 leading-none">Arena PLM</span>
-            <span className="text-xs text-blue-600 leading-none">Product Lifecycle Management</span>
+            <span className="font-bold text-lg text-gray-800 dark:text-gray-200 leading-none">Arena PLM</span>
+            <span className="text-xs text-blue-600 dark:text-blue-400 leading-none">Product Lifecycle Management</span>
           </div>
         </div>
 
@@ -103,9 +104,10 @@ export function TopNav() {
 
         {/* User Profile & Logout */}
         <div className="flex items-center gap-3">
-          <Avatar className="h-9 w-9 border-2 border-blue-200">
+          <ThemeToggle />
+          <Avatar className="h-9 w-9 border-2 border-blue-200 dark:border-blue-700">
             <AvatarImage src="/assets/images/avatar/1.jpg" alt="User Avatar" />
-            <AvatarFallback className="bg-blue-100 text-blue-700 font-semibold">
+            <AvatarFallback className="bg-blue-100 text-blue-700 font-semibold dark:bg-blue-900 dark:text-blue-300">
               <FaUser className="h-4 w-4" />
             </AvatarFallback>
           </Avatar>
@@ -113,7 +115,7 @@ export function TopNav() {
             variant="outline"
             size="sm"
             onClick={handleLogout}
-            className="h-9 px-4 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400"
+            className="h-9 px-4 border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400 dark:border-blue-600 dark:text-blue-300 dark:hover:bg-blue-950"
             data-testid="button-logout"
           >
             Logout
