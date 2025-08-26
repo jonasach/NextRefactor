@@ -241,18 +241,58 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Bulk create events function (for testing/demo purposes)
   const createBulkEvents = async () => {
-    if (!templateGuid) return;
+    if (!templateGuid || !templateData) return;
     
-    const events = [
-      { name: "Design Review", description: "Initial design review session", date: "2025-08-15" },
-      { name: "Quality Audit", description: "Monthly quality audit process", date: "2025-08-18" },
-      { name: "Safety Check", description: "Safety compliance verification", date: "2025-08-22" },
-      { name: "Product Testing", description: "Final product testing phase", date: "2025-08-25" },
-      { name: "Documentation Review", description: "Review all project documentation", date: "2025-08-28" },
-      { name: "Client Presentation", description: "Present findings to client", date: "2025-09-02" },
-      { name: "Process Validation", description: "Validate manufacturing process", date: "2025-09-05" },
-      { name: "Compliance Check", description: "Regulatory compliance verification", date: "2025-09-08" }
-    ];
+    // Generate contextual events based on template name and type
+    const templateName = templateData.name?.toLowerCase() || '';
+    let events = [];
+    
+    if (templateName.includes('action') || templateName.includes('corrective')) {
+      events = [
+        { name: "Root Cause Analysis", description: "Investigate underlying causes of the identified issue", date: "2025-08-15" },
+        { name: "Corrective Action Planning", description: "Develop comprehensive corrective action plan", date: "2025-08-18" },
+        { name: "Implementation Review", description: "Monitor corrective action implementation progress", date: "2025-08-22" },
+        { name: "Effectiveness Verification", description: "Verify effectiveness of implemented actions", date: "2025-08-25" },
+        { name: "Process Update", description: "Update process documentation and procedures", date: "2025-08-28" },
+        { name: "Training Completion", description: "Complete training on updated procedures", date: "2025-09-02" },
+        { name: "Final Verification", description: "Final verification of corrective action closure", date: "2025-09-05" },
+        { name: "Documentation Closure", description: "Complete all documentation and close action", date: "2025-09-08" }
+      ];
+    } else if (templateName.includes('audit') || templateName.includes('assessment')) {
+      events = [
+        { name: "Audit Planning", description: "Develop audit scope, objectives and criteria", date: "2025-08-15" },
+        { name: "Documentation Review", description: "Review relevant procedures and documentation", date: "2025-08-18" },
+        { name: "Field Assessment", description: "Conduct on-site audit activities", date: "2025-08-22" },
+        { name: "Evidence Collection", description: "Gather and analyze audit evidence", date: "2025-08-25" },
+        { name: "Findings Analysis", description: "Analyze findings and prepare audit report", date: "2025-08-28" },
+        { name: "Report Review", description: "Review audit report with stakeholders", date: "2025-09-02" },
+        { name: "Action Planning", description: "Develop action plan for identified issues", date: "2025-09-05" },
+        { name: "Follow-up Schedule", description: "Schedule follow-up activities and closure", date: "2025-09-08" }
+      ];
+    } else if (templateName.includes('sample') || templateName.includes('testing')) {
+      events = [
+        { name: "Sample Collection", description: "Collect samples according to sampling plan", date: "2025-08-15" },
+        { name: "Sample Preparation", description: "Prepare samples for testing procedures", date: "2025-08-18" },
+        { name: "Initial Testing", description: "Conduct initial testing and measurements", date: "2025-08-22" },
+        { name: "Data Analysis", description: "Analyze test results and data patterns", date: "2025-08-25" },
+        { name: "Verification Testing", description: "Perform verification and repeat testing", date: "2025-08-28" },
+        { name: "Results Review", description: "Review results with quality team", date: "2025-09-02" },
+        { name: "Report Generation", description: "Generate comprehensive test report", date: "2025-09-05" },
+        { name: "Final Approval", description: "Obtain final approval and release results", date: "2025-09-08" }
+      ];
+    } else {
+      // Generic quality process events
+      events = [
+        { name: "Process Initiation", description: "Initialize quality process and assign resources", date: "2025-08-15" },
+        { name: "Planning Phase", description: "Develop detailed process execution plan", date: "2025-08-18" },
+        { name: "Execution Phase", description: "Execute planned quality activities", date: "2025-08-22" },
+        { name: "Monitoring Phase", description: "Monitor progress and quality metrics", date: "2025-08-25" },
+        { name: "Review Phase", description: "Review outcomes and identify improvements", date: "2025-08-28" },
+        { name: "Validation Phase", description: "Validate results against requirements", date: "2025-09-02" },
+        { name: "Documentation Phase", description: "Complete all required documentation", date: "2025-09-05" },
+        { name: "Process Closure", description: "Close process and capture lessons learned", date: "2025-09-08" }
+      ];
+    }
 
     try {
       for (const event of events) {
