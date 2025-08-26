@@ -599,7 +599,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onMouseLeave={handleMouseLeave}
                   >
                     {getStatusIcon(audit.status)}
-                    <span className="truncate">{audit.id}</span>
+                    <div className="truncate">
+                      <span className="font-medium">{audit.id}</span>
+                      <span className="text-xs opacity-90 ml-1">{audit.name}</span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -639,7 +642,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onMouseEnter={(e) => handleMouseEnter(audit, e)}
                   onMouseLeave={handleMouseLeave}
                 >
-                  {audit.id}
+                  <div className="truncate">
+                    <span className="font-medium">{audit.id}</span>
+                    <div className="text-xs opacity-90">{audit.name}</div>
+                  </div>
                 </div>
               ))}
               {monthAudits.length > 3 && (
