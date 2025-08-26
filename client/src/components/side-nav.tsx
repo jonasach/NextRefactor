@@ -150,8 +150,8 @@ export function SideNav() {
 
       case 'CalendarOutput':
         setShowSideNav(true);
-        setShowListNav(false);
-        setShowMainBody(true);
+        setShowListNav(true);
+        setShowMainBody(false);
         break;
 
       case 'RawOutput':
