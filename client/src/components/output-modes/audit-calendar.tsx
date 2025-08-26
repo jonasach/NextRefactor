@@ -41,6 +41,7 @@ interface QualityProcess {
 // Transformed audit interface for calendar display
 interface CalendarAudit {
   id: string;
+  name: string;
   title: string;
   dueDate: Date;
   status: string;
@@ -151,7 +152,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       return {
         id: item.number,
-        title: item.name,
+        name: item.name,
+        title: item.description || item.name,
         dueDate,
         status: calendarStatus,
         description: item.description || 'No description available',
