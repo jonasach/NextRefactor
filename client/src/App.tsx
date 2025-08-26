@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ArenaProvider } from "@/contexts/arena-context";
+import { ThemeProvider } from "@/contexts/theme-context";
 import ArenaLogin from "@/pages/arena-login";
 import Dashboard from "@/pages/dashboard";
 import NotFound from "@/pages/not-found";
@@ -22,12 +23,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ArenaProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ArenaProvider>
+      <ThemeProvider>
+        <ArenaProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </ArenaProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
