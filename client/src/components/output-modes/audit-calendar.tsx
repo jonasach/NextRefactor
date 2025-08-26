@@ -384,13 +384,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Allow multiple sample data creation in the same month
     
-    // Generate 2 dates spread throughout the month
+    // Generate 2 random weekday dates throughout the month
     const daysInMonth = monthEnd.getDate();
     const eventDates: string[] = [];
-    for (let i = 0; i < 2; i++) {
-      const dayOfMonth = Math.floor((daysInMonth / 3) * (i + 1)) + 2; // Spread evenly with some offset
-      const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), dayOfMonth);
-      eventDates.push(format(eventDate, 'yyyy-MM-dd'));
+    const usedDays = new Set<number>();
+    
+    while (eventDates.length < 2) {
+      // Generate random day between 1 and last day of month
+      const randomDay = Math.floor(Math.random() * daysInMonth) + 1;
+      
+      // Skip if we already used this day
+      if (usedDays.has(randomDay)) continue;
+      
+      const eventDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), randomDay);
+      const dayOfWeek = eventDate.getDay(); // 0 = Sunday, 6 = Saturday
+      
+      // Only use weekdays (Monday=1 to Friday=5)
+      if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+        usedDays.add(randomDay);
+        eventDates.push(format(eventDate, 'yyyy-MM-dd'));
+      }
     }
     
     // Generate contextual events based on template name and type
