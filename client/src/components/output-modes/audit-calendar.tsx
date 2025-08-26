@@ -280,7 +280,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Bulk create events function (for testing/demo purposes)
   const createBulkEvents = async () => {
-    if (!templateGuid || !templateData) return;
+    console.log('createBulkEvents function called');
+    console.log('templateGuid:', templateGuid);
+    console.log('templateData:', templateData);
+    
+    if (!templateGuid || !templateData) {
+      console.log('Missing templateGuid or templateData, returning early');
+      return;
+    }
     
     // Generate dates spread throughout the current month
     const currentMonth = startOfMonth(currentDate);
@@ -898,7 +905,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <Button
                 variant="outline"
                 size="sm"
-                onClick={createBulkEvents}
+                onClick={() => {
+                  console.log('Add Sample Events button clicked!');
+                  createBulkEvents();
+                }}
                 className="border-green-300 text-green-700 hover:bg-green-50 ml-4"
                 data-testid="button-add-sample-events"
               >
