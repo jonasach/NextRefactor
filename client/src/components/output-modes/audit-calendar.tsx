@@ -86,10 +86,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   }, [selectedAudit]);
   
-  // Clear selected audit when template changes
+  // Clear selected audit when template changes and force reload data
   useEffect(() => {
     setSelectedAudit(null);
-  }, [templateGuid]);
+    // Force reload the calendar data when template changes
+    if (templateGuid) {
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+    }
+  }, [templateGuid, queryClient]);
   
   // Get the full Arena data for the selected audit
   const getSelectedQualityProcess = () => {
