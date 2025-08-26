@@ -254,6 +254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const data = await response.json();
       res.status(response.status).json(data);
     } catch (error) {
+      console.error('Arena POST error:', error);
       res.status(500).json({ message: "Arena POST request failed" });
     }
   });

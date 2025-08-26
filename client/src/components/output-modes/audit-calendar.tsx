@@ -225,14 +225,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           guid: "GYI16WXX6DUDWFYHPRY3" // Hardcoded owner GUID as requested
         },
         template: {
-          guid: templateGuid,
-          numberFormat: templateData?.numberFormats?.[0] ? {
-            prefix: {
-              guid: templateData.numberFormats[0].prefixes?.[0]?.guid
-            }
-          } : undefined
+          guid: templateGuid
         },
-        type: "Design",
+        numberFormat: templateData?.numberFormats?.[0] ? {
+          guid: templateData.numberFormats[0].guid
+        } : undefined,
         targetCompletionDateTime: selectedDate.toISOString()
       };
 
@@ -251,8 +248,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
     } catch (error) {
       console.error('Failed to create event:', error);
-      // Show error to user but still close the dialog for now
-      alert('Failed to create event. Please try again.');
+      // Show the actual error to user
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      alert(`Failed to create event: ${errorMessage}`);
       // Reset form and close panel even on error for now
       setCreateFormData({ name: '', description: '' });
       setIsCreatePanelOpen(false);
