@@ -86,6 +86,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   }, [selectedAudit]);
   
+  const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
+  const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
+  const { arenaGet, arenaPut, arenaPost } = useArena();
+  const queryClient = useQueryClient();
+  
   // Clear selected audit when template changes and force reload data
   useEffect(() => {
     setSelectedAudit(null);
@@ -102,10 +107,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     if (!selectedAudit || !qualityData?.results) return null;
     return qualityData.results.find((item: QualityProcess) => item.number === selectedAudit.id);
   };
-  const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
-  const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
-  const { arenaGet, arenaPut, arenaPost } = useArena();
-  const queryClient = useQueryClient();
   
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
