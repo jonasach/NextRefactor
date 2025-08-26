@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 // Interface for quality process templates from Arena API
 interface QualityTemplate {
@@ -99,6 +99,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
   const { arenaGet, arenaPut, arenaPost } = useArena();
+  const queryClient = useQueryClient();
   
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
@@ -247,7 +248,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       setIsCreatePanelOpen(false);
       setSelectedDate(null);
       
-      // TODO: Refresh the calendar data
+      // Refresh the calendar data by invalidating the query
+      queryClient.invalidateQueries({ 
+        queryKey: [`qualityprocesses?limit=400&template.guid=${templateGuid}`] 
+      });
       
     } catch (error) {
       console.error('Failed to create event:', error);
