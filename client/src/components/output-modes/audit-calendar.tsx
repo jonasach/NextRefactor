@@ -606,14 +606,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       <div className="flex flex-1 overflow-hidden">
         {/* Calendar Panel - Dynamic width based on detail panel state */}
         <div className={`${isDetailPanelCollapsed ? 'flex-1' : 'flex-[3]'} flex flex-col border-r border-blue-200`}>
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-[3] xl:flex-[4] overflow-hidden">
             {renderCalendarContent()}
           </div>
         </div>
         
         {/* Detail Panel - Collapsible */}
         {!isDetailPanelCollapsed && (
-          <div className="flex-[2] bg-white overflow-auto">
+          <div className="flex-[2] xl:flex-[1] bg-white dark:bg-gray-900 overflow-auto">
             {/* Collapse Button */}
             <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-blue-100 dark:border-gray-600 p-2 flex justify-end z-10">
               <button
