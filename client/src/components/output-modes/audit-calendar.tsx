@@ -1,0 +1,363 @@
+import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle } from 'lucide-react';
+import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
+
+// Dummy audit data
+const dummyAudits = [
+  { id: 'AUDIT-10001', title: 'Safety Compliance Review', dueDate: new Date(2025, 0, 15), status: 'pending' },
+  { id: 'AUDIT-10002', title: 'Quality Process Audit', dueDate: new Date(2025, 0, 22), status: 'in-progress' },
+  { id: 'AUDIT-10003', title: 'ISO 9001 Certification', dueDate: new Date(2025, 1, 5), status: 'overdue' },
+  { id: 'AUDIT-10004', title: 'Environmental Impact Assessment', dueDate: new Date(2025, 1, 18), status: 'pending' },
+  { id: 'AUDIT-10005', title: 'Financial Controls Review', dueDate: new Date(2025, 1, 28), status: 'completed' },
+  { id: 'AUDIT-10006', title: 'Data Security Audit', dueDate: new Date(2025, 2, 8), status: 'pending' },
+  { id: 'AUDIT-10007', title: 'Supplier Quality Review', dueDate: new Date(2025, 2, 15), status: 'in-progress' },
+  { id: 'AUDIT-10008', title: 'Product Safety Validation', dueDate: new Date(2025, 2, 25), status: 'pending' },
+  { id: 'AUDIT-10009', title: 'Regulatory Compliance Check', dueDate: new Date(2025, 3, 10), status: 'pending' },
+  { id: 'AUDIT-10010', title: 'Process Improvement Review', dueDate: new Date(2025, 3, 20), status: 'pending' },
+];
+
+type ViewMode = 'year' | 'month' | 'week' | 'day';
+
+interface AuditCalendarProps {
+  className?: string;
+}
+
+export function AuditCalendar({ className = '' }: AuditCalendarProps) {
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [viewMode, setViewMode] = useState<ViewMode>('month');
+
+  const getAuditsForDate = (date: Date) => {
+    return dummyAudits.filter(audit => isSameDay(audit.dueDate, date));
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'overdue': return 'bg-red-500 text-white';
+      case 'in-progress': return 'bg-yellow-500 text-white';
+      case 'completed': return 'bg-green-500 text-white';
+      default: return 'bg-blue-500 text-white';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'overdue': return <AlertCircle className="h-2 w-2" />;
+      case 'in-progress': return <Clock className="h-2 w-2" />;
+      case 'completed': return <CalendarIcon className="h-2 w-2" />;
+      default: return <CalendarIcon className="h-2 w-2" />;
+    }
+  };
+
+  // Navigation functions
+  const navigatePrevious = () => {
+    switch (viewMode) {
+      case 'year':
+        setCurrentDate(subYears(currentDate, 1));
+        break;
+      case 'month':
+        setCurrentDate(subMonths(currentDate, 1));
+        break;
+      case 'week':
+        setCurrentDate(subWeeks(currentDate, 1));
+        break;
+      case 'day':
+        setCurrentDate(subDays(currentDate, 1));
+        break;
+    }
+  };
+
+  const navigateNext = () => {
+    switch (viewMode) {
+      case 'year':
+        setCurrentDate(addYears(currentDate, 1));
+        break;
+      case 'month':
+        setCurrentDate(addMonths(currentDate, 1));
+        break;
+      case 'week':
+        setCurrentDate(addWeeks(currentDate, 1));
+        break;
+      case 'day':
+        setCurrentDate(addDays(currentDate, 1));
+        break;
+    }
+  };
+
+  const getDateRangeText = () => {
+    switch (viewMode) {
+      case 'year':
+        return format(currentDate, 'yyyy');
+      case 'month':
+        return format(currentDate, 'MMMM yyyy');
+      case 'week':
+        const weekStart = startOfWeek(currentDate);
+        const weekEnd = endOfWeek(currentDate);
+        return `${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d, yyyy')}`;
+      case 'day':
+        return format(currentDate, 'EEEE, MMMM d, yyyy');
+      default:
+        return '';
+    }
+  };
+
+  // Render different calendar views
+  const renderMonthView = () => {
+    const monthStart = startOfMonth(currentDate);
+    const monthEnd = endOfMonth(currentDate);
+    const calendarStart = startOfWeek(monthStart);
+    const calendarEnd = endOfWeek(monthEnd);
+    const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
+
+    return (
+      <div className="grid grid-cols-7 gap-1 h-full">
+        {/* Day headers */}
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+          <div key={day} className="p-2 text-center font-semibold text-blue-800 bg-blue-50 border-b border-blue-200">
+            {day}
+          </div>
+        ))}
+        
+        {/* Calendar days */}
+        {days.map(day => {
+          const dayAudits = getAuditsForDate(day);
+          const isCurrentMonth = isSameMonth(day, currentDate);
+          const isDayToday = isToday(day);
+          
+          return (
+            <div
+              key={day.toISOString()}
+              className={`p-2 min-h-[80px] border border-gray-200 ${
+                isCurrentMonth ? 'bg-white' : 'bg-gray-50'
+              } ${isDayToday ? 'ring-2 ring-blue-500' : ''} hover:bg-blue-50 transition-colors`}
+            >
+              <div className={`text-sm font-medium mb-1 ${
+                isCurrentMonth ? 'text-gray-900' : 'text-gray-400'
+              } ${isDayToday ? 'text-blue-600 font-bold' : ''}`}>
+                {format(day, 'd')}
+              </div>
+              
+              {/* Audit indicators */}
+              <div className="space-y-1">
+                {dayAudits.map(audit => (
+                  <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm flex items-center gap-1 ${getStatusColor(audit.status)}`}>
+                    {getStatusIcon(audit.status)}
+                    <span className="truncate">{audit.id}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderYearView = () => {
+    const months = [];
+    for (let i = 0; i < 12; i++) {
+      const monthDate = new Date(currentDate.getFullYear(), i, 1);
+      const monthAudits = dummyAudits.filter(audit => 
+        audit.dueDate.getFullYear() === currentDate.getFullYear() && 
+        audit.dueDate.getMonth() === i
+      );
+      
+      months.push(
+        <Card key={i} className="border-blue-200 hover:border-blue-400 cursor-pointer transition-colors">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-bold text-blue-800">
+              {format(monthDate, 'MMMM')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="text-xs text-blue-600 mb-2">
+              {monthAudits.length} audit{monthAudits.length !== 1 ? 's' : ''}
+            </div>
+            <div className="space-y-1">
+              {monthAudits.slice(0, 3).map(audit => (
+                <div key={audit.id} className={`text-xs px-1 py-0.5 rounded-sm ${getStatusColor(audit.status)}`}>
+                  {audit.id}
+                </div>
+              ))}
+              {monthAudits.length > 3 && (
+                <div className="text-xs text-gray-500">
+                  +{monthAudits.length - 3} more
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-3 md:grid-cols-4 gap-4 h-full overflow-auto p-4">
+        {months}
+      </div>
+    );
+  };
+
+  const renderWeekView = () => {
+    const weekStart = startOfWeek(currentDate);
+    const weekDays = eachDayOfInterval({ start: weekStart, end: endOfWeek(currentDate) });
+
+    return (
+      <div className="grid grid-cols-7 gap-1 h-full">
+        {weekDays.map(day => {
+          const dayAudits = getAuditsForDate(day);
+          const isDayToday = isToday(day);
+          
+          return (
+            <div key={day.toISOString()} className="border border-gray-200 bg-white">
+              <div className={`p-2 text-center border-b ${isDayToday ? 'bg-blue-100 text-blue-800 font-bold' : 'bg-blue-50 text-blue-700'}`}>
+                <div className="text-xs">{format(day, 'EEE')}</div>
+                <div className="text-lg font-semibold">{format(day, 'd')}</div>
+              </div>
+              <div className="p-2 min-h-[200px] space-y-1">
+                {dayAudits.map(audit => (
+                  <div key={audit.id} className={`text-xs px-2 py-1 rounded ${getStatusColor(audit.status)}`}>
+                    <div className="flex items-center gap-1">
+                      {getStatusIcon(audit.status)}
+                      <span className="font-medium">{audit.id}</span>
+                    </div>
+                    <div className="text-xs opacity-90 mt-1 truncate">{audit.title}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderDayView = () => {
+    const dayAudits = getAuditsForDate(currentDate);
+    
+    return (
+      <div className="h-full overflow-auto p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-blue-800 mb-2">
+              {format(currentDate, 'EEEE, MMMM d, yyyy')}
+            </h2>
+            <p className="text-blue-600">
+              {dayAudits.length} audit{dayAudits.length !== 1 ? 's' : ''} scheduled
+            </p>
+          </div>
+          
+          {dayAudits.length === 0 ? (
+            <Card className="border-blue-200">
+              <CardContent className="p-8 text-center">
+                <CalendarIcon className="h-12 w-12 mx-auto text-blue-400 mb-4" />
+                <p className="text-blue-600">No audits scheduled for this day</p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {dayAudits.map(audit => (
+                <Card key={audit.id} className="border-blue-200">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg font-bold text-blue-800">
+                        {audit.id}
+                      </CardTitle>
+                      <Badge className={getStatusColor(audit.status)}>
+                        {audit.status.replace('-', ' ')}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-blue-700 font-medium mb-2">{audit.title}</p>
+                    <p className="text-sm text-blue-600">
+                      Due: {format(audit.dueDate, 'MMMM d, yyyy')}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  const renderCalendarContent = () => {
+    switch (viewMode) {
+      case 'year': return renderYearView();
+      case 'month': return renderMonthView();
+      case 'week': return renderWeekView();
+      case 'day': return renderDayView();
+      default: return renderMonthView();
+    }
+  };
+
+  return (
+    <div className={`h-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 ${className}`}>
+      {/* Header with navigation and view controls */}
+      <div className="bg-white border-b border-blue-200 p-4 shadow-sm">
+        <div className="flex items-center justify-between">
+          {/* Navigation */}
+          <div className="flex items-center space-x-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={navigatePrevious}
+              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            
+            <h1 className="text-xl font-bold text-blue-800 min-w-[200px] text-center">
+              {getDateRangeText()}
+            </h1>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={navigateNext}
+              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* View Toggle */}
+          <div className="flex items-center space-x-2">
+            {(['year', 'month', 'week', 'day'] as ViewMode[]).map(mode => (
+              <Button
+                key={mode}
+                variant={viewMode === mode ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setViewMode(mode)}
+                className={viewMode === mode 
+                  ? 'bg-blue-600 text-white' 
+                  : 'border-blue-300 text-blue-700 hover:bg-blue-50'
+                }
+              >
+                {mode.charAt(0).toUpperCase() + mode.slice(1)}
+              </Button>
+            ))}
+          </div>
+
+          {/* Today button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setCurrentDate(new Date())}
+            className="border-blue-300 text-blue-700 hover:bg-blue-50"
+          >
+            Today
+          </Button>
+        </div>
+      </div>
+
+      {/* Calendar Content */}
+      <div className="flex-1 overflow-hidden">
+        {renderCalendarContent()}
+      </div>
+    </div>
+  );
+}

@@ -11,7 +11,8 @@ import {
   FaCog,
   FaGlobe,
   FaFolder,
-  FaBoxes
+  FaBoxes,
+  FaCalendarAlt
 } from 'react-icons/fa';
 import { 
   MdInventory, 
@@ -47,6 +48,7 @@ const getIconWithColor = (iconName: string) => {
     'FcBarChart': { icon: FaChartBar, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
     'FcGlobe': { icon: FaGlobe, color: 'text-teal-600', bgColor: 'bg-teal-100' },
     'FcFolder': { icon: FaFolder, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
+    'FcCalendar': { icon: FaCalendarAlt, color: 'text-blue-600', bgColor: 'bg-blue-100' },
   };
   
   return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600', bgColor: 'bg-gray-100' };
@@ -133,7 +135,7 @@ export function SideNav() {
 
       case 'CalendarOutput':
         setShowSideNav(true);
-        setShowListNav(true);
+        setShowListNav(false);
         setShowMainBody(true);
         break;
 

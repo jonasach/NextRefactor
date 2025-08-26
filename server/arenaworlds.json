@@ -62,11 +62,11 @@
         "id": "6",
         "parentId": null,
         "label": "Audit Calendar",
-        "icon": "FcPlanner",
-        "selectedPage": "arenalist",
-        "arenaEndPoint": "qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM",
-        "arenaListName": "",
-        "arenaListNumber": "",
+        "icon": "FcCalendar",
+        "selectedPage": "calendar",
+        "arenaEndPoint": "audits",
+        "arenaListName": "audit_id",
+        "arenaListNumber": "title",
         "outputPage":"CalendarOutput"
     },
     {
