@@ -64,6 +64,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [currentDate, setCurrentDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<ViewMode>('month');
   const [selectedAudit, setSelectedAudit] = useState<CalendarAudit | null>(null);
+  
+  // Get the full Arena data for the selected audit
+  const getSelectedQualityProcess = () => {
+    if (!selectedAudit || !qualityData?.results) return null;
+    return qualityData.results.find((item: QualityProcess) => item.number === selectedAudit.id);
+  };
   const [draggedAudit, setDraggedAudit] = useState<CalendarAudit | null>(null);
   const [dropZoneDate, setDropZoneDate] = useState<Date | null>(null);
   const { arenaGet } = useArena();
@@ -614,49 +620,92 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         
         {/* Detail Panel - ~3/8 width */}
         <div className="flex-[2] bg-white p-6 overflow-auto">
-          {selectedAudit ? (
-            <div>
-              <h2 className="text-xl font-bold text-blue-800 mb-4">{selectedAudit.id}</h2>
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Title</label>
-                  <p className="text-lg text-gray-900 mt-1">{selectedAudit.title}</p>
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Due Date</label>
-                  <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Status</label>
-                  <div className="mt-1">
-                    <Badge className={`${getStatusColor(selectedAudit.status)} text-sm px-3 py-1`}>
-                      {selectedAudit.status.replace('-', ' ').toUpperCase()}
-                    </Badge>
+          {selectedAudit ? (() => {
+            const qualityProcess = getSelectedQualityProcess();
+            return (
+              <div>
+                <h2 className="text-xl font-bold text-blue-800 mb-4">{selectedAudit.id}</h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Title</label>
+                    <p className="text-lg text-gray-900 mt-1">{selectedAudit.title}</p>
                   </div>
-                </div>
-                
-                <div className="border-t border-blue-100 pt-4 mt-6">
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Description</label>
-                  <p className="text-gray-700 mt-2 leading-relaxed">
-                    This audit ensures compliance with regulatory requirements and internal quality standards. 
-                    Review includes documentation verification, process validation, and corrective action tracking.
-                  </p>
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Assigned To</label>
-                  <p className="text-gray-900 mt-1">Quality Assurance Team</p>
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Priority</label>
-                  <p className="text-gray-900 mt-1">{selectedAudit.status === 'overdue' ? 'High' : 'Medium'}</p>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Status</label>
+                    <div className="mt-1">
+                      <Badge className={`${getStatusColor(selectedAudit.status)} text-sm px-3 py-1`}>
+                        {qualityProcess?.status || selectedAudit.status.replace('-', ' ').toUpperCase()}
+                      </Badge>
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Due Date</label>
+                    <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.dueDate, 'EEEE, MMMM d, yyyy')}</p>
+                  </div>
+                  
+                  {selectedAudit.completedDate && (
+                    <div>
+                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Completed Date</label>
+                      <p className="text-lg text-gray-900 mt-1">{format(selectedAudit.completedDate, 'EEEE, MMMM d, yyyy')}</p>
+                    </div>
+                  )}
+                  
+                  {selectedAudit.currentStep && (
+                    <div>
+                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Current Step</label>
+                      <p className="text-gray-900 mt-1">{selectedAudit.currentStep}</p>
+                    </div>
+                  )}
+                  
+                  <div className="border-t border-blue-100 pt-4 mt-6">
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Description</label>
+                    <p className="text-gray-700 mt-2 leading-relaxed">
+                      {selectedAudit.description}
+                    </p>
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Owner</label>
+                    <p className="text-gray-900 mt-1">{selectedAudit.assignedTo}</p>
+                    {qualityProcess?.owner?.email && (
+                      <p className="text-sm text-gray-600">{qualityProcess.owner.email}</p>
+                    )}
+                  </div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Creator</label>
+                    <p className="text-gray-900 mt-1">{selectedAudit.creator}</p>
+                    {qualityProcess?.creator?.email && (
+                      <p className="text-sm text-gray-600">{qualityProcess.creator.email}</p>
+                    )}
+                  </div>
+                  
+                  {qualityProcess?.guid && (
+                    <div className="border-t border-blue-100 pt-4 mt-6">
+                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">GUID</label>
+                      <p className="text-xs text-gray-600 font-mono mt-1 break-all">{qualityProcess.guid}</p>
+                    </div>
+                  )}
+                  
+                  {qualityProcess && Object.keys(qualityProcess).length > 0 && (
+                    <div className="border-t border-blue-100 pt-4 mt-6">
+                      <label className="text-sm font-medium text-blue-600 uppercase tracking-wide">Raw Data</label>
+                      <details className="mt-2">
+                        <summary className="text-sm text-blue-600 cursor-pointer hover:text-blue-800">
+                          View Full Object Details
+                        </summary>
+                        <pre className="text-xs bg-gray-50 p-3 rounded-md mt-2 overflow-auto max-h-60 text-gray-700">
+                          {JSON.stringify(qualityProcess, null, 2)}
+                        </pre>
+                      </details>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
-          ) : (
+            );
+          })() : (
             <div className="h-full flex items-center justify-center text-center">
               <div>
                 <CalendarIcon className="h-16 w-16 mx-auto text-blue-300 mb-4" />
