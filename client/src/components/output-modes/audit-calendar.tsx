@@ -690,9 +690,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     onClick={() => setSelectedAudit(audit)}
                     onDragStart={(e) => handleDragStart(audit, e)}
                     onDragEnd={handleDragEnd}
-                    onMouseEnter={(e) => handleMouseEnter(audit, e)}
-                    onMouseLeave={handleMouseLeave}
-                    onMouseMove={handleMouseMove}
+                    title={`${audit.name} - ${audit.title} (Due: ${format(audit.dueDate, 'MMM d, yyyy')})`}
                   >
                     <div className="flex items-center gap-1">
                       {getStatusIcon(audit.status)}
@@ -885,7 +883,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       </div>
       
       {/* Hover Tooltip */}
-      {hoveredAudit && hoverPosition && (console.log('Rendering tooltip for:', hoveredAudit.id, 'at position:', hoverPosition),
+      {hoveredAudit && hoverPosition && (
         <div 
           className="fixed bg-white dark:bg-gray-800 border border-blue-200 dark:border-gray-600 rounded-lg shadow-lg p-4 z-50 max-w-sm pointer-events-none"
           style={{ 
