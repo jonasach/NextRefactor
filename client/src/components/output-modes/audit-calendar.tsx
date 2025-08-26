@@ -294,10 +294,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const monthEnd = endOfMonth(currentDate);
     const monthKey = format(currentDate, 'yyyy-MM');
     
+    console.log('Month key:', monthKey);
+    console.log('Checking session storage for:', `demo-created-${templateGuid}-${monthKey}`);
+    
     // Check if we already created events for this month/template combo
-    if (sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`)) {
+    const alreadyCreated = sessionStorage.getItem(`demo-created-${templateGuid}-${monthKey}`);
+    if (alreadyCreated) {
+      console.log('Events already created for this month/template combo, returning early');
+      alert('Events have already been created for this month with this template. Try a different month or template.');
       return; // Already created for this month
     }
+    
+    console.log('Proceeding to create events...');
     
     // Generate 4 dates spread throughout the month
     const daysInMonth = monthEnd.getDate();
