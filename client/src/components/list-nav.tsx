@@ -33,13 +33,16 @@ export function ListNav() {
     queryKey: ['arena-data', selectedItemWorld?.id, selectedItemWorld?.arenaEndPoint],
     queryFn: async () => {
       if (!selectedItemWorld?.arenaEndPoint || !arenaSessionId) {
+        console.log('ListNav: Missing endpoint or session', { endpoint: selectedItemWorld?.arenaEndPoint, hasSession: !!arenaSessionId });
         return { count: 0, results: [] };
       }
 
       try {
         // Use search endpoint if available, otherwise use regular endpoint
         const endpoint = selectedItemWorld.arenaSearchEndPoint || selectedItemWorld.arenaEndPoint;
+        console.log('ListNav: Fetching data from endpoint:', endpoint);
         const response = await arenaGet(endpoint);
+        console.log('ListNav: Response received:', response);
         return response;
       } catch (error) {
         console.error('Failed to fetch Arena data:', error);
