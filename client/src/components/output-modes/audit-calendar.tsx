@@ -293,7 +293,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           return (
             <div
               key={day.toISOString()}
-              className={`p-2 min-h-[80px] border border-gray-200 ${
+              className={`p-2 min-h-[120px] lg:min-h-[160px] xl:min-h-[200px] border border-gray-200 ${
                 isCurrentMonth ? 'bg-white' : 'bg-gray-50'
               } ${isDayToday ? 'ring-2 ring-blue-500' : ''} ${
                 dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
@@ -383,7 +383,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
 
     return (
-      <div className="grid grid-cols-3 md:grid-cols-4 gap-4 h-full overflow-auto p-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 h-full overflow-auto p-4">
         {months}
       </div>
     );
@@ -413,7 +413,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 <div className="text-xs">{format(day, 'EEE')}</div>
                 <div className="text-lg font-semibold">{format(day, 'd')}</div>
               </div>
-              <div className="p-2 min-h-[200px] space-y-1">
+              <div className="p-2 min-h-[300px] lg:min-h-[400px] xl:min-h-[500px] space-y-1">
                 {dayAudits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-2">
                     {dayAudits.map(audit => (
@@ -454,7 +454,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     return (
       <div className="h-full overflow-auto p-6">
-        <div className="max-w-4xl mx-auto">
+        <div className="w-full max-w-none">
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-blue-800 mb-2">
               {format(currentDate, 'EEEE, MMMM d, yyyy')}
