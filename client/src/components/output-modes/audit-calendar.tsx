@@ -527,7 +527,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           description: event.description,
           name: event.name,
           owner: {
-            guid: "YG0JOCE7QS9SBUDWU63X"
+            guid: "8QATYLNB9EVEXGZIG0FE"
           },
           template: {
             guid: templateGuid,
@@ -633,7 +633,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         description: createFormData.description || "New Quality Process",
         name: createFormData.name,
         owner: {
-          guid: "YG0JOCE7QS9SBUDWU63X" // Correct workspace owner
+          guid: "8QATYLNB9EVEXGZIG0FE" // Sam Erickson - valid workspace owner
         },
         template: {
           guid: templateGuid,
