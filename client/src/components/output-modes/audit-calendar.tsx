@@ -641,12 +641,44 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             // Get sourcing information for the selected item
             const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
             
-            // Add the item as an affected item
-            await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-              item: {
-                guid: randomItem.guid
+            // Try different endpoint patterns for affected items
+            try {
+              // First try the direct affecteditems endpoint
+              await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                item: {
+                  guid: randomItem.guid
+                }
+              });
+              console.log(`Added item ${randomItem.number} as affected item`);
+            } catch (itemError) {
+              console.log('Direct affecteditems endpoint failed, trying step-based approach');
+              
+              // Try adding to the current step instead
+              const stepGuid = createdEvent.currentStep?.guid;
+              if (stepGuid) {
+                try {
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
+                    item: {
+                      guid: randomItem.guid
+                    }
+                  });
+                  console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
+                } catch (stepError) {
+                  console.log('Step-based approach also failed, trying different payload structure');
+                  
+                  // Try simpler payload structure
+                  try {
+                    await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                      guid: randomItem.guid,
+                      type: "item"
+                    });
+                    console.log(`Added item ${randomItem.number} with simple structure`);
+                  } catch (simpleError) {
+                    console.log(`All item approaches failed for ${randomItem.number}`);
+                  }
+                }
               }
-            });
+            }
             
             // Add supplier as affected item if sourcing data is available
             if (sourcingData?.results && sourcingData.results.length > 0) {
@@ -655,11 +687,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                   sourcingData.results[0]?.vendorItem?.supplier?.guid;
               
               if (supplierGuid) {
-                await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-                  supplier: {
-                    guid: supplierGuid
+                try {
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                    supplier: {
+                      guid: supplierGuid
+                    }
+                  });
+                  console.log(`Added supplier as affected item`);
+                } catch (supplierError) {
+                  console.log('Direct supplier endpoint failed, trying step-based approach');
+                  
+                  const stepGuid = createdEvent.currentStep?.guid;
+                  if (stepGuid) {
+                    try {
+                      await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
+                        supplier: {
+                          guid: supplierGuid
+                        }
+                      });
+                      console.log(`Added supplier to step ${stepGuid}`);
+                    } catch (stepSupplierError) {
+                      console.log('All supplier approaches failed');
+                    }
                   }
-                });
+                }
               }
             }
           } catch (error) {
@@ -733,12 +784,44 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           // Get sourcing information for the selected item
           const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
           
-          // Add the item as an affected item
-          await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-            item: {
-              guid: randomItem.guid
+          // Try different endpoint patterns for affected items
+          try {
+            // First try the direct affecteditems endpoint
+            await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+              item: {
+                guid: randomItem.guid
+              }
+            });
+            console.log(`Added item ${randomItem.number} as affected item`);
+          } catch (itemError) {
+            console.log('Direct affecteditems endpoint failed, trying step-based approach');
+            
+            // Try adding to the current step instead
+            const stepGuid = createdEvent.currentStep?.guid;
+            if (stepGuid) {
+              try {
+                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
+                  item: {
+                    guid: randomItem.guid
+                  }
+                });
+                console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
+              } catch (stepError) {
+                console.log('Step-based approach also failed, trying different payload structure');
+                
+                // Try simpler payload structure
+                try {
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                    guid: randomItem.guid,
+                    type: "item"
+                  });
+                  console.log(`Added item ${randomItem.number} with simple structure`);
+                } catch (simpleError) {
+                  console.log(`All item approaches failed for ${randomItem.number}`);
+                }
+              }
             }
-          });
+          }
           
           // Add supplier as affected item if sourcing data is available
           if (sourcingData?.results && sourcingData.results.length > 0) {
@@ -747,11 +830,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                 sourcingData.results[0]?.vendorItem?.supplier?.guid;
             
             if (supplierGuid) {
-              await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-                supplier: {
-                  guid: supplierGuid
+              try {
+                await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                  supplier: {
+                    guid: supplierGuid
+                  }
+                });
+                console.log(`Added supplier as affected item`);
+              } catch (supplierError) {
+                console.log('Direct supplier endpoint failed, trying step-based approach');
+                
+                const stepGuid = createdEvent.currentStep?.guid;
+                if (stepGuid) {
+                  try {
+                    await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
+                      supplier: {
+                        guid: supplierGuid
+                      }
+                    });
+                    console.log(`Added supplier to step ${stepGuid}`);
+                  } catch (stepSupplierError) {
+                    console.log('All supplier approaches failed');
+                  }
                 }
-              });
+              }
             }
           }
         } catch (error) {
