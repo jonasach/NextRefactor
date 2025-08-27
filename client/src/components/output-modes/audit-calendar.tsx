@@ -92,6 +92,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     createSupplierEvents: false,
     createItemEvents: false,
     dayOfMonth: 15, // Default to mid-month
+    selectedYear: new Date().getFullYear(),
     selectedMonths: {
       january: false,
       february: false,
@@ -487,6 +488,170 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       console.error(`Error details:`, JSON.stringify(error, null, 2));
     } finally {
       setShowContextMenu(false);
+    }
+  };
+
+  // Create events from flyout configuration
+  const createEventsFromFlyout = async () => {
+    if (!bulkCreationConfig.selectedTemplate) {
+      alert('Please select a template first.');
+      return;
+    }
+
+    const selectedTemplate = allTemplatesData?.results?.find(
+      (template: QualityTemplate) => template.guid === bulkCreationConfig.selectedTemplate
+    );
+    
+    if (!selectedTemplate) {
+      alert('Selected template not found.');
+      return;
+    }
+
+    // Get selected months
+    const selectedMonthNames = Object.entries(bulkCreationConfig.selectedMonths)
+      .filter(([_, isSelected]) => isSelected)
+      .map(([monthKey, _]) => monthKey);
+      
+    if (selectedMonthNames.length === 0) {
+      alert('Please select at least one month.');
+      return;
+    }
+
+    try {
+      const events = [];
+      
+      // Create events for each selected month
+      for (const monthKey of selectedMonthNames) {
+        const monthMap: Record<string, number> = {
+          january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+          july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+        };
+        
+        const monthIndex = monthMap[monthKey];
+        const eventDate = new Date(bulkCreationConfig.selectedYear, monthIndex, bulkCreationConfig.dayOfMonth);
+        const dateString = format(eventDate, 'yyyy-MM-dd');
+        
+        // Create events for items if selected
+        if (bulkCreationConfig.createItemEvents && bulkCreationConfig.selectedItem) {
+          const selectedItem = availableItems.find(item => item.guid === bulkCreationConfig.selectedItem);
+          if (selectedItem) {
+            const eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedItem.name}`;
+            events.push({
+              name: eventName,
+              description: `Quality process for item ${selectedItem.number} (${selectedItem.name}) scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`,
+              date: dateString,
+              affectedItem: selectedItem
+            });
+          }
+        }
+        
+        // Create events for suppliers if selected
+        if (bulkCreationConfig.createSupplierEvents && bulkCreationConfig.selectedSupplier) {
+          const selectedSupplier = suppliers.find(supplier => supplier.guid === bulkCreationConfig.selectedSupplier);
+          if (selectedSupplier) {
+            const eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedSupplier.name}`;
+            events.push({
+              name: eventName,
+              description: `Quality process for supplier ${selectedSupplier.name} scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`,
+              date: dateString,
+              affectedSupplier: selectedSupplier
+            });
+          }
+        }
+      }
+      
+      if (events.length === 0) {
+        alert('No events to create. Please select items and/or suppliers.');
+        return;
+      }
+      
+      // Create each event
+      for (const event of events) {
+        // Randomly select an owner from available users, fallback to Sam Erickson
+        const randomOwnerGuid = availableOwners.length > 0 
+          ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
+          : "8QATYLNB9EVEXGZIG0FE";
+          
+        const newEvent = {
+          description: event.description,
+          name: event.name,
+          owner: {
+            guid: randomOwnerGuid
+          },
+          template: {
+            guid: bulkCreationConfig.selectedTemplate,
+            numberFormat: selectedTemplate?.numberFormats?.[0] ? {
+              prefix: {
+                guid: selectedTemplate.numberFormats[0].prefixes?.[0]?.guid
+              }
+            } : undefined
+          },
+          type: "Critical",
+          targetCompletionDateTime: event.date
+        };
+        
+        // Create the event
+        const createdEvent = await arenaPost('qualityprocesses', newEvent);
+        console.log(`Created event: ${event.name}`);
+        
+        // Add affected items/suppliers if event was created successfully
+        if (createdEvent?.guid) {
+          const stepGuid = createdEvent.currentStep?.guid;
+          if (stepGuid) {
+            // Add affected item if this is an item event
+            if (event.affectedItem) {
+              const itemPayloads = [
+                { guid: event.affectedItem.guid },
+                { guid: event.affectedItem.guid, type: "ITEM" }
+              ];
+              
+              for (const payload of itemPayloads) {
+                try {
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, payload);
+                  console.log(`Added item ${event.affectedItem.number} to event ${event.name}`);
+                  break;
+                } catch (error) {
+                  console.log(`Item payload failed:`, error);
+                }
+              }
+            }
+            
+            // Add affected supplier if this is a supplier event
+            if (event.affectedSupplier) {
+              const supplierPayloads = [
+                { guid: event.affectedSupplier.guid },
+                { guid: event.affectedSupplier.guid, type: "SUPPLIER" }
+              ];
+              
+              for (const payload of supplierPayloads) {
+                try {
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, payload);
+                  console.log(`Added supplier ${event.affectedSupplier.name} to event ${event.name}`);
+                  break;
+                } catch (error) {
+                  console.log(`Supplier payload failed:`, error);
+                }
+              }
+            }
+          }
+        }
+        
+        // Small delay between requests
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      
+      // Refresh calendar after all events are created
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+      
+      // Close flyout and show success message
+      setIsBulkCreationPanelOpen(false);
+      alert(`Successfully created ${events.length} events!`);
+      
+    } catch (error) {
+      console.error('Failed to create events:', error);
+      alert('Failed to create some events. Check console for details.');
     }
   };
 
@@ -1861,11 +2026,42 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </div>
               </div>
 
-              {/* Day of Month Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Day of Month (1-28)
-                </label>
+              {/* Year and Day Selection */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Year Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Year
+                  </label>
+                  <Select 
+                    value={bulkCreationConfig.selectedYear.toString()} 
+                    onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedYear: parseInt(value) }))}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(() => {
+                        const currentYear = new Date().getFullYear();
+                        const years = [];
+                        for (let i = currentYear - 5; i <= currentYear + 5; i++) {
+                          years.push(i);
+                        }
+                        return years.map((year) => (
+                          <SelectItem key={year} value={year.toString()}>
+                            {year}
+                          </SelectItem>
+                        ));
+                      })()}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Day Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Day of Month (1-28)
+                  </label>
                 <Select 
                   value={bulkCreationConfig.dayOfMonth.toString()} 
                   onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, dayOfMonth: parseInt(value) }))}
@@ -1881,6 +2077,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     ))}
                   </SelectContent>
                 </Select>
+                </div>
               </div>
 
               {/* Month Selection */}
@@ -1943,6 +2140,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     (!bulkCreationConfig.createItemEvents && !bulkCreationConfig.createSupplierEvents) ||
                     Object.values(bulkCreationConfig.selectedMonths).every(month => !month)
                   }
+                  onClick={createEventsFromFlyout}
                 >
                   Create Events
                 </Button>
