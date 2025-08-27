@@ -3,7 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText, Settings } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -79,6 +81,34 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     name: '',
     description: '',
     selectedSupplier: ''
+  });
+  
+  // Bulk Event Creation Flyout State
+  const [isBulkCreationPanelOpen, setIsBulkCreationPanelOpen] = useState(false);
+  const [bulkCreationConfig, setBulkCreationConfig] = useState({
+    selectedTemplate: '',
+    selectedSupplier: '',
+    selectedItem: '',
+    createSupplierEvents: false,
+    createItemEvents: false,
+    dayOfMonth: 15, // Default to mid-month
+    selectedMonths: {
+      january: false,
+      february: false,
+      march: false,
+      april: false,
+      may: false,
+      june: false,
+      july: false,
+      august: false,
+      september: false,
+      october: false,
+      november: false,
+      december: false
+    },
+    // Type-ahead search states
+    supplierSearchTerm: '',
+    itemSearchTerm: ''
   });
   
   // Supplier selection state
@@ -1266,6 +1296,40 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 Add Sample Events
               </Button>
             )}
+
+            {/* Bulk Event Creation Button */}
+            {templateGuid && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsBulkCreationPanelOpen(true)}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50 ml-2"
+                data-testid="button-bulk-creation"
+              >
+                <Settings className="h-4 w-4 mr-1" />
+                Bulk Creation
+              </Button>
+            )}
+
+            {/* Supplier Selection */}
+            {templateGuid && (
+              <div className="flex items-center space-x-2 ml-4">
+                <User className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-700">Supplier:</span>
+                <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
+                  <SelectTrigger className="w-[200px] border-blue-300">
+                    <SelectValue placeholder="Select a supplier" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {suppliers.map((supplier) => (
+                      <SelectItem key={supplier.guid} value={supplier.guid}>
+                        {supplier.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             
             {/* Today button */}
             <Button
@@ -1279,25 +1343,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           </div>
         </div>
         
-        {/* Supplier Selection and Legend in one row */}
+        {/* Legend row */}
         <div className="flex items-center justify-between mb-4 space-x-6">
-          {/* Supplier Selection */}
-          <div className="flex items-center space-x-3 bg-white rounded-lg p-3 shadow-sm border border-blue-200">
-            <User className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-medium text-blue-700">Supplier:</span>
-            <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-              <SelectTrigger className="w-[250px] border-blue-300">
-                <SelectValue placeholder="Select a supplier" />
-              </SelectTrigger>
-              <SelectContent>
-                {suppliers.map((supplier) => (
-                  <SelectItem key={supplier.guid} value={supplier.guid}>
-                    {supplier.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <div></div>
           
           {/* Legend */}
           <div className="flex items-center space-x-6 py-2 bg-blue-25 rounded-lg px-4">
@@ -1676,6 +1724,253 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 >
                   Create Event
                 </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Bulk Event Creation Flyout Panel */}
+      {isBulkCreationPanelOpen && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => setIsBulkCreationPanelOpen(false)}
+          />
+          
+          {/* Flyout Panel */}
+          <div className="fixed top-0 right-0 h-full w-96 bg-white dark:bg-gray-900 shadow-2xl z-50 border-l border-blue-200 dark:border-gray-600 overflow-y-auto">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-blue-100 dark:border-gray-600 bg-blue-50 dark:bg-gray-800">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-blue-800 dark:text-blue-300">Bulk Event Creation</h3>
+                <button
+                  onClick={() => setIsBulkCreationPanelOpen(false)}
+                  className="p-1 hover:bg-blue-100 dark:hover:bg-gray-700 rounded transition-colors"
+                >
+                  <X className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                </button>
+              </div>
+              <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                Configure bulk event creation settings
+              </p>
+            </div>
+            
+            {/* Form Content */}
+            <div className="p-6 space-y-6">
+              {/* Template Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Quality Process Template *
+                </label>
+                <Select 
+                  value={bulkCreationConfig.selectedTemplate} 
+                  onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedTemplate: value }))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a template" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templateData?.results?.map((template: QualityTemplate) => (
+                      <SelectItem key={template.guid} value={template.guid}>
+                        {template.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Affected Items Section */}
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="createItemEvents"
+                    checked={bulkCreationConfig.createItemEvents}
+                    onCheckedChange={(checked) => 
+                      setBulkCreationConfig(prev => ({ ...prev, createItemEvents: !!checked }))
+                    }
+                  />
+                  <label htmlFor="createItemEvents" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Create Item-Related Events
+                  </label>
+                </div>
+                
+                <div>
+                  <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Select Item
+                  </label>
+                  <div className="space-y-2">
+                    <Input
+                      placeholder="Type to search items..."
+                      value={bulkCreationConfig.itemSearchTerm}
+                      onChange={(e) => setBulkCreationConfig(prev => ({ ...prev, itemSearchTerm: e.target.value }))}
+                      disabled={!bulkCreationConfig.createItemEvents}
+                      className="text-sm"
+                    />
+                    <Select 
+                      value={bulkCreationConfig.selectedItem} 
+                      onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedItem: value }))}
+                      disabled={!bulkCreationConfig.createItemEvents}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select an item" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableItems
+                          .filter((item: any) => 
+                            bulkCreationConfig.itemSearchTerm === '' || 
+                            item.number.toLowerCase().includes(bulkCreationConfig.itemSearchTerm.toLowerCase()) ||
+                            item.name.toLowerCase().includes(bulkCreationConfig.itemSearchTerm.toLowerCase())
+                          )
+                          .map((item: any) => (
+                            <SelectItem key={item.guid} value={item.guid}>
+                              {item.number} - {item.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Affected Suppliers Section */}
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="createSupplierEvents"
+                    checked={bulkCreationConfig.createSupplierEvents}
+                    onCheckedChange={(checked) => 
+                      setBulkCreationConfig(prev => ({ ...prev, createSupplierEvents: !!checked }))
+                    }
+                  />
+                  <label htmlFor="createSupplierEvents" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Create Supplier-Related Events
+                  </label>
+                </div>
+                
+                <div>
+                  <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Select Supplier
+                  </label>
+                  <div className="space-y-2">
+                    <Input
+                      placeholder="Type to search suppliers..."
+                      value={bulkCreationConfig.supplierSearchTerm}
+                      onChange={(e) => setBulkCreationConfig(prev => ({ ...prev, supplierSearchTerm: e.target.value }))}
+                      disabled={!bulkCreationConfig.createSupplierEvents}
+                      className="text-sm"
+                    />
+                    <Select 
+                      value={bulkCreationConfig.selectedSupplier} 
+                      onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedSupplier: value }))}
+                      disabled={!bulkCreationConfig.createSupplierEvents}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a supplier" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {suppliers
+                          .filter(supplier => 
+                            bulkCreationConfig.supplierSearchTerm === '' || 
+                            supplier.name.toLowerCase().includes(bulkCreationConfig.supplierSearchTerm.toLowerCase())
+                          )
+                          .map((supplier) => (
+                            <SelectItem key={supplier.guid} value={supplier.guid}>
+                              {supplier.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Day of Month Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Day of Month (1-28)
+                </label>
+                <Select 
+                  value={bulkCreationConfig.dayOfMonth.toString()} 
+                  onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, dayOfMonth: parseInt(value) }))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                      <SelectItem key={day} value={day.toString()}>
+                        {day}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Month Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                  Select Months for Event Creation
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {Object.entries({
+                    january: 'January',
+                    february: 'February', 
+                    march: 'March',
+                    april: 'April',
+                    may: 'May',
+                    june: 'June',
+                    july: 'July',
+                    august: 'August',
+                    september: 'September',
+                    october: 'October',
+                    november: 'November',
+                    december: 'December'
+                  }).map(([key, label]) => (
+                    <div key={key} className="flex items-center space-x-2">
+                      <Checkbox 
+                        id={key}
+                        checked={bulkCreationConfig.selectedMonths[key as keyof typeof bulkCreationConfig.selectedMonths]}
+                        onCheckedChange={(checked) => 
+                          setBulkCreationConfig(prev => ({ 
+                            ...prev, 
+                            selectedMonths: { 
+                              ...prev.selectedMonths, 
+                              [key]: !!checked 
+                            } 
+                          }))
+                        }
+                      />
+                      <label htmlFor={key} className="text-sm text-gray-700 dark:text-gray-300">
+                        {label}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-600">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsBulkCreationPanelOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={() => {
+                    // TODO: Implement bulk creation logic
+                    console.log('Bulk creation config:', bulkCreationConfig);
+                  }}
+                  disabled={
+                    !bulkCreationConfig.selectedTemplate || 
+                    (!bulkCreationConfig.createItemEvents && !bulkCreationConfig.createSupplierEvents) ||
+                    Object.values(bulkCreationConfig.selectedMonths).every(month => !month)
+                  }
+                >
+                  Create Events
+                </Button>
               </div>
             </div>
           </div>
