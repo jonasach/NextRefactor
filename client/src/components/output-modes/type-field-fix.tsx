@@ -31,9 +31,9 @@ export function TypeFieldFix() {
     setSummary(null);
 
     try {
-      // Step 1: Get all quality processes without any filters
+      // Step 1: Get all quality processes without any filters (up to 400)
       console.log('Fetching all quality processes...');
-      const qualityProcesses = await arenaGet('qualityprocesses');
+      const qualityProcesses = await arenaGet('qualityprocesses?limit=400');
       
       console.log('API Response:', qualityProcesses);
       
