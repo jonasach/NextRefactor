@@ -84,7 +84,7 @@
         "parentId": null,
         "label": "Settings",
         "icon": "FcSettings",
-        "children": ["81", "91"]
+        "children": ["81", "91", "93"]
     },
     {
         "id": "81",
