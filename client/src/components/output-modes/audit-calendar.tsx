@@ -166,6 +166,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: !!templateGuid,
   });
 
+  // Fetch users to get valid owner GUIDs for event creation
+  const { data: usersData } = useQuery({
+    queryKey: ['/api/arena/users'],
+    queryFn: () => arenaGet('settings/users'),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!templateGuid, // Only fetch when Event Calendar is selected
+  });
+
+  // Get array of valid user GUIDs for random assignment
+  const availableOwners = usersData?.results?.map((user: any) => user.guid) || [];
+
   // Fetch steps data for the selected quality process
   const selectedQualityProcess = getSelectedQualityProcess();
   const { data: stepsData, isLoading: stepsLoading, error: stepsError } = useQuery({
@@ -523,11 +534,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
     try {
       for (const event of events) {
+        // Randomly select an owner from available users, fallback to Sam Erickson if no users loaded
+        const randomOwnerGuid = availableOwners.length > 0 
+          ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
+          : "8QATYLNB9EVEXGZIG0FE";
+          
         const newEvent = {
           description: event.description,
           name: event.name,
           owner: {
-            guid: "8QATYLNB9EVEXGZIG0FE"
+            guid: randomOwnerGuid
           },
           template: {
             guid: templateGuid,
@@ -629,11 +645,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
 
     try {
+      // Randomly select an owner from available users, fallback to Sam Erickson if no users loaded
+      const randomOwnerGuid = availableOwners.length > 0 
+        ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
+        : "8QATYLNB9EVEXGZIG0FE";
+        
       const newEvent = {
         description: createFormData.description || "New Quality Process",
         name: createFormData.name,
         owner: {
-          guid: "8QATYLNB9EVEXGZIG0FE" // Sam Erickson - valid workspace owner
+          guid: randomOwnerGuid // Randomly assigned user from workspace
         },
         template: {
           guid: templateGuid,
