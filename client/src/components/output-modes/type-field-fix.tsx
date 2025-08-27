@@ -31,10 +31,9 @@ export function TypeFieldFix() {
     setSummary(null);
 
     try {
-      // Step 1: Get all quality processes using the exact endpoint from Quality section  
+      // Step 1: Get all quality processes without any filters
       console.log('Fetching all quality processes...');
-      // Use the exact working endpoint from arenaworlds.json Quality section
-      const qualityProcesses = await arenaGet('qualityprocesses?template.guid=HZJ27VMR84NJ2L4FZGTM&owner.guid=5N7QVJAFWS9SBUDWU63Z');
+      const qualityProcesses = await arenaGet('qualityprocesses');
       
       console.log('API Response:', qualityProcesses);
       
