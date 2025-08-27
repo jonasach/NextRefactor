@@ -1456,19 +1456,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </Button>
             ))}
             
-            {/* Bulk Event Creation Button */}
-            {templateGuid && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setIsBulkCreationPanelOpen(true)}
-                className="border-blue-300 text-blue-700 hover:bg-blue-50 ml-2"
-                data-testid="button-bulk-creation"
-              >
-                <Settings className="h-4 w-4 mr-1" />
-                Bulk Creation
-              </Button>
-            )}
+            {/* Bulk Event Creation Button - always show */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsBulkCreationPanelOpen(true)}
+              className="border-blue-300 text-blue-700 hover:bg-blue-50 ml-2"
+              data-testid="button-bulk-creation"
+            >
+              <Settings className="h-4 w-4 mr-1" />
+              Bulk Creation
+            </Button>
 
             
             {/* Today button */}
@@ -2131,16 +2129,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   Cancel
                 </Button>
                 <Button
-                  onClick={() => {
-                    // TODO: Implement bulk creation logic
-                    console.log('Bulk creation config:', bulkCreationConfig);
-                  }}
+                  onClick={createEventsFromFlyout}
                   disabled={
                     !bulkCreationConfig.selectedTemplate || 
                     (!bulkCreationConfig.createItemEvents && !bulkCreationConfig.createSupplierEvents) ||
                     Object.values(bulkCreationConfig.selectedMonths).every(month => !month)
                   }
-                  onClick={createEventsFromFlyout}
                 >
                   Create Events
                 </Button>
