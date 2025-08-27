@@ -453,12 +453,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Allow multiple sample data creation in the same month
     
-    // Generate 2 random weekday dates throughout the month
+    // Generate 4 random weekday dates throughout the month
     const daysInMonth = monthEnd.getDate();
     const eventDates: string[] = [];
     const usedDays = new Set<number>();
     
-    while (eventDates.length < 2) {
+    while (eventDates.length < 4) {
       // Generate random day between 1 and last day of month
       const randomDay = Math.floor(Math.random() * daysInMonth) + 1;
       
@@ -497,6 +497,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         { 
           name: `Asset ${generateAssetId()} Power System Malfunction`, 
           description: "Power distribution system anomaly in cyclotron facility. Voltage fluctuations detected in main power lines causing equipment instability. Emergency power backup activated successfully. Technical team investigating electrical component failures and power grid issues."
+        },
+        { 
+          name: `Asset ${generateAssetId()} Vacuum System Breach`, 
+          description: "Vacuum containment system integrity compromised in cyclotron chamber. Pressure sensors detected unexpected vacuum loss during particle acceleration cycle. Emergency shutdown procedures initiated. Investigation into seal failures and chamber contamination required."
+        },
+        { 
+          name: `Asset ${generateAssetId()} Cooling System Overheat`, 
+          description: "Cooling system temperature exceeded operational limits during high-energy particle beam operation. Thermal monitoring systems triggered automatic shutdown to prevent equipment damage. Coolant flow analysis and heat exchanger inspection required immediately."
         }
       ];
     } else if (templateName.includes('document') || templateName.includes('review')) {
@@ -508,6 +516,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         { 
           name: `Procedure ${Math.floor(Math.random() * 9000) + 1000} Update Required`, 
           description: "Standard operating procedure update needed due to regulatory changes. Current documentation does not reflect latest safety requirements and operational guidelines. Multi-department review necessary to ensure compliance and operational effectiveness."
+        },
+        { 
+          name: `Manual ${Math.floor(Math.random() * 9000) + 1000} Revision Needed`, 
+          description: "Technical manual revision required due to equipment modifications and process improvements. Current documentation outdated and contains inaccurate operational parameters. Engineering review and technical writing team coordination necessary for completion."
+        },
+        { 
+          name: `Specification ${Math.floor(Math.random() * 9000) + 1000} Compliance Issue`, 
+          description: "Product specification document found non-compliant with current regulatory standards. Customer requirements analysis reveals gaps in technical documentation. Immediate revision and stakeholder approval required to maintain certification status."
         }
       ];
     } else if (templateName.includes('audit') || templateName.includes('assessment')) {
@@ -519,6 +535,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         { 
           name: `Process ${generateAssetId()} Quality Assessment`, 
           description: "Comprehensive quality assessment of critical manufacturing process. Evaluation of process controls, measurement systems, and quality metrics. Assessment includes statistical process control review and capability analysis of production systems."
+        },
+        { 
+          name: `Laboratory ${generateAssetId()} Accreditation Review`, 
+          description: "Laboratory accreditation renewal review scheduled for testing facility. Evaluation of calibration programs, measurement uncertainty analysis, and technical competence. Assessor review of proficiency testing results and quality assurance protocols."
+        },
+        { 
+          name: `Supplier ${generateAssetId()} Qualification Audit`, 
+          description: "Critical supplier qualification audit for key component manufacturer. Assessment of supplier quality systems, manufacturing capabilities, and delivery performance. Evaluation includes risk assessment and corrective action plan development."
         }
       ];
     } else if (templateName.includes('sample') || templateName.includes('testing')) {
@@ -530,24 +554,39 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         { 
           name: `Material ${generateAssetId()} Specification Deviation`, 
           description: "Raw material testing identified specification deviations beyond acceptable limits. Chemical composition analysis shows variance from approved material standards. Supplier investigation and corrective action plan development required immediately."
+        },
+        { 
+          name: `Product ${generateAssetId()} Performance Test Failure`, 
+          description: "Finished product failed performance validation testing during final quality control. Test results indicate functional parameters outside acceptable tolerance ranges. Root cause analysis and manufacturing process review required before product release."
+        },
+        { 
+          name: `Component ${generateAssetId()} Dimensional Inspection Fail`, 
+          description: "Incoming component inspection revealed dimensional non-conformances exceeding specification limits. Statistical sampling indicates potential supplier process control issues. Supplier notification and corrective action request initiated immediately."
         }
       ];
     } else {
       // Generate based on actual template name for unknown types
-      const assetId = generateAssetId();
       eventTemplates = [
         { 
-          name: `Asset ${assetId} ${templateName.toUpperCase()} Issue`, 
-          description: `Critical ${templateName} event requiring immediate quality process investigation. Asset ${assetId} experienced operational deviation that impacts production quality and safety standards. Comprehensive root cause analysis and corrective action plan development necessary.`
+          name: `Asset ${generateAssetId()} ${templateName.toUpperCase()} Issue`, 
+          description: `Critical ${templateName} event requiring immediate quality process investigation. Asset experienced operational deviation that impacts production quality and safety standards. Comprehensive root cause analysis and corrective action plan development necessary.`
         },
         { 
-          name: `System ${assetId} ${templateName.toUpperCase()} Incident`, 
+          name: `System ${generateAssetId()} ${templateName.toUpperCase()} Incident`, 
           description: `${templateName} system incident detected requiring quality process intervention. Technical investigation needed to assess impact on operations and implement preventive measures. Cross-functional team coordination required for effective resolution.`
+        },
+        { 
+          name: `Equipment ${generateAssetId()} ${templateName.toUpperCase()} Malfunction`, 
+          description: `Equipment malfunction related to ${templateName} operations identified during routine monitoring. Performance parameters indicate degradation requiring immediate attention. Maintenance team and quality assurance coordination necessary for resolution.`
+        },
+        { 
+          name: `Process ${generateAssetId()} ${templateName.toUpperCase()} Deviation`, 
+          description: `Process deviation detected in ${templateName} workflow requiring quality intervention. Control parameters exceeded normal operating ranges indicating potential process instability. Statistical analysis and process optimization required.`
         }
       ];
     }
     
-    // Combine templates with dates - limit to number of dates we have (2 events)
+    // Combine templates with dates - limit to number of dates we have (4 events)
     const events = eventTemplates.slice(0, eventDates.length).map((template, index) => ({
       ...template,
       date: eventDates[index]
