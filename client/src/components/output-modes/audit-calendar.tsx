@@ -2175,7 +2175,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onClick={createEventsFromFlyout}
                   disabled={
                     !bulkCreationConfig.selectedTemplate || 
-                    (!bulkCreationConfig.createItemEvents && !bulkCreationConfig.createSupplierEvents) ||
                     Object.values(bulkCreationConfig.selectedMonths).every(month => !month)
                   }
                 >
