@@ -115,12 +115,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Supplier selection state
   const [selectedSupplier, setSelectedSupplier] = useState<string>(''); // Will be set when suppliers load
   
-  // Fetch suppliers from Arena API when Event Calendar is selected
+  // Fetch suppliers from Arena API - always available for flyout
   const { data: suppliersData, isLoading: suppliersLoading } = useQuery({
     queryKey: ['/api/arena/suppliers'],
     queryFn: () => arenaGet('suppliers'),
     staleTime: 10 * 60 * 1000, // 10 minutes
-    enabled: !!templateGuid, // Only fetch when Event Calendar is selected (templateGuid available)
+    enabled: true, // Always fetch for flyout dropdown
   });
 
   // Fetch all quality process templates for the dropdown
@@ -214,12 +214,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: !!templateGuid, // Only fetch when Event Calendar is selected
   });
 
-  // Fetch items list for affected items
+  // Fetch items list for affected items - always available for flyout
   const { data: itemsData } = useQuery({
     queryKey: ['/api/arena/items'],
     queryFn: () => arenaGet('items?limit=200&criteria=%5B%20%5B%20%7B%22attribute%22%3A%20%22number%22%2C%22value%22%3A%20%22PN%22%2C%22operator%22%3A%20%22STARTS_WITH%22%7D%20%5D%20%5D'),
     staleTime: 10 * 60 * 1000, // 10 minutes
-    enabled: !!templateGuid, // Only fetch when Event Calendar is selected
+    enabled: true, // Always fetch for flyout dropdown
   });
 
   // Get array of valid user GUIDs for random assignment
@@ -533,7 +533,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         
         // Create events for items if selected
         if (bulkCreationConfig.createItemEvents && bulkCreationConfig.selectedItem) {
-          const selectedItem = availableItems.find(item => item.guid === bulkCreationConfig.selectedItem);
+          const selectedItem = availableItems.find((item: any) => item.guid === bulkCreationConfig.selectedItem);
           if (selectedItem) {
             const eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedItem.name}`;
             events.push({
