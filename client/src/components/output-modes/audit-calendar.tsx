@@ -1283,20 +1283,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </Button>
             ))}
             
-            {/* Add Sample Events Button */}
-            {templateGuid && templateData && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={createBulkEvents}
-                className="border-green-300 text-green-700 hover:bg-green-50 ml-4"
-                data-testid="button-add-sample-events"
-              >
-                <Plus className="h-4 w-4 mr-1" />
-                Add Sample Events
-              </Button>
-            )}
-
             {/* Bulk Event Creation Button */}
             {templateGuid && (
               <Button
