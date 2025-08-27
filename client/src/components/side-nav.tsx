@@ -216,7 +216,7 @@ export function SideNav() {
                   <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
                     <IconComponent className={`h-4 w-4 ${iconColor}`} />
                   </div>
-                  <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.id === '6' ? 'Event Calendar' : item.label}</span>
+                  <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.label}</span>
                   {isOpen ? (
                     <ChevronDown className="h-4 w-4 flex-shrink-0 text-blue-500 dark:text-blue-400" />
                   ) : (
@@ -243,7 +243,7 @@ export function SideNav() {
               <div className={`h-8 w-8 rounded-lg ${bgColor} flex items-center justify-center flex-shrink-0`}>
                 <IconComponent className={`h-4 w-4 ${iconColor}`} />
               </div>
-              <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.id === '6' ? 'Event Calendar' : item.label}</span>
+              <span className="flex-1 text-left font-medium text-blue-700 dark:text-blue-300">{item.label}</span>
             </div>
           </Button>
         )}
