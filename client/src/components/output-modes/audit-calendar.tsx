@@ -81,31 +81,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   });
   
   // Supplier selection state
-  const [selectedSupplier, setSelectedSupplier] = useState<string>('7P9SXLNGZ1KQ9SXLNGZ9'); // Default to Force Electronics
+  const [selectedSupplier, setSelectedSupplier] = useState<string>(''); // Will be set when suppliers load
   
-  // Available suppliers with GUIDs
-  const suppliers: Supplier[] = [
-    { name: 'Force Electronics', guid: '7P9SXLNGZ1KQ9SXLNGZ9' },
-    { name: 'Molex', guid: '8QATYMOH02LRATYMOH03' },
-    { name: 'Mouser Electronics', guid: '9RBUZNPI13MSBUZNPI15' },
-    { name: 'Jabil', guid: 'ASCV0OQJ24NTCV0OQJ2R' },
-    { name: 'DIGI-KEY', guid: 'BTDW1PRK35OUDW1PRK3H' },
-    { name: 'Future Electronics (FAI)', guid: 'CUEX2QSL46PVEX2QSL46' },
-    { name: 'Microchip', guid: 'DVFY3RTM57QWFY3RTM55' },
-    { name: 'Hampton Components, Inc.', guid: 'EWGZ4SUN68RXGZ4SUN6H' },
-    { name: 'Sage Packaging', guid: 'FXH05TVO79SYH05TVO7C' },
-    { name: 'Zip-LinQ', guid: 'GYI16UWP8ATZI16UWP82' },
-    { name: 'FOXCONN', guid: 'HZJ27VXQ9BU0J27VXQ9K' },
-    { name: 'Cables to Go', guid: 'I0K38WYRACV1K38WYRAU' },
-    { name: 'McMaster Carr', guid: 'J1L49XZSBDW2L49XZSBQ' },
-    { name: 'Ababa Bolt', guid: 'K2M5AY0TCEX3M5AY0TCG' },
-    { name: 'Bay Area Label', guid: 'L3N6BZ1UDFY4N6BZ1UDM' },
-    { name: 'Creative Labels', guid: 'M4O7C02VEGZ5O7C02VE4' },
-    { name: 'Edge Electronics', guid: 'N5P8D13WFH06P8D13WFU' },
-    { name: 'NEC', guid: 'O6Q9E24XGI17Q9E24XGR' },
-    { name: 'Arrk', guid: 'Q8SBG46ZIK39SBG46ZHB' },
-    { name: 'Pyramids Technology Corp', guid: 'R9TCH570JL4ATCH570IX' }
-  ];
+  // Fetch suppliers from Arena API when Event Calendar is selected
+  const { data: suppliersData, isLoading: suppliersLoading } = useQuery({
+    queryKey: ['/api/arena/suppliers'],
+    queryFn: () => arenaGet('suppliers'),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!templateGuid, // Only fetch when Event Calendar is selected (templateGuid available)
+  });
+  
+  // Transform suppliers data and set default selection
+  const suppliers: Supplier[] = suppliersData?.results?.map((supplier: any) => ({
+    name: supplier.name,
+    guid: supplier.guid
+  })) || [];
+  
+  // Set default supplier when suppliers load
+  useEffect(() => {
+    if (suppliers.length > 0 && !selectedSupplier) {
+      setSelectedSupplier(suppliers[0].guid);
+    }
+  }, [suppliers, selectedSupplier]);
   
   // Debug logging for selected audit changes
   useEffect(() => {
