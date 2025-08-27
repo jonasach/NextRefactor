@@ -31,9 +31,10 @@ export function TypeFieldFix() {
     setSummary(null);
 
     try {
-      // Step 1: Get all quality processes
+      // Step 1: Get all quality processes  
       console.log('Fetching all quality processes...');
-      const qualityProcesses = await arenaGet('qualityprocesses?limit=1000');
+      // Use the same endpoint pattern that works in audit-calendar.tsx
+      const qualityProcesses = await arenaGet('qualityprocesses?limit=1000&template.guid=HZJ27VMR84NJ2L4FZGTM');
       
       console.log('API Response:', qualityProcesses);
       
