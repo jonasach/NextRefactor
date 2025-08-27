@@ -182,6 +182,12 @@ export function SideNav() {
         setShowMainBody(false);
         break;
 
+      case 'TypeFieldFix':
+        setShowSideNav(true);
+        setShowListNav(false);  // No secondary nav needed for utility
+        setShowMainBody(true);
+        break;
+
       default:
         setShowSideNav(true);
         setShowListNav(true);

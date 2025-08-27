@@ -143,6 +143,14 @@
         "children": ["92"]
     },
     {
+        "id": "93",
+        "parentId": "80",
+        "label": "Fix Type Fields",
+        "icon": "FcSurvey",
+        "selectedPage": "utility",
+        "outputPage": "TypeFieldFix"
+    },
+    {
         "id": "92",
         "parentId": "91",
         "label": "Item Categories",
