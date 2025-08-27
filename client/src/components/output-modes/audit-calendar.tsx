@@ -601,36 +601,76 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             // Add affected item if this is an item event
             if (event.affectedItem) {
               const itemPayloads = [
+                // Try 1: Based on API error message structure
+                { 
+                  affected: { 
+                    guid: event.affectedItem.guid 
+                  } 
+                },
+                // Try 2: Nested structure with item reference
+                { 
+                  item: { 
+                    guid: event.affectedItem.guid 
+                  } 
+                },
+                // Try 3: Direct GUID only
                 { guid: event.affectedItem.guid },
-                { guid: event.affectedItem.guid, type: "ITEM" }
+                // Try 4: With explicit item field
+                { itemGuid: event.affectedItem.guid }
               ];
               
-              for (const payload of itemPayloads) {
+              let itemAdded = false;
+              for (let i = 0; i < itemPayloads.length && !itemAdded; i++) {
                 try {
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, payload);
-                  console.log(`Added item ${event.affectedItem.number} to event ${event.name}`);
-                  break;
+                  console.log(`Trying item payload ${i + 1}:`, JSON.stringify(itemPayloads[i]));
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, itemPayloads[i]);
+                  console.log(`Added item ${event.affectedItem.number} to event ${event.name} with payload ${i + 1}`);
+                  itemAdded = true;
                 } catch (error) {
-                  console.log(`Item payload failed:`, error);
+                  console.log(`Item payload ${i + 1} failed:`, error);
                 }
+              }
+              
+              if (!itemAdded) {
+                console.log(`All item payload attempts failed for ${event.affectedItem.number}`);
               }
             }
             
             // Add affected supplier if this is a supplier event
             if (event.affectedSupplier) {
               const supplierPayloads = [
+                // Try 1: Based on API error message structure
+                { 
+                  affected: { 
+                    guid: event.affectedSupplier.guid 
+                  } 
+                },
+                // Try 2: Nested structure with supplier reference
+                { 
+                  supplier: { 
+                    guid: event.affectedSupplier.guid 
+                  } 
+                },
+                // Try 3: Direct GUID only
                 { guid: event.affectedSupplier.guid },
-                { guid: event.affectedSupplier.guid, type: "SUPPLIER" }
+                // Try 4: With explicit supplier field
+                { supplierGuid: event.affectedSupplier.guid }
               ];
               
-              for (const payload of supplierPayloads) {
+              let supplierAdded = false;
+              for (let i = 0; i < supplierPayloads.length && !supplierAdded; i++) {
                 try {
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, payload);
-                  console.log(`Added supplier ${event.affectedSupplier.name} to event ${event.name}`);
-                  break;
+                  console.log(`Trying supplier payload ${i + 1}:`, JSON.stringify(supplierPayloads[i]));
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, supplierPayloads[i]);
+                  console.log(`Added supplier ${event.affectedSupplier.name} to event ${event.name} with payload ${i + 1}`);
+                  supplierAdded = true;
                 } catch (error) {
-                  console.log(`Supplier payload failed:`, error);
+                  console.log(`Supplier payload ${i + 1} failed:`, error);
                 }
+              }
+              
+              if (!supplierAdded) {
+                console.log(`All supplier payload attempts failed for ${event.affectedSupplier.name}`);
               }
             }
           }
