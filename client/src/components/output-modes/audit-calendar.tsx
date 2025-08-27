@@ -1305,25 +1305,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </Button>
             )}
 
-            {/* Supplier Selection */}
-            {templateGuid && (
-              <div className="flex items-center space-x-2 ml-4">
-                <User className="h-4 w-4 text-blue-600" />
-                <span className="text-sm font-medium text-blue-700">Supplier:</span>
-                <Select value={selectedSupplier} onValueChange={setSelectedSupplier}>
-                  <SelectTrigger className="w-[200px] border-blue-300">
-                    <SelectValue placeholder="Select a supplier" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {suppliers.map((supplier) => (
-                      <SelectItem key={supplier.guid} value={supplier.guid}>
-                        {supplier.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
             
             {/* Today button */}
             <Button
