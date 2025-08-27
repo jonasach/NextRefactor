@@ -464,12 +464,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Allow multiple sample data creation in the same month
     
-    // Generate 4 random weekday dates throughout the month
+    // Generate random number of events between 6 and 13
+    const numEvents = Math.floor(Math.random() * 8) + 6; // Random between 6 and 13
+    
+    // Generate random weekday dates throughout the month
     const daysInMonth = monthEnd.getDate();
     const eventDates: string[] = [];
     const usedDays = new Set<number>();
     
-    while (eventDates.length < 4) {
+    while (eventDates.length < numEvents) {
       // Generate random day between 1 and last day of month
       const randomDay = Math.floor(Math.random() * daysInMonth) + 1;
       
@@ -597,7 +600,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       ];
     }
     
-    // Combine templates with dates - limit to number of dates we have (4 events)
+    // Combine templates with dates - limit to number of dates we have
     const events = eventTemplates.slice(0, eventDates.length).map((template, index) => ({
       ...template,
       date: eventDates[index]
