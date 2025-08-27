@@ -25,7 +25,8 @@ import {
   MdSync,
   MdList,
   MdAccountTree,
-  MdViewList
+  MdViewList,
+  MdBusiness
 } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
 import { cn } from '@/lib/utils';
@@ -66,6 +67,7 @@ const getIconWithColor = (iconName: string) => {
     'FcList': { icon: MdList, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
     'FcWorkflow': { icon: MdAccountTree, color: 'text-teal-600', bgColor: 'bg-teal-100' },
     'FcViewDetails': { icon: MdViewList, color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
+    'FcBusinessman': { icon: MdBusiness, color: 'text-green-600', bgColor: 'bg-green-100' },
     'FcOrgUnit': { icon: MdSettings, color: 'text-gray-600', bgColor: 'bg-gray-100' },
     'FcSurvey': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
   };
@@ -117,7 +119,7 @@ export function SideNav() {
     console.log('SideNav: Clicked item:', item);
     
     // Special handling for Event Calendar - force correct endpoint
-    if (item.id === '6') {
+    if (item.id === '7') {
       const correctedItem = {
         ...item,
         label: 'Event Calendar',
