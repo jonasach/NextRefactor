@@ -110,6 +110,8 @@ export function TypeFieldFix() {
             </CardTitle>
             <p className="text-blue-600 dark:text-blue-400 text-sm">
               This one-time utility will update all existing quality processes with random "type" field values from SITE 1 through SITE 7.
+              <br />
+              <span className="text-xs opacity-75">Using endpoint format: qualityprocesses/[guid] with body: type field</span>
             </p>
           </CardHeader>
           <CardContent className="p-6">
