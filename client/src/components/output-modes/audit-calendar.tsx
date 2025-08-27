@@ -531,37 +531,47 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         const eventDate = new Date(bulkCreationConfig.selectedYear, monthIndex, bulkCreationConfig.dayOfMonth);
         const dateString = format(eventDate, 'yyyy-MM-dd');
         
-        // Create events for items if selected
+        // Determine event naming and affected entities
+        let eventName = '';
+        let eventDescription = '';
+        let affectedEntity = null;
+        
+        // Priority: If items are selected, create item event
         if (bulkCreationConfig.createItemEvents && bulkCreationConfig.selectedItem) {
           const selectedItem = availableItems.find((item: any) => item.guid === bulkCreationConfig.selectedItem);
           if (selectedItem) {
-            const eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedItem.name}`;
-            events.push({
-              name: eventName,
-              description: `Quality process for item ${selectedItem.number} (${selectedItem.name}) scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`,
-              date: dateString,
-              affectedItem: selectedItem
-            });
+            eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedItem.name}`;
+            eventDescription = `Quality process for item ${selectedItem.number} (${selectedItem.name}) scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`;
+            affectedEntity = { affectedItem: selectedItem };
           }
         }
-        
-        // Create events for suppliers if selected
-        if (bulkCreationConfig.createSupplierEvents && bulkCreationConfig.selectedSupplier) {
+        // Otherwise, if suppliers are selected, create supplier event
+        else if (bulkCreationConfig.createSupplierEvents && bulkCreationConfig.selectedSupplier) {
           const selectedSupplier = suppliers.find(supplier => supplier.guid === bulkCreationConfig.selectedSupplier);
           if (selectedSupplier) {
-            const eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedSupplier.name}`;
-            events.push({
-              name: eventName,
-              description: `Quality process for supplier ${selectedSupplier.name} scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`,
-              date: dateString,
-              affectedSupplier: selectedSupplier
-            });
+            eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedSupplier.name}`;
+            eventDescription = `Quality process for supplier ${selectedSupplier.name} scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`;
+            affectedEntity = { affectedSupplier: selectedSupplier };
           }
         }
+        // Otherwise, create generic event without affected entities
+        else {
+          eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth}`;
+          eventDescription = `Quality process scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`;
+          affectedEntity = null;
+        }
+        
+        // Add the event
+        events.push({
+          name: eventName,
+          description: eventDescription,
+          date: dateString,
+          ...(affectedEntity || {})
+        });
       }
       
       if (events.length === 0) {
-        alert('No events to create. Please select items and/or suppliers.');
+        alert('No events to create. Please select at least one month.');
         return;
       }
       
