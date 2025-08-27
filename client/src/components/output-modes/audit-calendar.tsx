@@ -479,50 +479,71 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const templateName = templateData.name?.toLowerCase() || '';
     let eventTemplates = [];
     
-    if (templateName.includes('action') || templateName.includes('corrective')) {
+    // Generate random asset numbers for realistic naming
+    const generateAssetId = () => Math.floor(Math.random() * 9000) + 1000; // 4-digit asset ID
+    const generateIncidentDate = (baseDate: string) => {
+      const date = new Date(baseDate);
+      // Incident happened 1-3 days before the quality process date
+      date.setDate(date.getDate() - Math.floor(Math.random() * 3) - 1);
+      return format(date, 'MM/dd/yyyy');
+    };
+    
+    if (templateName.includes('cyclotron') || templateName.includes('failure')) {
       eventTemplates = [
-        { name: "Root Cause Analysis", description: "Investigate underlying causes of the identified issue" },
-        { name: "Corrective Action Planning", description: "Develop comprehensive corrective action plan" },
-        { name: "Implementation Review", description: "Monitor corrective action implementation progress" },
-        { name: "Effectiveness Verification", description: "Verify effectiveness of implemented actions" },
-        { name: "Process Update", description: "Update process documentation and procedures" },
-        { name: "Training Completion", description: "Complete training on updated procedures" },
-        { name: "Final Verification", description: "Final verification of corrective action closure" },
-        { name: "Documentation Closure", description: "Complete all documentation and close action" }
+        { 
+          name: `Asset ${generateAssetId()} Cyclotron Failure`, 
+          description: "Critical cyclotron equipment failure detected during routine operation. Unit experienced unexpected shutdown with magnetic field instability. Immediate investigation required to determine root cause and prevent recurrence. Safety protocols activated and area secured."
+        },
+        { 
+          name: `Asset ${generateAssetId()} Power System Malfunction`, 
+          description: "Power distribution system anomaly in cyclotron facility. Voltage fluctuations detected in main power lines causing equipment instability. Emergency power backup activated successfully. Technical team investigating electrical component failures and power grid issues."
+        }
+      ];
+    } else if (templateName.includes('document') || templateName.includes('review')) {
+      eventTemplates = [
+        { 
+          name: `Document ${Math.floor(Math.random() * 9000) + 1000} Critical Review`, 
+          description: "Critical documentation review required for regulatory compliance. Technical specifications need validation against current industry standards. Quality team identified discrepancies in procedure documentation that require immediate attention and correction."
+        },
+        { 
+          name: `Procedure ${Math.floor(Math.random() * 9000) + 1000} Update Required`, 
+          description: "Standard operating procedure update needed due to regulatory changes. Current documentation does not reflect latest safety requirements and operational guidelines. Multi-department review necessary to ensure compliance and operational effectiveness."
+        }
       ];
     } else if (templateName.includes('audit') || templateName.includes('assessment')) {
       eventTemplates = [
-        { name: "Audit Planning", description: "Develop audit scope, objectives and criteria" },
-        { name: "Documentation Review", description: "Review relevant procedures and documentation" },
-        { name: "Field Assessment", description: "Conduct on-site audit activities" },
-        { name: "Evidence Collection", description: "Gather and analyze audit evidence" },
-        { name: "Findings Analysis", description: "Analyze findings and prepare audit report" },
-        { name: "Report Review", description: "Review audit report with stakeholders" },
-        { name: "Action Planning", description: "Develop action plan for identified issues" },
-        { name: "Follow-up Schedule", description: "Schedule follow-up activities and closure" }
+        { 
+          name: `Facility ${generateAssetId()} Compliance Audit`, 
+          description: "Scheduled compliance audit for manufacturing facility. Review of quality management systems, regulatory adherence, and operational procedures. External auditor assessment of ISO certification requirements and documentation completeness."
+        },
+        { 
+          name: `Process ${generateAssetId()} Quality Assessment`, 
+          description: "Comprehensive quality assessment of critical manufacturing process. Evaluation of process controls, measurement systems, and quality metrics. Assessment includes statistical process control review and capability analysis of production systems."
+        }
       ];
     } else if (templateName.includes('sample') || templateName.includes('testing')) {
       eventTemplates = [
-        { name: "Sample Collection", description: "Collect samples according to sampling plan" },
-        { name: "Sample Preparation", description: "Prepare samples for testing procedures" },
-        { name: "Initial Testing", description: "Conduct initial testing and measurements" },
-        { name: "Data Analysis", description: "Analyze test results and data patterns" },
-        { name: "Verification Testing", description: "Perform verification and repeat testing" },
-        { name: "Results Review", description: "Review results with quality team" },
-        { name: "Report Generation", description: "Generate comprehensive test report" },
-        { name: "Final Approval", description: "Obtain final approval and release results" }
+        { 
+          name: `Batch ${generateAssetId()} Testing Failure`, 
+          description: "Production batch failed quality testing protocols. Laboratory analysis revealed contamination in sample specimens. Investigation into manufacturing process controls and raw material quality required. Product hold initiated pending resolution."
+        },
+        { 
+          name: `Material ${generateAssetId()} Specification Deviation`, 
+          description: "Raw material testing identified specification deviations beyond acceptable limits. Chemical composition analysis shows variance from approved material standards. Supplier investigation and corrective action plan development required immediately."
+        }
       ];
     } else {
-      // Generic quality process events
+      // Generate based on actual template name for unknown types
+      const assetId = generateAssetId();
       eventTemplates = [
-        { name: "Process Initiation", description: "Initialize quality process and assign resources" },
-        { name: "Planning Phase", description: "Develop detailed process execution plan" },
-        { name: "Execution Phase", description: "Execute planned quality activities" },
-        { name: "Monitoring Phase", description: "Monitor progress and quality metrics" },
-        { name: "Review Phase", description: "Review outcomes and identify improvements" },
-        { name: "Validation Phase", description: "Validate results against requirements" },
-        { name: "Documentation Phase", description: "Complete all required documentation" },
-        { name: "Process Closure", description: "Close process and capture lessons learned" }
+        { 
+          name: `Asset ${assetId} ${templateName.toUpperCase()} Issue`, 
+          description: `Critical ${templateName} event requiring immediate quality process investigation. Asset ${assetId} experienced operational deviation that impacts production quality and safety standards. Comprehensive root cause analysis and corrective action plan development necessary.`
+        },
+        { 
+          name: `System ${assetId} ${templateName.toUpperCase()} Incident`, 
+          description: `${templateName} system incident detected requiring quality process intervention. Technical investigation needed to assess impact on operations and implement preventive measures. Cross-functional team coordination required for effective resolution.`
+        }
       ];
     }
     
