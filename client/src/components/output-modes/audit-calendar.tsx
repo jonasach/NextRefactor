@@ -610,8 +610,35 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
           : "8QATYLNB9EVEXGZIG0FE";
           
+        // Randomly select an item first so we can reference it in the description
+        const randomItem = availableItems.length > 0 
+          ? availableItems[Math.floor(Math.random() * availableItems.length)]
+          : null;
+
+        // Get sourcing information for more context
+        let supplierName = null;
+        if (randomItem) {
+          try {
+            const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
+            if (sourcingData?.results && sourcingData.results.length > 0) {
+              supplierName = sourcingData.results[0]?.supplier?.name || 
+                            sourcingData.results[0]?.mfrItem?.supplier?.name ||
+                            sourcingData.results[0]?.vendorItem?.supplier?.name;
+            }
+          } catch (error) {
+            // Continue without supplier info if sourcing fails
+          }
+        }
+
+        // Create item-specific description
+        const itemDescription = randomItem && supplierName 
+          ? `${event.description} Item ${randomItem.number} (${randomItem.name}) from supplier ${supplierName} requires immediate quality process intervention and corrective action plan development.`
+          : randomItem 
+          ? `${event.description} Item ${randomItem.number} (${randomItem.name}) requires immediate quality process intervention and corrective action plan development.`
+          : event.description;
+
         const newEvent = {
-          description: event.description,
+          description: itemDescription,
           name: event.name,
           owner: {
             guid: randomOwnerGuid
@@ -632,13 +659,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         const createdEvent = await arenaPost('qualityprocesses', newEvent);
         console.log(`Created event: ${event.name}`);
         
-        // Add affected items if event was created successfully and we have items available
-        if (createdEvent?.guid && availableItems.length > 0) {
-          // Randomly select an item
-          const randomItem = availableItems[Math.floor(Math.random() * availableItems.length)];
-          
+        // Add affected items if event was created successfully and we have the selected item
+        if (createdEvent?.guid && randomItem) {
           try {
-            // Get sourcing information for the selected item
+            // Get sourcing information for the selected item (may have been fetched already)
             const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
             
             // Use the correct endpoint with step GUID: /qualityprocesses/<GUID>/steps/<GUID>/affected
