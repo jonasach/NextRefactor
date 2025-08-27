@@ -60,6 +60,17 @@
     {
         "id": "6",
         "parentId": null,
+        "label": "Supplier",
+        "icon": "FcBusinessman",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "suppliers",
+        "arenaListName": "name",
+        "arenaListNumber": "guid",
+        "outputPage":"FormOutputDefault"
+    },
+    {
+        "id": "7",
+        "parentId": null,
         "label": "Event Calendar",
         "icon": "FcPlanner",
         "selectedPage": "arenalist",
@@ -69,22 +80,22 @@
         "outputPage":"CalendarOutput"
     },
     {
-        "id": "70",
+        "id": "80",
         "parentId": null,
         "label": "Settings",
         "icon": "FcSettings",
-        "children": ["71", "81"]
+        "children": ["81", "91"]
     },
     {
-        "id": "71",
-        "parentId": "70",
+        "id": "81",
+        "parentId": "80",
         "label": "Quality Settings",
         "icon": "FcApproval",
-        "children": ["72", "73", "74"]
+        "children": ["82", "83", "84"]
     },
     {
-        "id": "72",
-        "parentId": "71",
+        "id": "82",
+        "parentId": "81",
         "label": "Quality Templates",
         "icon": "FcTemplate",
         "selectedPage": "arenalist",
@@ -97,8 +108,8 @@
         "useState":"setQualityProcessTemplates"
     },
     {
-        "id": "73",
-        "parentId": "71",
+        "id": "83",
+        "parentId": "81",
         "label": "Quality Process Summary Attributes",
         "icon": "FcList",
         "selectedPage": "arenalist",
@@ -111,8 +122,8 @@
         "useState":"setQualityProcessSummmaryAtrributes"
     },
     {
-        "id": "74",
-        "parentId": "71",
+        "id": "84",
+        "parentId": "81",
         "label": "Quality Process Step Templates",
         "icon": "FcWorkflow",
         "selectedPage": "arenalist",
@@ -125,15 +136,15 @@
         "useState":"setQualityProcessTemplates"
     },
     {
-        "id": "81",
-        "parentId": "70",
+        "id": "91",
+        "parentId": "80",
         "label": "Items Settings",
         "icon":"FcElectronics",
-        "children": ["82"]
+        "children": ["92"]
     },
     {
-        "id": "82",
-        "parentId": "81",
+        "id": "92",
+        "parentId": "91",
         "label": "Item Categories",
         "icon": "FcViewDetails",
         "selectedPage": "arenalist",
