@@ -35,6 +35,8 @@ export function TypeFieldFix() {
       console.log('Fetching all quality processes...');
       const qualityProcesses = await arenaGet('qualityprocesses?limit=1000');
       
+      console.log('API Response:', qualityProcesses);
+      
       if (!qualityProcesses.results || qualityProcesses.results.length === 0) {
         setSummary({ total: 0, success: 0, failed: 0 });
         setIsRunning(false);
