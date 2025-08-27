@@ -641,75 +641,41 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             // Get sourcing information for the selected item
             const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
             
-            // Try different endpoint patterns for affected items
-            try {
-              // First try the direct affecteditems endpoint
-              await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-                item: {
-                  guid: randomItem.guid
-                }
-              });
-              console.log(`Added item ${randomItem.number} as affected item`);
-            } catch (itemError) {
-              console.log('Direct affecteditems endpoint failed, trying step-based approach');
-              
-              // Try adding to the current step instead
-              const stepGuid = createdEvent.currentStep?.guid;
-              if (stepGuid) {
-                try {
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
-                    item: {
-                      guid: randomItem.guid
-                    }
-                  });
-                  console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
-                } catch (stepError) {
-                  console.log('Step-based approach also failed, trying different payload structure');
-                  
-                  // Try simpler payload structure
-                  try {
-                    await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-                      guid: randomItem.guid,
-                      type: "item"
-                    });
-                    console.log(`Added item ${randomItem.number} with simple structure`);
-                  } catch (simpleError) {
-                    console.log(`All item approaches failed for ${randomItem.number}`);
+            // Use the correct endpoint with step GUID: /qualityprocesses/<GUID>/steps/<GUID>/affected
+            const stepGuid = createdEvent.currentStep?.guid;
+            if (stepGuid) {
+              try {
+                // Add item as affected to step 1
+                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
+                  item: {
+                    guid: randomItem.guid
                   }
-                }
+                });
+                console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
+              } catch (itemError) {
+                console.log(`Failed to add item ${randomItem.number}:`, itemError);
               }
+            } else {
+              console.log('No step GUID found for adding affected items');
             }
             
             // Add supplier as affected item if sourcing data is available
-            if (sourcingData?.results && sourcingData.results.length > 0) {
+            if (sourcingData?.results && sourcingData.results.length > 0 && stepGuid) {
               const supplierGuid = sourcingData.results[0]?.supplier?.guid || 
                                   sourcingData.results[0]?.mfrItem?.supplier?.guid ||
                                   sourcingData.results[0]?.vendorItem?.supplier?.guid;
               
               if (supplierGuid) {
                 try {
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                  // Add supplier as affected to step 1
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
                     supplier: {
                       guid: supplierGuid
                     }
                   });
-                  console.log(`Added supplier as affected item`);
+                  console.log(`Added supplier to step ${stepGuid}`);
                 } catch (supplierError) {
-                  console.log('Direct supplier endpoint failed, trying step-based approach');
-                  
-                  const stepGuid = createdEvent.currentStep?.guid;
-                  if (stepGuid) {
-                    try {
-                      await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
-                        supplier: {
-                          guid: supplierGuid
-                        }
-                      });
-                      console.log(`Added supplier to step ${stepGuid}`);
-                    } catch (stepSupplierError) {
-                      console.log('All supplier approaches failed');
-                    }
-                  }
+                  console.log(`Failed to add supplier:`, supplierError);
                 }
               }
             }
@@ -784,75 +750,41 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           // Get sourcing information for the selected item
           const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
           
-          // Try different endpoint patterns for affected items
-          try {
-            // First try the direct affecteditems endpoint
-            await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-              item: {
-                guid: randomItem.guid
-              }
-            });
-            console.log(`Added item ${randomItem.number} as affected item`);
-          } catch (itemError) {
-            console.log('Direct affecteditems endpoint failed, trying step-based approach');
-            
-            // Try adding to the current step instead
-            const stepGuid = createdEvent.currentStep?.guid;
-            if (stepGuid) {
-              try {
-                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
-                  item: {
-                    guid: randomItem.guid
-                  }
-                });
-                console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
-              } catch (stepError) {
-                console.log('Step-based approach also failed, trying different payload structure');
-                
-                // Try simpler payload structure
-                try {
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
-                    guid: randomItem.guid,
-                    type: "item"
-                  });
-                  console.log(`Added item ${randomItem.number} with simple structure`);
-                } catch (simpleError) {
-                  console.log(`All item approaches failed for ${randomItem.number}`);
+          // Use the correct endpoint with step GUID: /qualityprocesses/<GUID>/steps/<GUID>/affected
+          const stepGuid = createdEvent.currentStep?.guid;
+          if (stepGuid) {
+            try {
+              // Add item as affected to step 1
+              await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
+                item: {
+                  guid: randomItem.guid
                 }
-              }
+              });
+              console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
+            } catch (itemError) {
+              console.log(`Failed to add item ${randomItem.number}:`, itemError);
             }
+          } else {
+            console.log('No step GUID found for adding affected items');
           }
           
           // Add supplier as affected item if sourcing data is available
-          if (sourcingData?.results && sourcingData.results.length > 0) {
+          if (sourcingData?.results && sourcingData.results.length > 0 && stepGuid) {
             const supplierGuid = sourcingData.results[0]?.supplier?.guid || 
                                 sourcingData.results[0]?.mfrItem?.supplier?.guid ||
                                 sourcingData.results[0]?.vendorItem?.supplier?.guid;
             
             if (supplierGuid) {
               try {
-                await arenaPost(`qualityprocesses/${createdEvent.guid}/affecteditems`, {
+                // Add supplier as affected to step 1
+                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
                   supplier: {
                     guid: supplierGuid
                   }
                 });
-                console.log(`Added supplier as affected item`);
+                console.log(`Added supplier to step ${stepGuid}`);
               } catch (supplierError) {
-                console.log('Direct supplier endpoint failed, trying step-based approach');
-                
-                const stepGuid = createdEvent.currentStep?.guid;
-                if (stepGuid) {
-                  try {
-                    await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affecteditems`, {
-                      supplier: {
-                        guid: supplierGuid
-                      }
-                    });
-                    console.log(`Added supplier to step ${stepGuid}`);
-                  } catch (stepSupplierError) {
-                    console.log('All supplier approaches failed');
-                  }
-                }
+                console.log(`Failed to add supplier:`, supplierError);
               }
             }
           }
