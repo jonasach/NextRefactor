@@ -644,16 +644,32 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             // Use the correct endpoint with step GUID: /qualityprocesses/<GUID>/steps/<GUID>/affected
             const stepGuid = createdEvent.currentStep?.guid;
             if (stepGuid) {
-              try {
-                // Add item as affected to step 1
-                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
-                  item: {
-                    guid: randomItem.guid
-                  }
-                });
-                console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
-              } catch (itemError) {
-                console.log(`Failed to add item ${randomItem.number}:`, itemError);
+              // Try different payload structures for items
+              const itemPayloads = [
+                // Try 1: Just the GUID
+                { guid: randomItem.guid },
+                // Try 2: With type specification
+                { guid: randomItem.guid, type: "ITEM" },
+                // Try 3: Different attribute name
+                { affected: { guid: randomItem.guid } },
+                // Try 4: Direct item reference
+                { itemGuid: randomItem.guid }
+              ];
+              
+              let itemAdded = false;
+              for (let i = 0; i < itemPayloads.length && !itemAdded; i++) {
+                try {
+                  console.log(`Trying item payload ${i + 1}:`, JSON.stringify(itemPayloads[i]));
+                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, itemPayloads[i]);
+                  console.log(`Added item ${randomItem.number} to step ${stepGuid} with payload ${i + 1}`);
+                  itemAdded = true;
+                } catch (itemError) {
+                  console.log(`Item payload ${i + 1} failed:`, itemError);
+                }
+              }
+              
+              if (!itemAdded) {
+                console.log(`All item payload attempts failed for ${randomItem.number}`);
               }
             } else {
               console.log('No step GUID found for adding affected items');
@@ -666,16 +682,32 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                   sourcingData.results[0]?.vendorItem?.supplier?.guid;
               
               if (supplierGuid) {
-                try {
-                  // Add supplier as affected to step 1
-                  await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
-                    supplier: {
-                      guid: supplierGuid
-                    }
-                  });
-                  console.log(`Added supplier to step ${stepGuid}`);
-                } catch (supplierError) {
-                  console.log(`Failed to add supplier:`, supplierError);
+                // Try different payload structures for suppliers
+                const supplierPayloads = [
+                  // Try 1: Just the GUID
+                  { guid: supplierGuid },
+                  // Try 2: With type specification
+                  { guid: supplierGuid, type: "SUPPLIER" },
+                  // Try 3: Different attribute name
+                  { affected: { guid: supplierGuid } },
+                  // Try 4: Direct supplier reference
+                  { supplierGuid: supplierGuid }
+                ];
+                
+                let supplierAdded = false;
+                for (let i = 0; i < supplierPayloads.length && !supplierAdded; i++) {
+                  try {
+                    console.log(`Trying supplier payload ${i + 1}:`, JSON.stringify(supplierPayloads[i]));
+                    await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, supplierPayloads[i]);
+                    console.log(`Added supplier to step ${stepGuid} with payload ${i + 1}`);
+                    supplierAdded = true;
+                  } catch (supplierError) {
+                    console.log(`Supplier payload ${i + 1} failed:`, supplierError);
+                  }
+                }
+                
+                if (!supplierAdded) {
+                  console.log(`All supplier payload attempts failed`);
                 }
               }
             }
