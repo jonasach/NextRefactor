@@ -2,19 +2,28 @@
 
 /**
  * One-time script to fix existing records by adding random "type" field values
- * Usage: node fix-type-field.js
+ * Usage: Run this in the browser console while logged into the Arena PLM system
  * 
  * This script will:
- * 1. Fetch all existing quality processes
- * 2. Update each one with a random "type" value from "SITE 1" through "SITE 7"
- * 3. Log progress and results
+ * 1. Get the current Arena session ID from localStorage
+ * 2. Fetch all existing quality processes
+ * 3. Update each one with a random "type" value from "SITE 1" through "SITE 7"
+ * 4. Log progress and results
  */
-
-import fetch from 'node-fetch';
 
 // Configuration
 const BASE_URL = 'http://localhost:5000';
 const SITE_TYPES = ['SITE 1', 'SITE 2', 'SITE 3', 'SITE 4', 'SITE 5', 'SITE 6', 'SITE 7'];
+
+// Get session ID from localStorage
+function getSessionId() {
+  try {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    return user.arenaSessionId;
+  } catch {
+    return null;
+  }
+}
 
 // Helper function to get random site type
 function getRandomSiteType() {
@@ -23,16 +32,23 @@ function getRandomSiteType() {
 
 // Helper function to make API requests
 async function makeApiRequest(endpoint, options = {}) {
+  const sessionId = getSessionId();
+  if (!sessionId) {
+    throw new Error('No Arena session ID found. Please login first.');
+  }
+
   const response = await fetch(`${BASE_URL}/api/arena/${endpoint}`, {
     headers: {
       'Content-Type': 'application/json',
+      'arena-session-id': sessionId,
       ...options.headers
     },
     ...options
   });
   
   if (!response.ok) {
-    throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+    const errorText = await response.text();
+    throw new Error(`API request failed: ${response.status} ${response.statusText} - ${errorText}`);
   }
   
   return response.json();
