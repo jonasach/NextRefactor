@@ -77,7 +77,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [createFormData, setCreateFormData] = useState({
     name: '',
-    description: ''
+    description: '',
+    selectedSupplier: ''
   });
   
   // Supplier selection state
@@ -800,60 +801,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       const createdEvent = await arenaPost('qualityprocesses', newEvent);
       console.log('Event created successfully:', createdEvent);
       
-      // Add affected items if event was created successfully and we have items available
-      if (createdEvent?.guid && availableItems.length > 0) {
-        // Randomly select an item
-        const randomItem = availableItems[Math.floor(Math.random() * availableItems.length)];
-        
-        try {
-          // Get sourcing information for the selected item
-          const sourcingData = await arenaGet(`items/${randomItem.guid}/sourcing`);
-          
-          // Use the correct endpoint with step GUID: /qualityprocesses/<GUID>/steps/<GUID>/affected
-          const stepGuid = createdEvent.currentStep?.guid;
-          if (stepGuid) {
-            try {
-              // Add item as affected to step 1
-              await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
-                item: {
-                  guid: randomItem.guid
-                }
-              });
-              console.log(`Added item ${randomItem.number} to step ${stepGuid}`);
-            } catch (itemError) {
-              console.log(`Failed to add item ${randomItem.number}:`, itemError);
-            }
-          } else {
-            console.log('No step GUID found for adding affected items');
+      // Add affected supplier if event was created successfully and supplier is selected
+      if (createdEvent?.guid && createFormData.selectedSupplier) {
+        const stepGuid = createdEvent.currentStep?.guid;
+        if (stepGuid) {
+          try {
+            // Add supplier as affected item using the correct payload structure
+            await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
+              affected: { guid: createFormData.selectedSupplier }
+            });
+            console.log(`Added supplier to step ${stepGuid}`);
+          } catch (supplierError) {
+            console.log(`Could not add supplier:`, supplierError);
           }
-          
-          // Add supplier as affected item if sourcing data is available
-          if (sourcingData?.results && sourcingData.results.length > 0 && stepGuid) {
-            const supplierGuid = sourcingData.results[0]?.supplier?.guid || 
-                                sourcingData.results[0]?.mfrItem?.supplier?.guid ||
-                                sourcingData.results[0]?.vendorItem?.supplier?.guid;
-            
-            if (supplierGuid) {
-              try {
-                // Add supplier as affected to step 1
-                await arenaPost(`qualityprocesses/${createdEvent.guid}/steps/${stepGuid}/affected`, {
-                  supplier: {
-                    guid: supplierGuid
-                  }
-                });
-                console.log(`Added supplier to step ${stepGuid}`);
-              } catch (supplierError) {
-                console.log(`Failed to add supplier:`, supplierError);
-              }
-            }
-          }
-        } catch (error) {
-          console.log(`Could not add affected items for ${createdEvent.number}:`, error);
+        } else {
+          console.log('No step GUID found for adding affected supplier');
         }
       }
       
       // Reset form and close panel
-      setCreateFormData({ name: '', description: '' });
+      setCreateFormData({ name: '', description: '', selectedSupplier: '' });
       setIsCreatePanelOpen(false);
       setSelectedDate(null);
       
@@ -868,7 +835,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
       alert(`Failed to create event: ${errorMessage}`);
       // Reset form and close panel even on error for now
-      setCreateFormData({ name: '', description: '' });
+      setCreateFormData({ name: '', description: '', selectedSupplier: '' });
       setIsCreatePanelOpen(false);
       setSelectedDate(null);
     }
@@ -1611,7 +1578,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             onClick={() => {
               setIsCreatePanelOpen(false);
               setSelectedDate(null);
-              setCreateFormData({ name: '', description: '' });
+              setCreateFormData({ name: '', description: '', selectedSupplier: '' });
             }}
           />
           
@@ -1625,7 +1592,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onClick={() => {
                     setIsCreatePanelOpen(false);
                     setSelectedDate(null);
-                    setCreateFormData({ name: '', description: '' });
+                    setCreateFormData({ name: '', description: '', selectedSupplier: '' });
                   }}
                   className="p-1 hover:bg-blue-50 dark:hover:bg-gray-700 rounded transition-colors"
                 >
@@ -1670,12 +1637,33 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 />
               </div>
               
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Affected Supplier
+                </label>
+                <Select 
+                  value={createFormData.selectedSupplier} 
+                  onValueChange={(value) => setCreateFormData(prev => ({ ...prev, selectedSupplier: value }))}
+                >
+                  <SelectTrigger className="w-full border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800">
+                    <SelectValue placeholder="Select a supplier (optional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {suppliers.map((supplier) => (
+                      <SelectItem key={supplier.guid} value={supplier.guid}>
+                        {supplier.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              
               <div className="flex items-center justify-end space-x-3 pt-4">
                 <button
                   onClick={() => {
                     setIsCreatePanelOpen(false);
                     setSelectedDate(null);
-                    setCreateFormData({ name: '', description: '' });
+                    setCreateFormData({ name: '', description: '', selectedSupplier: '' });
                   }}
                   className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
                 >
