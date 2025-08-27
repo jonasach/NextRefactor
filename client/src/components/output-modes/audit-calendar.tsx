@@ -1580,10 +1580,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 key={template.guid}
                 onClick={() => {
                   setSelectedGUID(template.guid);
-                  setTemplateGuid(template.guid);
                 }}
                 className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  selectedGUID === template.guid
+                  templateGuid === template.guid
                     ? 'bg-blue-600 text-white shadow-md'
                     : 'bg-blue-100 dark:bg-gray-700 text-blue-800 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-gray-600'
                 }`}
