@@ -1560,6 +1560,48 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </div>
       </div>
 
+      {/* Template Navigation */}
+      <div className="bg-white dark:bg-gray-900 border-b border-blue-200 dark:border-gray-600 px-4 py-3 shadow-sm">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300 mb-2">Select Template to View Events:</h3>
+        </div>
+        
+        {templatesLoading && (
+          <div className="flex items-center justify-center py-4">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+            <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading templates...</span>
+          </div>
+        )}
+        
+        {templatesError && (
+          <div className="text-sm text-red-600 dark:text-red-400 py-2">
+            Failed to load templates: {templatesError.message}
+          </div>
+        )}
+        
+        {templatesData?.results && (
+          <div className="flex flex-wrap gap-2">
+            {templatesData.results.map((template: any) => (
+              <button
+                key={template.guid}
+                onClick={() => {
+                  setSelectedGUID(template.guid);
+                  setTemplateGuid(template.guid);
+                }}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  selectedGUID === template.guid
+                    ? 'bg-blue-600 text-white shadow-md'
+                    : 'bg-blue-100 dark:bg-gray-700 text-blue-800 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-gray-600'
+                }`}
+                data-testid={`template-${template.guid}`}
+              >
+                {template.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Main Content Area - Full Width Calendar */}
       <div className="flex-1 w-full min-w-full overflow-hidden">
         <div className="w-full min-w-full h-full">
