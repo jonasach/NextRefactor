@@ -1560,41 +1560,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </div>
       </div>
 
-      {/* Template Navigation */}
-      <div className="bg-white dark:bg-gray-900 border-b border-blue-200 dark:border-gray-600 px-4 py-3 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-blue-800 dark:text-blue-300 mb-2">Select Template to View Events:</h3>
-        </div>
-        
-        {!allTemplatesData && (
-          <div className="flex items-center justify-center py-4">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-            <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">Loading templates...</span>
-          </div>
-        )}
-        
-        {allTemplatesData?.results && (
-          <div className="flex flex-wrap gap-2">
-            {allTemplatesData.results.map((template: any) => (
-              <button
-                key={template.guid}
-                onClick={() => {
-                  setSelectedGUID(template.guid);
-                }}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  templateGuid === template.guid
-                    ? 'bg-blue-600 text-white shadow-md'
-                    : 'bg-blue-100 dark:bg-gray-700 text-blue-800 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-gray-600'
-                }`}
-                data-testid={`template-${template.guid}`}
-              >
-                {template.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
       {/* Main Content Area - Full Width Calendar */}
       <div className="flex-1 w-full min-w-full overflow-hidden">
         <div className="w-full min-w-full h-full">
