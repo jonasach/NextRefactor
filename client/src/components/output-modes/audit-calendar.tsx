@@ -600,10 +600,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       ];
     }
     
-    // Combine templates with dates - limit to number of dates we have
-    const events = eventTemplates.slice(0, eventDates.length).map((template, index) => ({
-      ...template,
-      date: eventDates[index]
+    // Combine templates with dates - cycle through templates if we have more dates than templates
+    const events = eventDates.map((date, index) => ({
+      ...eventTemplates[index % eventTemplates.length], // Cycle through templates using modulo
+      date: date
     }));
 
     try {
