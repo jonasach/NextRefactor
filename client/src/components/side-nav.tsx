@@ -172,7 +172,7 @@ export function SideNav() {
 
       case 'CalendarOutput':
         setShowSideNav(true);
-        setShowListNav(false);  // Hide second nav for Event Calendar
+        setShowListNav(true);  // Show second nav for Event Calendar templates
         setShowMainBody(true);
         break;
 
