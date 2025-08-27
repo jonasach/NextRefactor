@@ -166,7 +166,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [showContextMenu, setShowContextMenu] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
   const [contextMenuEvent, setContextMenuEvent] = useState<CalendarAudit | null>(null);
-  const { arenaGet, arenaPut, arenaPost, arenaDelete } = useArena();
+  const { arenaGet, arenaPut, arenaPost, arenaDelete, setSelectedGUID } = useArena();
   const queryClient = useQueryClient();
   
   // Clear selected audit when template changes and force reload data
@@ -640,14 +640,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         await new Promise(resolve => setTimeout(resolve, 300));
       }
       
-      // Refresh calendar after all events are created
+      // Set the selected template as active to populate the calendar
+      setSelectedGUID(bulkCreationConfig.selectedTemplate);
+      
+      // Refresh calendar after all events are created with the new template
       queryClient.invalidateQueries({ 
-        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+        queryKey: ['/api/arena/qualityprocesses', bulkCreationConfig.selectedTemplate] 
       });
       
       // Close flyout and show success message
       setIsBulkCreationPanelOpen(false);
-      alert(`Successfully created ${events.length} events!`);
+      alert(`Successfully created ${events.length} events! Calendar updated to show events for selected template.`);
       
     } catch (error) {
       console.error('Failed to create events:', error);
