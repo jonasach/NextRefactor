@@ -121,6 +121,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     staleTime: 10 * 60 * 1000, // 10 minutes
     enabled: !!templateGuid, // Only fetch when Event Calendar is selected (templateGuid available)
   });
+
+  // Fetch all quality process templates for the dropdown
+  const { data: allTemplatesData } = useQuery({
+    queryKey: ['/api/arena/all-templates'],
+    queryFn: () => arenaGet('settings/qualityprocesses/templates'),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: true, // Always fetch templates for the dropdown
+  });
   
   // Transform suppliers data and set default selection
   const suppliers: Supplier[] = suppliersData?.results?.map((supplier: any) => ({
@@ -1758,7 +1766,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     <SelectValue placeholder="Select a template" />
                   </SelectTrigger>
                   <SelectContent>
-                    {templateData?.results?.map((template: QualityTemplate) => (
+                    {allTemplatesData?.results?.map((template: QualityTemplate) => (
                       <SelectItem key={template.guid} value={template.guid}>
                         {template.name}
                       </SelectItem>
