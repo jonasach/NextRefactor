@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -105,6 +105,10 @@ export function TableOutput() {
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [sortConfig, setSortConfig] = useState<{
+    key: keyof ArenaItem | null;
+    direction: 'asc' | 'desc';
+  }>({ key: null, direction: 'asc' });
   const itemsPerPage = 50;
 
   // Fetch items for the selected category
@@ -168,7 +172,25 @@ export function TableOutput() {
     setIsDetailOpen(true);
   };
 
-  // Filter and paginate items
+  // Handle column sorting
+  const handleSort = (key: keyof ArenaItem) => {
+    setSortConfig(prevConfig => ({
+      key,
+      direction: prevConfig.key === key && prevConfig.direction === 'asc' ? 'desc' : 'asc'
+    }));
+  };
+  
+  // Get sort icon for column headers
+  const getSortIcon = (key: keyof ArenaItem) => {
+    if (sortConfig.key !== key) {
+      return <ArrowUpDown className="h-4 w-4" />;
+    }
+    return sortConfig.direction === 'asc' ? 
+      <ArrowUp className="h-4 w-4" /> : 
+      <ArrowDown className="h-4 w-4" />;
+  };
+
+  // Filter, sort and paginate items
   const filteredAndPaginatedData = useMemo(() => {
     if (!itemsData?.results) {
       return { items: [], totalCount: 0, totalPages: 0 };
@@ -192,6 +214,35 @@ export function TableOutput() {
         return searchableText.includes(searchLower);
       });
     }
+    
+    // Apply sorting
+    if (sortConfig.key) {
+      filtered.sort((a, b) => {
+        const aValue = a[sortConfig.key!];
+        const bValue = b[sortConfig.key!];
+        
+        // Handle different data types
+        let comparison = 0;
+        if (sortConfig.key === 'creationDateTime' || sortConfig.key === 'effectiveDateTime') {
+          // Date comparison
+          const aDate = aValue ? new Date(aValue as string).getTime() : 0;
+          const bDate = bValue ? new Date(bValue as string).getTime() : 0;
+          comparison = aDate - bDate;
+        } else if (typeof aValue === 'object' && aValue && 'name' in aValue) {
+          // Object with name property (like category)
+          const aName = (aValue as any).name || '';
+          const bName = (bValue as any)?.name || '';
+          comparison = aName.localeCompare(bName);
+        } else {
+          // String/number comparison
+          const aStr = String(aValue || '').toLowerCase();
+          const bStr = String(bValue || '').toLowerCase();
+          comparison = aStr.localeCompare(bStr);
+        }
+        
+        return sortConfig.direction === 'desc' ? -comparison : comparison;
+      });
+    }
 
     const totalCount = filtered.length;
     const totalPages = Math.ceil(totalCount / itemsPerPage);
@@ -199,7 +250,7 @@ export function TableOutput() {
     const items = filtered.slice(startIndex, startIndex + itemsPerPage);
 
     return { items, totalCount, totalPages };
-  }, [itemsData?.results, searchTerm, currentPage]);
+  }, [itemsData?.results, searchTerm, currentPage, sortConfig]);
 
   // Get category name from selected GUID
   const { data: categoryData } = useQuery({
@@ -376,13 +427,76 @@ export function TableOutput() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[120px]">Number</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="hidden md:table-cell">Category</TableHead>
-                    <TableHead className="hidden lg:table-cell w-[100px]">Created</TableHead>
-                    <TableHead className="hidden xl:table-cell w-[100px]">Effective</TableHead>
-                    <TableHead className="hidden lg:table-cell w-[80px]">Rev</TableHead>
-                    <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
+                    <TableHead className="w-[120px]">
+                      <button
+                        onClick={() => handleSort('number')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-number"
+                      >
+                        Number
+                        {getSortIcon('number')}
+                      </button>
+                    </TableHead>
+                    <TableHead>
+                      <button
+                        onClick={() => handleSort('name')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-name"
+                      >
+                        Name
+                        {getSortIcon('name')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">
+                      <button
+                        onClick={() => handleSort('category')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-category"
+                      >
+                        Category
+                        {getSortIcon('category')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell w-[100px]">
+                      <button
+                        onClick={() => handleSort('creationDateTime')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-created"
+                      >
+                        Created
+                        {getSortIcon('creationDateTime')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden xl:table-cell w-[100px]">
+                      <button
+                        onClick={() => handleSort('effectiveDateTime')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-effective"
+                      >
+                        Effective
+                        {getSortIcon('effectiveDateTime')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell w-[80px]">
+                      <button
+                        onClick={() => handleSort('revisionNumber')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-revision"
+                      >
+                        Rev
+                        {getSortIcon('revisionNumber')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell w-[120px]">
+                      <button
+                        onClick={() => handleSort('revisionStatus')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-status"
+                      >
+                        Status
+                        {getSortIcon('revisionStatus')}
+                      </button>
+                    </TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>

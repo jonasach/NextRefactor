@@ -63,24 +63,32 @@ export function ListNav() {
     setSelectedGUID(item.guid);
   };
   
-  // Filter items based on search term
-  const filteredResults = useMemo(() => {
-    if (!arenaData?.results || !searchTerm.trim()) {
-      return arenaData?.results || [];
+  // Filter and sort items based on search term
+  const filteredAndSortedResults = useMemo(() => {
+    let results = arenaData?.results || [];
+    
+    // Filter by search term
+    if (searchTerm.trim()) {
+      const searchLower = searchTerm.toLowerCase();
+      results = results.filter((item: ArenaListItem) => {
+        const searchableText = [
+          item.name,
+          item.number,
+          item.title,
+          item.shortName,
+          item.description,
+          typeof item.category === 'string' ? item.category : item.category?.name
+        ].filter(Boolean).join(' ').toLowerCase();
+        
+        return searchableText.includes(searchLower);
+      });
     }
     
-    const searchLower = searchTerm.toLowerCase();
-    return arenaData.results.filter((item: ArenaListItem) => {
-      const searchableText = [
-        item.name,
-        item.number,
-        item.title,
-        item.shortName,
-        item.description,
-        typeof item.category === 'string' ? item.category : item.category?.name
-      ].filter(Boolean).join(' ').toLowerCase();
-      
-      return searchableText.includes(searchLower);
+    // Sort results alphabetically by name
+    return results.sort((a, b) => {
+      const nameA = a.name || '';
+      const nameB = b.name || '';
+      return nameA.localeCompare(nameB);
     });
   }, [arenaData?.results, searchTerm]);
 
@@ -123,7 +131,7 @@ export function ListNav() {
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500"></div>
             <p className="text-sm font-medium text-blue-600">
-              {filteredResults.length} of {arenaData.count || 0} items {searchTerm ? 'shown' : 'available'}
+              {filteredAndSortedResults.length} of {arenaData.count || 0} items {searchTerm ? 'shown' : 'available'}
             </p>
           </div>
         )}
@@ -163,7 +171,7 @@ export function ListNav() {
 
           {!isLoading && !error && arenaData?.results && (
             <>
-              {filteredResults.length === 0 && arenaData?.results?.length > 0 && (
+              {filteredAndSortedResults.length === 0 && arenaData?.results?.length > 0 && (
                 <Card className="p-4">
                   <p className="text-muted-foreground text-sm">
                     {searchTerm ? `No items match "${searchTerm}"` : 'No items found'}
@@ -177,7 +185,7 @@ export function ListNav() {
                 </Card>
               )}
               
-              {filteredResults.filter((item: ArenaListItem) => item.active !== false).map((item: ArenaListItem) => (
+              {filteredAndSortedResults.filter((item: ArenaListItem) => item.active !== false).map((item: ArenaListItem) => (
                 <Card
                   key={item.guid}
                   className={cn(
