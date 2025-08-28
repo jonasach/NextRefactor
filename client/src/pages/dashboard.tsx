@@ -109,9 +109,10 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Floating Menu Button for Mobile when Main Content is Showing */}
+      {/* Floating Menu Buttons for Mobile when Main Content is Showing */}
       {screenSize === 'mobile' && showMainBody && (
-        <div className="fixed top-20 left-4 z-50">
+        <div className="fixed top-20 left-4 z-50 flex flex-col gap-3">
+          {/* Main Menu Button */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button variant="default" size="icon" className="h-12 w-12 rounded-full shadow-lg">
@@ -120,6 +121,18 @@ export default function Dashboard() {
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0">
               <SideNav />
+            </SheetContent>
+          </Sheet>
+          
+          {/* Items List Button */}
+          <Sheet open={mobileListOpen} onOpenChange={setMobileListOpen}>
+            <SheetTrigger asChild>
+              <Button variant="secondary" size="icon" className="h-12 w-12 rounded-full shadow-lg">
+                <ChevronRight className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-80 p-0">
+              <ListNav />
             </SheetContent>
           </Sheet>
         </div>
