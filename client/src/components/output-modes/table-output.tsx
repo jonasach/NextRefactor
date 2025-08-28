@@ -470,9 +470,10 @@ export function TableOutput() {
           </div>
         ) : viewMode === 'table' ? (
           // Table View
-          <div className="flex-1 overflow-hidden">
-            <ScrollArea className="h-full">
-              <Table>
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <ScrollArea className="flex-1">
+              <div className="min-w-full">
+                <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[120px]">
@@ -497,12 +498,12 @@ export function TableOutput() {
                     </TableHead>
                     <TableHead className="hidden sm:table-cell w-[80px]">
                       <button
-                        onClick={() => handleSort('format')}
+                        onClick={() => handleSort('name')}
                         className="flex items-center gap-1 hover:text-blue-600 transition-colors"
                         data-testid="sort-format"
                       >
                         Type
-                        {getSortIcon('format')}
+                        {getSortIcon('name')}
                       </button>
                     </TableHead>
                     <TableHead className="hidden md:table-cell">
@@ -641,6 +642,7 @@ export function TableOutput() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             </ScrollArea>
           </div>
         ) : viewMode === 'cards' ? (
