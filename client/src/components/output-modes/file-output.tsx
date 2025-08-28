@@ -23,6 +23,14 @@ interface AIAnalysisResult {
   confidence: number;
 }
 
+// File type detection
+interface FileTypeInfo {
+  type: 'pdf' | 'docx' | 'xlsx' | 'cad' | 'image' | 'text' | 'unknown';
+  category: string;
+  canPreview: boolean;
+  previewType: 'pdf' | 'iframe' | 'image' | 'download' | 'none';
+}
+
 // Set up PDF.js worker - using local copy to avoid CDN issues
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
@@ -31,7 +39,7 @@ interface FileOutputProps {
 }
 
 export function FileOutput({ fileGuid }: FileOutputProps = {}) {
-  const [pdfData, setPdfData] = useState<Blob | null>(null);
+  const [fileData, setFileData] = useState<Blob | null>(null);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -59,6 +67,30 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Determine file type from file data
+  const getFileTypeInfo = (fileData: any): FileTypeInfo => {
+    const format = fileData?.format?.toLowerCase() || '';
+    const name = fileData?.name?.toLowerCase() || '';
+    
+    if (format === 'pdf' || name.endsWith('.pdf')) {
+      return { type: 'pdf', category: 'Document', canPreview: true, previewType: 'pdf' };
+    } else if (format === 'docx' || name.endsWith('.docx') || name.endsWith('.doc')) {
+      return { type: 'docx', category: 'Document', canPreview: true, previewType: 'iframe' };
+    } else if (format === 'xlsx' || name.endsWith('.xlsx') || name.endsWith('.xls')) {
+      return { type: 'xlsx', category: 'Spreadsheet', canPreview: true, previewType: 'iframe' };
+    } else if (name.endsWith('.step') || name.endsWith('.stp') || name.endsWith('.iges') || name.endsWith('.igs') || name.endsWith('.dwg')) {
+      return { type: 'cad', category: 'CAD File', canPreview: false, previewType: 'download' };
+    } else if (name.match(/\.(jpg|jpeg|png|gif|bmp|tiff)$/)) {
+      return { type: 'image', category: 'Image', canPreview: true, previewType: 'image' };
+    } else if (name.match(/\.(txt|csv|log)$/)) {
+      return { type: 'text', category: 'Text File', canPreview: true, previewType: 'iframe' };
+    } else {
+      return { type: 'unknown', category: 'File', canPreview: false, previewType: 'download' };
+    }
+  };
+  
+  const fileTypeInfo = itemData ? getFileTypeInfo(itemData) : { type: 'unknown', category: 'File', canPreview: false, previewType: 'download' } as FileTypeInfo;
+
   useEffect(() => {
     const fetchFileContent = async () => {
       if (!activeFileGuid || !arenaSessionId) return;
@@ -78,8 +110,19 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
         }
 
         const arrayBuffer = await response.arrayBuffer();
-        const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
-        setPdfData(blob);
+        // Determine MIME type based on file format
+        let mimeType = 'application/octet-stream';
+        if (itemData?.format) {
+          const format = itemData.format.toLowerCase();
+          if (format === 'pdf') mimeType = 'application/pdf';
+          else if (format === 'docx') mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          else if (format === 'xlsx') mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+          else if (format === 'jpg' || format === 'jpeg') mimeType = 'image/jpeg';
+          else if (format === 'png') mimeType = 'image/png';
+          else if (format === 'txt') mimeType = 'text/plain';
+        }
+        const blob = new Blob([arrayBuffer], { type: mimeType });
+        setFileData(blob);
       } catch (err) {
         console.error('Error fetching file content:', err);
         setFileError(err instanceof Error ? err.message : 'Failed to load file');
@@ -136,15 +179,120 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
   };
 
   const handleDownload = () => {
-    if (pdfData) {
-      const url = URL.createObjectURL(pdfData);
+    if (fileData && itemData) {
+      const url = URL.createObjectURL(fileData);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `file-${selectedGUID}.pdf`;
+      link.download = itemData.name || `file-${activeFileGuid}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
+    }
+  };
+
+  // File viewer component based on file type
+  const renderFileViewer = () => {
+    if (!fileData || !itemData) return null;
+
+    const fileUrl = URL.createObjectURL(fileData);
+
+    switch (fileTypeInfo.previewType) {
+      case 'pdf':
+        return (
+          <div className="flex-1 flex justify-center bg-gray-100 p-4">
+            <div className="w-full max-w-4xl bg-white shadow-lg">
+              <Document
+                file={fileData}
+                onLoadSuccess={onDocumentLoadSuccess}
+                onLoadError={onDocumentLoadError}
+                className="w-full"
+              >
+                {Array.from(new Array(numPages), (el, index) => (
+                  <Page
+                    key={`page_${index + 1}`}
+                    pageNumber={index + 1}
+                    width={Math.min(window.innerWidth * 0.95, 1200)}
+                    className="mb-4"
+                  />
+                ))}
+              </Document>
+            </div>
+          </div>
+        );
+      
+      case 'image':
+        return (
+          <div className="flex-1 flex justify-center items-center bg-gray-100 p-4">
+            <img 
+              src={fileUrl} 
+              alt={itemData.name}
+              className="max-w-full max-h-full object-contain shadow-lg"
+            />
+          </div>
+        );
+      
+      case 'iframe':
+        return (
+          <div className="flex-1 bg-gray-100 p-4">
+            <div className="w-full h-full bg-white shadow-lg rounded">
+              <iframe
+                src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`}
+                className="w-full h-full border-none rounded"
+                title={itemData.name}
+              />
+            </div>
+          </div>
+        );
+      
+      case 'download':
+        return (
+          <div className="flex-1 flex justify-center items-center bg-gray-100 p-4">
+            <Card className="w-full max-w-md">
+              <CardContent className="pt-6">
+                <div className="text-center space-y-4">
+                  <FileText className="h-16 w-16 mx-auto text-blue-600" />
+                  <div>
+                    <h3 className="text-lg font-semibold">{fileTypeInfo.category}</h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      {itemData.name}
+                    </p>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      This file type requires specialized software to view. Download to open with appropriate application.
+                    </p>
+                    <Button onClick={handleDownload} className="w-full">
+                      <Download className="h-4 w-4 mr-2" />
+                      Download File
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
+      
+      default:
+        return (
+          <div className="flex-1 flex justify-center items-center bg-gray-100 p-4">
+            <Card className="w-full max-w-md">
+              <CardContent className="pt-6">
+                <div className="text-center space-y-4">
+                  <FileText className="h-16 w-16 mx-auto text-muted-foreground" />
+                  <div>
+                    <h3 className="text-lg font-semibold">Preview Not Available</h3>
+                    <p className="text-sm text-muted-foreground mb-4">
+                      This file type cannot be previewed in the browser.
+                    </p>
+                    <Button onClick={handleDownload}>
+                      <Download className="h-4 w-4 mr-2" />
+                      Download File
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        );
     }
   };
 
@@ -509,38 +657,14 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
 
       {/* File Viewer */}
       <div className="flex-1 overflow-hidden">
-        {pdfData ? (
-          <ScrollArea className="h-full">
-            <div className="p-4">
-              <Document
-                file={pdfData}
-                onLoadSuccess={onDocumentLoadSuccess}
-                onLoadError={onDocumentLoadError}
-                loading={<div className="text-center p-8">Loading PDF...</div>}
-                error={<div className="text-center p-8 text-red-500">Error loading PDF: {pdfError}</div>}
-                className="flex flex-col items-center space-y-4"
-              >
-                {numPages && Array.from(new Array(numPages), (el, index) => (
-                  <Page
-                    key={`page_${index + 1}`}
-                    pageNumber={index + 1}
-                    width={Math.min(1200, window.innerWidth * 0.95)}
-                    className="shadow-lg border border-gray-200 rounded-lg"
-                  />
-                ))}
-              </Document>
-            </div>
-          </ScrollArea>
+        {fileData ? (
+          renderFileViewer()
         ) : (
-          <div className="h-full flex items-center justify-center bg-muted/10">
-            <div className="text-center space-y-4">
-              <FileText className="h-16 w-16 mx-auto text-muted-foreground" />
-              <div>
-                <h3 className="text-lg font-semibold">File Content Loading</h3>
-                <p className="text-sm text-muted-foreground">
-                  The file content will appear here once loaded
-                </p>
-              </div>
+          <div className="flex items-center justify-center h-full bg-muted/50">
+            <div className="text-center p-8">
+              <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No content available</h3>
+              <p className="text-sm text-muted-foreground">File content could not be loaded</p>
             </div>
           </div>
         )}
