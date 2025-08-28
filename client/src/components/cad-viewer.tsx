@@ -64,7 +64,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
       // Create Three.js scene
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0xf5f5f5);
+      scene.background = new THREE.Color(0xffffff);
       sceneRef.current = scene;
 
       // Create camera
@@ -86,14 +86,19 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
       setLoadProgress(50);
 
-      // Add lighting
-      const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+      // Add brighter lighting
+      const ambientLight = new THREE.AmbientLight(0x404040, 1.0);
       scene.add(ambientLight);
 
-      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 1.0);
       directionalLight.position.set(10, 10, 5);
       directionalLight.castShadow = true;
       scene.add(directionalLight);
+      
+      // Add a second light from the opposite side
+      const directionalLight2 = new THREE.DirectionalLight(0xffffff, 0.5);
+      directionalLight2.position.set(-10, 10, -5);
+      scene.add(directionalLight2);
 
       setLoadProgress(60);
 
@@ -137,6 +142,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       const fileExt = fileName.toLowerCase().split('.').pop() || '';
       
       if (fileExt === 'step' || fileExt === 'stp') {
+        console.log('Creating STEP file visualization...');
         // For STEP files, create a technical looking part
         const mainGeometry = new THREE.BoxGeometry(3, 1.5, 2);
         const material = new THREE.MeshPhongMaterial({ 
@@ -146,6 +152,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
         const main = new THREE.Mesh(mainGeometry, material);
         main.castShadow = true;
         group.add(main);
+        console.log('Added main box to group');
         
         // Add features based on file content analysis
         if (analysis.hasHoles || analysis.hasCylinders) {
@@ -166,6 +173,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
         }
         
       } else if (fileExt === 'igs' || fileExt === 'iges') {
+        console.log('Creating IGES file visualization...');
         // For IGES files, create curved surfaces
         const curvePoints = [];
         for (let i = 0; i <= 50; i++) {
@@ -183,20 +191,53 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
         const surface = new THREE.Mesh(tubeGeometry, material);
         surface.castShadow = true;
         group.add(surface);
+        console.log('Added tube surface to group');
+      } else {
+        console.log('Creating fallback visualization for unknown file type...');
+        // Fallback for any other file type
+        const fallbackGeometry = new THREE.CylinderGeometry(1, 1, 2, 16);
+        const fallbackMaterial = new THREE.MeshPhongMaterial({ color: 0x3182CE });
+        const fallbackMesh = new THREE.Mesh(fallbackGeometry, fallbackMaterial);
+        fallbackMesh.castShadow = true;
+        group.add(fallbackMesh);
+        console.log('Added fallback cylinder to group');
       }
       
       scene.add(group);
+      console.log('Added group to scene, group has', group.children.length, 'children');
       
       // Add grid for reference
       const gridHelper = new THREE.GridHelper(10, 10, 0xe0e0e0, 0xe0e0e0);
       gridHelper.position.y = -1.5;
       scene.add(gridHelper);
       
+      // Position camera to view the objects
+      if (cameraRef.current) {
+        cameraRef.current.position.set(5, 5, 5);
+        cameraRef.current.lookAt(0, 0, 0);
+      }
+      
       setLoadProgress(85);
       
     } catch (error) {
       console.error('Error analyzing CAD file:', error);
       setError(`Error analyzing file: ${error.message}`);
+      
+      // Add a simple fallback object so something is visible
+      const fallbackGeometry = new THREE.BoxGeometry(2, 1, 1);
+      const fallbackMaterial = new THREE.MeshPhongMaterial({ 
+        color: 0xff6b6b,
+        transparent: true,
+        opacity: 0.7
+      });
+      const fallbackMesh = new THREE.Mesh(fallbackGeometry, fallbackMaterial);
+      scene.add(fallbackMesh);
+      
+      // Position camera for fallback
+      if (cameraRef.current) {
+        cameraRef.current.position.set(3, 3, 3);
+        cameraRef.current.lookAt(0, 0, 0);
+      }
     }
   };
   
