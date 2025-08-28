@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Download, RotateCcw, ZoomIn, ZoomOut, Loader2, FileText, Play } from 'lucide-react';
 import * as THREE from 'three';
-// CAD file information viewer - displays file details and metadata
+// CAD file analyzer - extracts real file information and metadata
 
 interface CADViewerProps {
   fileData: Blob;
