@@ -722,9 +722,57 @@ export function TableOutput() {
             </ScrollArea>
           </div>
         ) : viewMode === 'single' ? (
-          // Single View - For files mode, show just the FileOutput without navigation
+          // Single View - For files mode, show FileOutput with navigation controls
           isFilesMode && items.length > 0 && items[currentSingleIndex] ? (
-            <FileOutput fileGuid={items[currentSingleIndex].guid} />
+            <div className="flex-1 overflow-hidden flex flex-col">
+              {/* Navigation Controls */}
+              <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => navigateToFirst()}
+                    disabled={currentSingleIndex === 0}
+                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-testid="nav-first"
+                  >
+                    <SkipBack className="h-4 w-4 text-blue-600" />
+                  </button>
+                  <button
+                    onClick={() => navigateToPrevious()}
+                    disabled={currentSingleIndex === 0}
+                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-testid="nav-previous"
+                  >
+                    <ChevronLeft className="h-4 w-4 text-blue-600" />
+                  </button>
+                </div>
+                
+                <div className="text-sm text-muted-foreground">
+                  {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => navigateToNext(totalCount)}
+                    disabled={currentSingleIndex >= totalCount - 1}
+                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-testid="nav-next"
+                  >
+                    <ChevronRight className="h-4 w-4 text-blue-600" />
+                  </button>
+                  <button
+                    onClick={() => navigateToLast(totalCount)}
+                    disabled={currentSingleIndex >= totalCount - 1}
+                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-testid="nav-last"
+                  >
+                    <SkipForward className="h-4 w-4 text-blue-600" />
+                  </button>
+                </div>
+              </div>
+              
+              {/* File Display */}
+              <FileOutput fileGuid={items[currentSingleIndex].guid} />
+            </div>
           ) : (
             // Regular single view for non-files
             <div className="flex-1 overflow-hidden flex flex-col">
