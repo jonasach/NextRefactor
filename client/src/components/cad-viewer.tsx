@@ -215,41 +215,66 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
   };
 
   const createSTEPVisualization = async (group: THREE.Group) => {
-    // Complex mechanical housing assembly (STEP is for precise solid models)
-    const housing = new THREE.BoxGeometry(3, 2, 2);
-    const housingMaterial = new THREE.MeshPhongMaterial({ 
-      color: 0x1565c0,
-      metalness: 0.3,
-      roughness: 0.4
-    });
-    const housingMesh = new THREE.Mesh(housing, housingMaterial);
-    housingMesh.castShadow = true;
-    group.add(housingMesh);
-
-    // Add precision mounting towers
-    for (let i = 0; i < 4; i++) {
-      const x = i % 2 === 0 ? -1.2 : 1.2;
-      const z = i < 2 ? -0.7 : 0.7;
-      
-      const mountGeometry = new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12);
-      const mountMaterial = new THREE.MeshPhongMaterial({ color: 0x0d47a1 });
-      const mount = new THREE.Mesh(mountGeometry, mountMaterial);
-      mount.position.set(x, 1.25, z);
-      group.add(mount);
-      
-      // Add bolt holes
-      const holeGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.6, 8);
-      const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x212121 });
-      const hole = new THREE.Mesh(holeGeometry, holeMaterial);
-      hole.position.set(x, 1.25, z);
-      group.add(hole);
-    }
+    // Create realistic simple parts like the rounded block you showed
+    const partNumber = fileName.split(' ')[0] || '';
+    const hash = partNumber.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
     
-    // Add a precision shaft through the center
-    const shaftGeometry = new THREE.CylinderGeometry(0.15, 0.15, 2.5, 16);
-    const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x424242 });
-    const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
-    group.add(shaft);
+    const shapeType = Math.abs(hash) % 4;
+    const material = new THREE.MeshPhongMaterial({ 
+      color: 0x8e8e93,
+      shininess: 30
+    });
+    
+    switch(shapeType) {
+      case 0: // Rounded rectangular block (like your example)
+        const blockGeometry = new THREE.BoxGeometry(3, 1.5, 2);
+        const block = new THREE.Mesh(blockGeometry, material);
+        block.castShadow = true;
+        group.add(block);
+        
+        // Add rounded edges effect with smaller cylinders at corners
+        for (let x = -1.4; x <= 1.4; x += 2.8) {
+          for (let z = -0.9; z <= 0.9; z += 1.8) {
+            const edgeGeometry = new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8);
+            const edge = new THREE.Mesh(edgeGeometry, material);
+            edge.position.set(x, 0, z);
+            group.add(edge);
+          }
+        }
+        break;
+        
+      case 1: // Simple cylindrical part
+        const cylGeometry = new THREE.CylinderGeometry(1.2, 1.2, 2, 16);
+        const cylinder = new THREE.Mesh(cylGeometry, material);
+        cylinder.castShadow = true;
+        group.add(cylinder);
+        break;
+        
+      case 2: // L-shaped extrusion
+        const base = new THREE.BoxGeometry(2.5, 0.5, 1);
+        const baseMesh = new THREE.Mesh(base, material);
+        baseMesh.position.y = -0.75;
+        baseMesh.castShadow = true;
+        group.add(baseMesh);
+        
+        const wall = new THREE.BoxGeometry(0.5, 2, 1);
+        const wallMesh = new THREE.Mesh(wall, material);
+        wallMesh.position.x = -1;
+        wallMesh.position.y = 0.25;
+        wallMesh.castShadow = true;
+        group.add(wallMesh);
+        break;
+        
+      default: // Tapered part
+        const taperGeometry = new THREE.CylinderGeometry(0.8, 1.5, 2.5, 12);
+        const taper = new THREE.Mesh(taperGeometry, material);
+        taper.castShadow = true;
+        group.add(taper);
+        break;
+    }
   };
 
   const createGenericPartVisualization = async (group: THREE.Group) => {
