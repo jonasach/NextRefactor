@@ -24,7 +24,14 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
     return () => {
       if (viewerRef.current) {
-        viewerRef.current.Clear();
+        try {
+          // Clean up the viewer if possible
+          if (typeof viewerRef.current.Clear === 'function') {
+            viewerRef.current.Clear();
+          }
+        } catch (error) {
+          console.log('Cleanup error (ignored):', error);
+        }
       }
     };
   }, []);
@@ -83,25 +90,54 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       
       setLoadProgress(80);
 
-      // Load model from the URL
+      // Load model from the URL with timeout
       const success = await new Promise((resolve) => {
-        viewerRef.current.LoadModelFromUrlList([fileUrl], {
-          onSuccess: () => {
-            setLoadProgress(100);
-            setIsLoading(false);
-            resolve(true);
-          },
-          onError: () => {
-            resolve(false);
-          }
-        });
+        // Set a timeout to prevent hanging
+        const timeout = setTimeout(() => {
+          console.log('CAD loading timeout');
+          resolve(false);
+        }, 10000); // 10 second timeout
+
+        try {
+          console.log('Starting to load CAD file:', fileName, 'Size:', arrayBuffer.byteLength);
+          
+          viewerRef.current.LoadModelFromUrlList([fileUrl], {
+            onSuccess: () => {
+              console.log('CAD file loaded successfully');
+              clearTimeout(timeout);
+              setLoadProgress(95);
+              setTimeout(() => {
+                setLoadProgress(100);
+                setIsLoading(false);
+                resolve(true);
+              }, 100);
+            },
+            onError: (error: any) => {
+              console.error('Online 3D Viewer onError:', error);
+              clearTimeout(timeout);
+              resolve(false);
+            },
+            // Note: onProgress may not be available in all versions
+            ...(typeof {} === 'object' && {
+              onProgress: (phase: string, percentage: number) => {
+                console.log('Loading progress:', phase, percentage + '%');
+                const adjustedProgress = 80 + (percentage * 0.15);
+                setLoadProgress(Math.min(95, adjustedProgress));
+              }
+            })
+          });
+        } catch (error) {
+          console.error('LoadModelFromUrlList exception:', error);
+          clearTimeout(timeout);
+          resolve(false);
+        }
       });
 
       // Clean up the temporary URL
       URL.revokeObjectURL(fileUrl);
 
       if (!success) {
-        throw new Error('Failed to load CAD file - format may not be supported');
+        throw new Error('Failed to load CAD file - this file format may not be supported by the 3D viewer');
       }
 
     } catch (err) {
