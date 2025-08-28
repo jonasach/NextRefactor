@@ -45,18 +45,6 @@
         "outputPage":"FormOutput"
     },
     {
-        "id": "5",
-        "parentId": null,
-        "label": "ThingWorx",
-        "icon": "FcLineChart",
-        "selectedPage": "externalLink",
-        "arenaEndPoint": "",
-        "arenaListName": "",
-        "arenaListNumber": "",
-        "outputPage":"UrlOutput",
-        "externalURL": "https://arenasolutions.na.gooddata.com/dashboard.html#workspace=/gdc/workspaces/qy77hw96y43e7f55o8dkj8rzwyoggan3&dashboard=/gdc/md/qy77hw96y43e7f55o8dkj8rzwyoggan3/obj/395681"        
-    },
-    {
         "id": "6",
         "parentId": null,
         "label": "Supplier",
