@@ -383,7 +383,6 @@ export function TableOutput() {
                     <TableHead className="hidden xl:table-cell w-[100px]">Effective</TableHead>
                     <TableHead className="hidden lg:table-cell w-[80px]">Rev</TableHead>
                     <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
-                    <TableHead className="hidden xl:table-cell w-[140px]">Creator</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -455,11 +454,6 @@ export function TableOutput() {
                             {item.lifecyclePhase.name}
                           </Badge>
                         )}
-                      </TableCell>
-                      <TableCell className="hidden xl:table-cell">
-                        <div className="text-sm text-muted-foreground">
-                          {item.creator?.fullName || 'Unknown'}
-                        </div>
                       </TableCell>
                       <TableCell>
                         <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
