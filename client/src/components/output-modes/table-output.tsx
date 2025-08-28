@@ -117,11 +117,6 @@ export function TableOutput() {
 
   // Check if we're in files mode and a file is selected
   const isFilesMode = selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories');
-  
-  // If this is files mode and a file is selected, show FileOutput instead
-  if (isFilesMode && selectedItemGuid) {
-    return <FileOutput fileGuid={selectedItemGuid} />;
-  }
 
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
@@ -378,6 +373,11 @@ export function TableOutput() {
   }
 
   const { items, totalCount, totalPages } = filteredAndPaginatedData;
+
+  // If this is files mode and a file is selected, show FileOutput instead
+  if (isFilesMode && selectedItemGuid) {
+    return <FileOutput fileGuid={selectedItemGuid} />;
+  }
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
