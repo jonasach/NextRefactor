@@ -406,7 +406,7 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
                 variant="outline"
                 size="sm"
                 onClick={handleDownload}
-                disabled={!pdfData}
+                disabled={!fileData}
                 className="border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400"
                 data-testid="button-download"
               >
@@ -543,7 +543,7 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
                         )}
                         <Button
                           onClick={analyzeDocument}
-                          disabled={isAnalyzing || !pdfData}
+                          disabled={isAnalyzing || !fileData}
                           size="sm"
                           className="bg-purple-600 hover:bg-purple-700 text-white"
                           data-testid="button-analyze-pdf"
