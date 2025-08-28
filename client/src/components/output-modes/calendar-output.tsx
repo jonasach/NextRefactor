@@ -16,9 +16,9 @@ export function CalendarOutput() {
     : selectedItemWorld?.templateGuid;
   
   return (
-    <div className="h-full w-full flex flex-col">
+    <div className="h-full w-full flex flex-col overflow-hidden">
       {/* View Toggle Header */}
-      <div className="flex items-center justify-between p-4 border-b bg-white dark:bg-gray-900">
+      <div className="flex items-center justify-between p-4 border-b bg-white dark:bg-gray-900 flex-shrink-0">
         <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Event Calendar
         </h2>
@@ -47,7 +47,7 @@ export function CalendarOutput() {
       </div>
       
       {/* View Content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 min-h-0 overflow-hidden">
         {viewMode === 'calendar' ? (
           <AuditCalendar 
             className="h-full w-full" 

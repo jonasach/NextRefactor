@@ -200,9 +200,9 @@ export function EventListView({ className = '', templateGuid }: EventListViewPro
   }
 
   return (
-    <div className={cn("h-full flex flex-col", className)}>
+    <div className={cn("h-full flex flex-col overflow-hidden", className)}>
       {/* Filters and Search */}
-      <div className="p-4 border-b bg-gray-50 dark:bg-gray-800 space-y-4">
+      <div className="p-4 border-b bg-gray-50 dark:bg-gray-800 space-y-4 flex-shrink-0">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Search */}
           <div className="flex-1 relative">
@@ -264,7 +264,7 @@ export function EventListView({ className = '', templateGuid }: EventListViewPro
       </div>
 
       {/* Event List */}
-      <div className="flex-1 overflow-auto p-4">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4">
         {sortedEvents.length === 0 ? (
           <div className="text-center py-12">
             <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
