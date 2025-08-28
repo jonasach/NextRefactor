@@ -204,6 +204,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // POST version for Arena API requests (used by where-used functionality)
+  app.post("/api/arena/get", async (req: Request, res: Response) => {
+    try {
+      const { endpoint, sessionId } = req.body;
+      
+      if (!sessionId || !endpoint) {
+        return res.status(400).json({ message: "Session ID and endpoint are required" });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/${endpoint}`;
+      
+      console.log("Arena POST /get request:", {
+        url: remoteApiUrl,
+        endpoint: endpoint
+      });
+      
+      const response = await fetch(remoteApiUrl, {
+        method: "GET",
+        headers: {
+          "arena_session_id": sessionId,
+        },
+      });
+
+      const data = await response.json();
+      console.log("Arena POST /get response:", response.status, endpoint.includes("whereused") ? "whereused data:" : "data:", data);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error("Arena POST /get error:", error);
+      res.status(500).json({ message: "Arena API request failed" });
+    }
+  });
+
   app.put("/api/arena/put", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;
