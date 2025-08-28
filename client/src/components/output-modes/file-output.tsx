@@ -517,7 +517,7 @@ export function FileOutput() {
                   <Page
                     key={`page_${index + 1}`}
                     pageNumber={index + 1}
-                    width={Math.min(800, window.innerWidth * 0.8)}
+                    width={Math.min(1200, window.innerWidth * 0.95)}
                     className="shadow-lg border border-gray-200 rounded-lg"
                   />
                 ))}
