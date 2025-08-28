@@ -403,7 +403,8 @@ export function TableOutput() {
                             variant="outline" 
                             className={cn(
                               "text-xs ml-1",
-                              item.lifecyclePhase.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                              (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                               item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                               item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
                               (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
                                item.lifecyclePhase.name.toLowerCase().includes('pending') ||
@@ -481,7 +482,8 @@ export function TableOutput() {
                               variant="outline" 
                               className={cn(
                                 "text-xs",
-                                item.lifecyclePhase.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                                (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                                 item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                                 item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
                                 (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
                                  item.lifecyclePhase.name.toLowerCase().includes('pending') ||
@@ -613,7 +615,8 @@ export function TableOutput() {
                             variant="outline" 
                             className={cn(
                               "text-xs",
-                              itemDetail.lifecyclePhase?.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                              (itemDetail.lifecyclePhase?.name.toLowerCase().includes('production') || 
+                               itemDetail.lifecyclePhase?.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                               itemDetail.lifecyclePhase?.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
                               (itemDetail.lifecyclePhase?.name.toLowerCase().includes('unreleased') || 
                                itemDetail.lifecyclePhase?.name.toLowerCase().includes('pending') ||
