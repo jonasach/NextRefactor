@@ -49,8 +49,18 @@ export function TableOutput() {
       }
 
       try {
-        // Construct the items endpoint with category filter
-        const endpoint = `items?limit=400&category.guid=${selectedGUID}`;
+        // Construct the items endpoint with proper criteria format for category filtering
+        const criteria = JSON.stringify([
+          [
+            {
+              "attribute": "category.guid",
+              "value": selectedGUID,
+              "operator": "IS_EQUAL_TO"
+            }
+          ]
+        ]);
+        const encodedCriteria = encodeURIComponent(criteria);
+        const endpoint = `items?limit=400&criteria=${encodedCriteria}`;
         const response = await arenaGet(endpoint);
         console.log('TableOutput: Fetched items for category:', selectedGUID, response);
         return response;
