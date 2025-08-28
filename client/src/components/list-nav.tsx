@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Search } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
+import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 interface ArenaListItem {
@@ -22,6 +23,7 @@ interface ArenaListItem {
 }
 
 export function ListNav() {
+  const screenSize = useScreenSize();
   const { 
     selectedItemWorld, 
     selectedGUID, 
@@ -105,8 +107,14 @@ export function ListNav() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="p-4 border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50">
-        <h3 className="text-lg font-bold text-blue-800">{selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : selectedItemWorld.label}</h3>
+      <div className={cn(
+        "border-b flex-shrink-0 bg-gradient-to-r from-blue-50 to-indigo-50",
+        screenSize === 'mobile' ? "p-3" : "p-4"
+      )}>
+        <h3 className={cn(
+          "font-bold text-blue-800",
+          screenSize === 'mobile' ? "text-base" : "text-lg"
+        )}>{selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : selectedItemWorld.label}</h3>
         {arenaData && (
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500"></div>
@@ -169,7 +177,8 @@ export function ListNav() {
                 <Card
                   key={item.guid}
                   className={cn(
-                    "p-3 cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-md",
+                    "cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-md touch-manipulation",
+                    screenSize === 'mobile' ? "p-4 min-h-[80px]" : "p-3",
                     selectedGUID === item.guid && "border-blue-500 bg-blue-50 shadow-md"
                   )}
                   onClick={() => handleItemSelect(item)}
@@ -178,10 +187,16 @@ export function ListNav() {
                   <div className="space-y-2">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h4 className="text-sm font-semibold text-blue-800 line-clamp-2">
+                        <h4 className={cn(
+                          "font-semibold text-blue-800 line-clamp-2",
+                          screenSize === 'mobile' ? "text-base" : "text-sm"
+                        )}>
                           {selectedItemWorld.arenaListName === 'number' ? (item.number || item.name) : item.name}
                         </h4>
-                        <p className="text-xs font-medium text-blue-600 line-clamp-1">
+                        <p className={cn(
+                          "font-medium text-blue-600 line-clamp-1",
+                          screenSize === 'mobile' ? "text-sm" : "text-xs"
+                        )}>
                           {selectedItemWorld.arenaListNumber === 'name' ? item.name : 
                            selectedItemWorld.arenaListNumber === 'shortName' ? item.shortName : 
                            item.title || item.number || item.shortName}

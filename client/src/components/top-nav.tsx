@@ -7,9 +7,12 @@ import { Settings, Home, Mail, Search, Bell } from 'lucide-react';
 import { FaHome, FaCog, FaEnvelope, FaBell, FaSearch, FaUser } from 'react-icons/fa';
 import { MdDashboard, MdSettings } from 'react-icons/md';
 import { useArena } from '@/contexts/arena-context';
+import { useScreenSize } from '@/hooks/use-mobile';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { cn } from '@/lib/utils';
 
 export function TopNav() {
+  const screenSize = useScreenSize();
   const { 
     showSettingsNav, 
     setShowSettingsNav, 
@@ -31,15 +34,29 @@ export function TopNav() {
 
   return (
     <div className="outlook-ribbon dark:bg-gray-900 dark:border-gray-700">
-      <div className="flex h-16 items-center px-6 gap-4">
+      <div className={cn(
+        "flex items-center gap-4",
+        screenSize === 'mobile' ? "h-14 px-3" : "h-16 px-6"
+      )}>
         {/* Arena PLM Brand */}
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
-            <MdDashboard className="h-6 w-6 text-white" />
+          <div className={cn(
+            "rounded-lg bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center",
+            screenSize === 'mobile' ? "h-8 w-8" : "h-10 w-10"
+          )}>
+            <MdDashboard className={cn(
+              "text-white",
+              screenSize === 'mobile' ? "h-4 w-4" : "h-6 w-6"
+            )} />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-lg text-gray-800 dark:text-gray-200 leading-none">Arena PLM</span>
-            <span className="text-xs text-blue-600 dark:text-blue-400 leading-none">Product Lifecycle Management</span>
+            <span className={cn(
+              "font-bold text-gray-800 dark:text-gray-200 leading-none",
+              screenSize === 'mobile' ? "text-base" : "text-lg"
+            )}>Arena PLM</span>
+            {screenSize !== 'mobile' && (
+              <span className="text-xs text-blue-600 dark:text-blue-400 leading-none">Product Lifecycle Management</span>
+            )}
           </div>
         </div>
 
@@ -49,30 +66,42 @@ export function TopNav() {
             variant="ghost"
             size="sm"
             onClick={handleHomeClick}
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
+            className={cn(
+              "flex-col gap-1 nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950 touch-manipulation",
+              screenSize === 'mobile' ? "h-10 px-2 text-xs" : "h-12 px-4 text-xs"
+            )}
             data-testid="button-home"
           >
-            <FaHome className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span className="text-blue-700 dark:text-blue-300 font-medium">Home</span>
+            <FaHome className={cn(
+              "text-blue-600 dark:text-blue-400",
+              screenSize === 'mobile' ? "h-4 w-4" : "h-5 w-5"
+            )} />
+            {screenSize !== 'mobile' && (
+              <span className="text-blue-700 dark:text-blue-300 font-medium">Home</span>
+            )}
           </Button>
           
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
-          >
-            <FaSearch className="h-5 w-5 text-green-600 dark:text-green-400" />
-            <span className="text-blue-700 dark:text-blue-300 font-medium">Search</span>
-          </Button>
-          
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950"
-          >
-            <FaBell className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            <span className="text-blue-700 dark:text-blue-300 font-medium">Alerts</span>
-          </Button>
+          {screenSize !== 'mobile' && (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950 touch-manipulation"
+              >
+                <FaSearch className="h-5 w-5 text-green-600 dark:text-green-400" />
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Search</span>
+              </Button>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-12 px-4 flex-col gap-1 text-xs nav-item-blue hover:bg-blue-50 dark:hover:bg-blue-950 touch-manipulation"
+              >
+                <FaBell className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Alerts</span>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Arena Session ID Display */}

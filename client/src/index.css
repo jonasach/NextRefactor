@@ -214,3 +214,43 @@
     color: var(--ms-blue-dark);
   }
 }
+
+/* Mobile-first responsive utilities */
+@media (max-width: 767px) {
+  /* Touch-friendly tap targets */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Better spacing for mobile */
+  .mobile-spacing {
+    padding: 1rem 0.75rem;
+  }
+  
+  /* Enhanced button states for touch */
+  button:active {
+    transform: scale(0.97);
+    transition: transform 0.1s ease;
+  }
+  
+  /* Better touch scrolling */
+  .mobile-scroll {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tablet-layout {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+/* Desktop enhancements */
+@media (min-width: 1024px) {
+  .desktop-layout {
+    grid-template-columns: 300px 1fr;
+  }
+}

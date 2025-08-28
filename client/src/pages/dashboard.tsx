@@ -2,18 +2,23 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SideNav } from "@/components/side-nav";
 import { ListNav } from "@/components/list-nav";
 import { MainBody } from "@/components/main-body";
 import { TopNav } from "@/components/top-nav";
 import { useArena } from "@/contexts/arena-context";
+import { useScreenSize } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import type { User } from "@shared/schema";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const [user, setUser] = useState<User | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileListOpen, setMobileListOpen] = useState(false);
+  const screenSize = useScreenSize();
   
   const { 
     showSideNav, 
@@ -33,6 +38,28 @@ export default function Dashboard() {
     setUser(JSON.parse(storedUser));
   }, [setLocation]);
 
+  // Auto-hide navigation on mobile/tablet for better UX
+  useEffect(() => {
+    if (screenSize === 'mobile') {
+      setShowSideNav(false);
+      setShowListNav(false);
+    } else if (screenSize === 'tablet') {
+      setShowSideNav(true);
+      setShowListNav(false);
+    } else {
+      setShowSideNav(true);
+      setShowListNav(true);
+    }
+  }, [screenSize, setShowSideNav, setShowListNav]);
+
+  // Close mobile menus when screen size changes
+  useEffect(() => {
+    if (screenSize !== 'mobile') {
+      setMobileMenuOpen(false);
+      setMobileListOpen(false);
+    }
+  }, [screenSize]);
+
   const handleLogout = () => {
     localStorage.removeItem("user");
     setLocation("/arena-login");
@@ -47,59 +74,92 @@ export default function Dashboard() {
       {/* Top Navigation */}
       <TopNav />
       
+      {/* Mobile Navigation Buttons */}
+      {screenSize === 'mobile' && (
+        <div className="flex items-center gap-2 p-2 border-b bg-card">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="md:hidden">
+                <Menu className="h-4 w-4" />
+                <span className="ml-2">Menu</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-64 p-0">
+              <SideNav />
+            </SheetContent>
+          </Sheet>
+          
+          <Sheet open={mobileListOpen} onOpenChange={setMobileListOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="sm" className="md:hidden">
+                <ChevronRight className="h-4 w-4" />
+                <span className="ml-2">Items</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-80 p-0">
+              <ListNav />
+            </SheetContent>
+          </Sheet>
+        </div>
+      )}
+      
       {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Side Navigation - Arena Navigation Menu */}
-        <div className={cn(
-          "relative transition-all duration-300 ease-in-out border-r bg-card",
-          showSideNav ? "w-64" : "w-12"
-        )}>
-          {showSideNav && <SideNav />}
-          
-          {/* Side Nav Toggle Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "absolute top-2 z-10 h-8 w-8",
-              showSideNav ? "right-2" : "left-2"
-            )}
-            onClick={() => setShowSideNav(!showSideNav)}
-            data-testid="button-toggle-sidenav"
-          >
-            {showSideNav ? (
-              <ChevronLeft className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
+        {/* Desktop/Tablet Side Navigation */}
+        {screenSize !== 'mobile' && (
+          <div className={cn(
+            "relative transition-all duration-300 ease-in-out border-r bg-card",
+            showSideNav ? (screenSize === 'tablet' ? "w-56" : "w-64") : "w-12"
+          )}>
+            {showSideNav && <SideNav />}
+            
+            {/* Side Nav Toggle Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "absolute top-2 z-10 h-8 w-8",
+                showSideNav ? "right-2" : "left-2"
+              )}
+              onClick={() => setShowSideNav(!showSideNav)}
+              data-testid="button-toggle-sidenav"
+            >
+              {showSideNav ? (
+                <ChevronLeft className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        )}
 
-        {/* List Navigation - Arena Object Lists */}
-        <div className={cn(
-          "relative transition-all duration-300 ease-in-out border-r bg-card",
-          showListNav ? "w-80" : "w-12"
-        )}>
-          {showListNav && <ListNav />}
-          
-          {/* List Nav Toggle Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "absolute top-2 z-10 h-8 w-8",
-              showListNav ? "right-2" : "left-2"
-            )}
-            onClick={() => setShowListNav(!showListNav)}
-            data-testid="button-toggle-listnav"
-          >
-            {showListNav ? (
-              <ChevronLeft className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
+        {/* Desktop/Tablet List Navigation */}
+        {screenSize !== 'mobile' && (
+          <div className={cn(
+            "relative transition-all duration-300 ease-in-out border-r bg-card",
+            showListNav ? (screenSize === 'tablet' ? "w-72" : "w-80") : "w-12"
+          )}>
+            {showListNav && <ListNav />}
+            
+            {/* List Nav Toggle Button */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className={cn(
+                "absolute top-2 z-10 h-8 w-8",
+                showListNav ? "right-2" : "left-2"
+              )}
+              onClick={() => setShowListNav(!showListNav)}
+              data-testid="button-toggle-listnav"
+            >
+              {showListNav ? (
+                <ChevronLeft className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        )}
 
         {/* Main Body - Arena Object Details */}
         <div className={cn(
