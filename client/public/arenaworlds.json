@@ -16,10 +16,10 @@
         "label": "Files",
         "icon": "FcFolder",
         "selectedPage": "arenalist",
-        "arenaEndPoint": "files?limit=50&number=*01*&format=pdf",
-        "arenaListName": "number",
-        "arenaListNumber": "title",
-        "outputPage":"FileOutput"
+        "arenaEndPoint": "settings/files/categories?includeDeleted=false",
+        "arenaListName": "name",
+        "arenaListNumber": "path",
+        "outputPage": "TableOutput"
     },
     {
         "id": "3",
