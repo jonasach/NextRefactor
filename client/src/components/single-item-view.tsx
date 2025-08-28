@@ -62,6 +62,7 @@ export default function SingleItemView({
     }
     return null;
   })();
+  
   // Fetch detailed item information
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
     queryKey: ['arena-item-detail', item.guid],
@@ -85,77 +86,10 @@ export default function SingleItemView({
     queryKey: ['arena-item-image', item.guid],
     queryFn: async () => {
       if (!arenaSessionId) return null;
-      try {
-        // Try different endpoints for images
-        let result;
-        try {
-          result = await arenaGet(`items/${item.guid}/files`);
-          console.log('SingleItemView: Fetched files for', item.guid, ':', result);
-          // Also try to get a preview/thumbnail specifically
-          try {
-            const previewResult = await arenaGet(`files/${item.guid}/preview`);
-            console.log('SingleItemView: Fetched preview for', item.guid, ':', previewResult);
-            if (previewResult && previewResult.url) {
-              return previewResult.url;
-            }
-          } catch (previewError) {
-            console.log('Preview endpoint failed');
-          }
-        } catch (error) {
-          console.log('Files endpoint failed, trying thumbnail...');
-          try {
-            result = await arenaGet(`items/${item.guid}/thumbnail`);
-            console.log('SingleItemView: Fetched thumbnail for', item.guid, ':', result);
-          } catch (thumbError) {
-            console.log('Thumbnail endpoint failed, trying attachments...');
-            result = await arenaGet(`items/${item.guid}/attachments`);
-            console.log('SingleItemView: Fetched attachments for', item.guid, ':', result);
-          }
-        }
-        
-        // Look for image files in the response
-        if (result && result.results) {
-          const imageFile = result.results.find((file: any) => {
-            const fileName = file.file?.name || file.name || '';
-            const fileMimeType = file.file?.mimeType || file.mimeType || '';
-            const fileCategory = file.file?.category?.name || file.category?.name || '';
-            
-            console.log('Checking file:', fileName, 'MimeType:', fileMimeType, 'Category:', fileCategory);
-            
-            const isImage = fileName && (
-              fileName.toLowerCase().includes('.jpg') || 
-              fileName.toLowerCase().includes('.jpeg') || 
-              fileName.toLowerCase().includes('.png') || 
-              fileName.toLowerCase().includes('.gif') ||
-              fileName.toLowerCase().includes('.svg') ||
-              fileMimeType.startsWith('image/') ||
-              fileCategory.toLowerCase().includes('image')
-            );
-            
-            if (isImage) {
-              console.log('✓ Found image file:', fileName);
-            }
-            
-            return isImage;
-          });
-          
-          if (imageFile) {
-            console.log('Found image file:', imageFile);
-            const fileGuid = imageFile.file?.guid || imageFile.guid;
-            if (fileGuid) {
-              // Try to get file content through our API
-              console.log('Attempting to create image URL for file GUID:', fileGuid);
-              // Pass session ID as a header through a custom request approach
-              return `/api/arena/file-content/${fileGuid}?sessionId=${arenaSessionId}`;
-            }
-          }
-          return imageFile?.url || imageFile?.downloadUrl || imageFile?.file?.url || null;
-        }
-        return result?.url || result?.downloadUrl || null;
-      } catch (error) {
-        console.error('Failed to fetch item image:', error);
-        return null;
-      }
+      
+      // Use the correct Arena thumbnail endpoint
+      console.log(`Using Arena thumbnail endpoint: items/${item.guid}/image/content`);
+      return `/api/arena/thumbnail/${item.guid}?sessionId=${arenaSessionId}`;
     },
     enabled: !!item.guid && !!arenaSessionId,
     staleTime: 10 * 60 * 1000, // 10 minutes
@@ -250,19 +184,19 @@ export default function SingleItemView({
                   </CardHeader>
                   <CardContent className="pt-4">
                     {isImageLoading ? (
-                      <div className="w-full h-32 bg-gray-200 rounded-lg animate-pulse"></div>
+                      <div className="w-[300px] h-[300px] bg-gray-200 rounded-lg animate-pulse mx-auto"></div>
                     ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
                       <img 
                         src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
                         alt={item.name || 'Item image'}
-                        className="w-full h-32 object-cover rounded-lg border"
+                        className="w-[300px] h-[300px] object-cover rounded-lg border mx-auto"
                         onError={(e) => {
                           console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
                           e.currentTarget.style.display = 'none';
                         }}
                       />
                     ) : (
-                      <div className="w-full h-32 bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
+                      <div className="w-[300px] h-[300px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center mx-auto">
                         <Package className="h-8 w-8 text-gray-400" />
                         <div className="ml-2 text-xs text-gray-500">No image available</div>
                       </div>
