@@ -542,7 +542,7 @@ export function TableOutput() {
                             </Badge>
                           )}
                           {item.revisionStatus && (
-                            <Badge variant="secondary" className="text-xs">
+                            <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
                               {item.revisionStatus}
                             </Badge>
                           )}
@@ -653,7 +653,7 @@ export function TableOutput() {
                         </div>
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">Status</label>
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
                             {itemDetail.revisionStatus || 'Unknown'}
                           </Badge>
                         </div>
