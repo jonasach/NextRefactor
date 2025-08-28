@@ -114,7 +114,11 @@ export function ListNav() {
         <h3 className={cn(
           "font-bold text-blue-800",
           screenSize === 'mobile' ? "text-base" : "text-lg"
-        )}>{selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : selectedItemWorld.label}</h3>
+        )}>
+          {selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : 
+           selectedItemWorld.label === 'Item' ? 'Item Categories' : 
+           selectedItemWorld.label}
+        </h3>
         {arenaData && (
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500"></div>

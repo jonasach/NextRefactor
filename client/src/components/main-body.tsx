@@ -6,12 +6,13 @@ import { UrlOutput } from '@/components/output-modes/url-output';
 import { CalendarOutput } from '@/components/output-modes/calendar-output';
 import { RawOutput } from '@/components/output-modes/raw-output';
 import { TypeFieldFix } from '@/components/output-modes/type-field-fix';
+import { TableOutput } from '@/components/output-modes/table-output';
 
 export function MainBody() {
   const { selectedItemWorld, selectedGUID } = useArena();
 
-  // Calendar output and TypeFieldFix don't require a selectedGUID
-  if (!selectedItemWorld || (!selectedGUID && selectedItemWorld?.outputPage !== 'CalendarOutput' && selectedItemWorld?.outputPage !== 'TypeFieldFix')) {
+  // Calendar output, TypeFieldFix, and TableOutput don't require a selectedGUID initially
+  if (!selectedItemWorld || (!selectedGUID && selectedItemWorld?.outputPage !== 'CalendarOutput' && selectedItemWorld?.outputPage !== 'TypeFieldFix' && selectedItemWorld?.outputPage !== 'TableOutput')) {
     return (
       <div className="h-full flex items-center justify-center bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
         <div className="text-center">
@@ -49,6 +50,9 @@ export function MainBody() {
       
       case 'TypeFieldFix':
         return <TypeFieldFix />;
+      
+      case 'TableOutput':
+        return <TableOutput />;
       
       default:
         return <FormOutput />;
