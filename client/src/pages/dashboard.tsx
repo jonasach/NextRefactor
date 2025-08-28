@@ -44,13 +44,19 @@ export default function Dashboard() {
       setShowSideNav(false);
       setShowListNav(false);
     } else if (screenSize === 'tablet') {
-      setShowSideNav(true);
-      setShowListNav(false);
+      // On tablet, hide both navs when main content is showing (like calendar)
+      if (showMainBody) {
+        setShowSideNav(false);
+        setShowListNav(false);
+      } else {
+        setShowSideNav(true);
+        setShowListNav(false);
+      }
     } else {
       setShowSideNav(true);
       setShowListNav(true);
     }
-  }, [screenSize, setShowSideNav, setShowListNav]);
+  }, [screenSize, showMainBody, setShowSideNav, setShowListNav]);
 
   // Close mobile menus when screen size changes
   useEffect(() => {
@@ -75,7 +81,7 @@ export default function Dashboard() {
       <TopNav />
       
       {/* Mobile Navigation Buttons */}
-      {screenSize === 'mobile' && (
+      {screenSize === 'mobile' && !showMainBody && (
         <div className="flex items-center gap-2 p-2 border-b bg-card">
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
@@ -102,11 +108,27 @@ export default function Dashboard() {
           </Sheet>
         </div>
       )}
+
+      {/* Floating Menu Button for Mobile when Main Content is Showing */}
+      {screenSize === 'mobile' && showMainBody && (
+        <div className="fixed top-20 left-4 z-50">
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="default" size="icon" className="h-12 w-12 rounded-full shadow-lg">
+                <Menu className="h-5 w-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-64 p-0">
+              <SideNav />
+            </SheetContent>
+          </Sheet>
+        </div>
+      )}
       
       {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden">
         {/* Desktop/Tablet Side Navigation */}
-        {screenSize !== 'mobile' && (
+        {screenSize !== 'mobile' && (!showMainBody || screenSize === 'desktop') && (
           <div className={cn(
             "relative transition-all duration-300 ease-in-out border-r bg-card",
             showSideNav ? (screenSize === 'tablet' ? "w-56" : "w-64") : "w-12"
@@ -134,7 +156,7 @@ export default function Dashboard() {
         )}
 
         {/* Desktop/Tablet List Navigation */}
-        {screenSize !== 'mobile' && (
+        {screenSize !== 'mobile' && (!showMainBody || screenSize === 'desktop') && (
           <div className={cn(
             "relative transition-all duration-300 ease-in-out border-r bg-card",
             showListNav ? (screenSize === 'tablet' ? "w-72" : "w-80") : "w-12"
