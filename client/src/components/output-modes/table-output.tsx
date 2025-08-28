@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward } from 'lucide-react';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
+import { FileOutput } from './file-output';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -113,6 +114,14 @@ export function TableOutput() {
   }>({ key: null, direction: 'asc' });
   const [currentSingleIndex, setCurrentSingleIndex] = useState(0);
   const itemsPerPage = 50;
+
+  // Check if we're in files mode and a file is selected
+  const isFilesMode = selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories');
+  
+  // If this is files mode and a file is selected, show FileOutput instead
+  if (isFilesMode && selectedItemGuid) {
+    return <FileOutput />;
+  }
 
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
