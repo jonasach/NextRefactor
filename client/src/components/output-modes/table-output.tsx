@@ -470,10 +470,9 @@ export function TableOutput() {
           </div>
         ) : viewMode === 'table' ? (
           // Table View
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <ScrollArea className="flex-1">
-              <div className="min-w-full">
-                <Table>
+          <div className="h-full">
+            <ScrollArea className="h-[600px] w-full border rounded-md">
+              <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[120px]">
@@ -642,7 +641,6 @@ export function TableOutput() {
                   ))}
                 </TableBody>
               </Table>
-              </div>
             </ScrollArea>
           </div>
         ) : viewMode === 'cards' ? (
