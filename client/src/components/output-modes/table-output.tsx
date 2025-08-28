@@ -399,7 +399,17 @@ export function TableOutput() {
                           </Badge>
                         )}
                         {item.lifecyclePhase && (
-                          <Badge variant="outline" className="text-xs ml-1">
+                          <Badge 
+                            variant="outline" 
+                            className={cn(
+                              "text-xs ml-1",
+                              item.lifecyclePhase.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                              item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                              (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                               item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                               item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                            )}
+                          >
                             {item.lifecyclePhase.name}
                           </Badge>
                         )}
@@ -467,7 +477,17 @@ export function TableOutput() {
                       <div className="flex items-center justify-between pt-2">
                         <div className="flex flex-wrap gap-1">
                           {item.lifecyclePhase && (
-                            <Badge variant="outline" className="text-xs">
+                            <Badge 
+                              variant="outline" 
+                              className={cn(
+                                "text-xs",
+                                item.lifecyclePhase.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                                item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                                (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                                 item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                                 item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                              )}
+                            >
                               {item.lifecyclePhase.name}
                             </Badge>
                           )}
@@ -589,7 +609,17 @@ export function TableOutput() {
                         </div>
                         <div>
                           <label className="text-xs font-medium text-muted-foreground">Lifecycle Phase</label>
-                          <Badge variant="outline" className="text-xs">
+                          <Badge 
+                            variant="outline" 
+                            className={cn(
+                              "text-xs",
+                              itemDetail.lifecyclePhase?.name.toLowerCase().includes('production') && "border-green-500 text-green-700 bg-green-50",
+                              itemDetail.lifecyclePhase?.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                              (itemDetail.lifecyclePhase?.name.toLowerCase().includes('unreleased') || 
+                               itemDetail.lifecyclePhase?.name.toLowerCase().includes('pending') ||
+                               itemDetail.lifecyclePhase?.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                            )}
+                          >
                             {itemDetail.lifecyclePhase?.name || 'Unknown'}
                           </Badge>
                         </div>
