@@ -206,10 +206,7 @@ export function TableOutput() {
   // Handle item selection
   const handleItemClick = (item: ArenaItem) => {
     setSelectedItemGuid(item.guid);
-    // For files mode, don't open the detail modal - let FileOutput render instead
-    if (!isFilesMode) {
-      setIsDetailOpen(true);
-    }
+    setIsDetailOpen(true);
   };
 
   // Handle column sorting
@@ -377,10 +374,6 @@ export function TableOutput() {
 
   const { items, totalCount, totalPages } = filteredAndPaginatedData;
 
-  // If this is files mode and a file is selected, show FileOutput instead
-  if (isFilesMode && selectedItemGuid) {
-    return <FileOutput fileGuid={selectedItemGuid} />;
-  }
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -778,13 +771,17 @@ export function TableOutput() {
             
             {/* Single Item Display */}
             {items.length > 0 && items[currentSingleIndex] ? (
-              <SingleItemView 
-                item={items[currentSingleIndex]}
-                currentIndex={currentSingleIndex}
-                arenaSessionId={arenaSessionId}
-                arenaGet={arenaGet}
-                formatDate={formatDate}
-              />
+              isFilesMode ? (
+                <FileOutput fileGuid={items[currentSingleIndex].guid} />
+              ) : (
+                <SingleItemView 
+                  item={items[currentSingleIndex]}
+                  currentIndex={currentSingleIndex}
+                  arenaSessionId={arenaSessionId}
+                  arenaGet={arenaGet}
+                  formatDate={formatDate}
+                />
+              )
             ) : (
               <div className="flex-1 flex items-center justify-center">
                 <div className="text-center">
