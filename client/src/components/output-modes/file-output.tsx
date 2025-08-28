@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Download, FileText, File, Calendar, ChevronDown, ChevronUp, Sparkles, Brain, Lightbulb, CheckCircle, RotateCcw } from 'lucide-react';
+import { CADViewer } from '@/components/cad-viewer';
 import { FaFileAlt, FaInfo, FaClock } from 'react-icons/fa';
 import { useArena } from '@/contexts/arena-context';
 import 'react-pdf/dist/Page/TextLayer.css';
@@ -28,7 +29,7 @@ interface FileTypeInfo {
   type: 'pdf' | 'docx' | 'xlsx' | 'cad' | 'image' | 'text' | 'unknown';
   category: string;
   canPreview: boolean;
-  previewType: 'pdf' | 'iframe' | 'image' | 'download' | 'none';
+  previewType: 'pdf' | 'iframe' | 'image' | 'download' | 'cad' | 'none';
 }
 
 // Set up PDF.js worker - using local copy to avoid CDN issues
@@ -78,7 +79,9 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
       return { type: 'docx', category: 'Word Document', canPreview: false, previewType: 'download' };
     } else if (format === 'xlsx' || name.endsWith('.xlsx') || name.endsWith('.xls')) {
       return { type: 'xlsx', category: 'Excel Spreadsheet', canPreview: false, previewType: 'download' };
-    } else if (name.endsWith('.step') || name.endsWith('.stp') || name.endsWith('.iges') || name.endsWith('.igs') || name.endsWith('.dwg')) {
+    } else if (name.endsWith('.step') || name.endsWith('.stp') || name.endsWith('.iges') || name.endsWith('.igs')) {
+      return { type: 'cad', category: 'CAD File', canPreview: true, previewType: 'cad' };
+    } else if (name.endsWith('.dwg')) {
       return { type: 'cad', category: 'CAD File', canPreview: false, previewType: 'download' };
     } else if (name.match(/\.(jpg|jpeg|png|gif|bmp|tiff)$/)) {
       return { type: 'image', category: 'Image', canPreview: true, previewType: 'image' };
@@ -245,6 +248,15 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
               />
             </div>
           </div>
+        );
+      
+      case 'cad':
+        return (
+          <CADViewer 
+            fileData={fileData}
+            fileName={itemData.name}
+            onDownload={handleDownload}
+          />
         );
       
       case 'download':
