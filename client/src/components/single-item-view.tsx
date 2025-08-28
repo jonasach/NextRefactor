@@ -184,19 +184,19 @@ export default function SingleItemView({
                   </CardHeader>
                   <CardContent className="pt-4">
                     {isImageLoading ? (
-                      <div className="w-[300px] h-[300px] bg-gray-200 rounded-lg animate-pulse mx-auto"></div>
+                      <div className="w-[250px] h-[250px] bg-gray-200 rounded-lg animate-pulse mx-auto"></div>
                     ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
                       <img 
                         src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
                         alt={item.name || 'Item image'}
-                        className="w-[300px] h-[300px] object-cover rounded-lg border mx-auto"
+                        className="w-[250px] h-[250px] object-cover rounded-lg border mx-auto"
                         onError={(e) => {
                           console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
                           e.currentTarget.style.display = 'none';
                         }}
                       />
                     ) : (
-                      <div className="w-[300px] h-[300px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center mx-auto">
+                      <div className="w-[250px] h-[250px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center mx-auto">
                         <Package className="h-8 w-8 text-gray-400" />
                         <div className="ml-2 text-xs text-gray-500">No image available</div>
                       </div>
