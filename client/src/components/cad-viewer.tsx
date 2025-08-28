@@ -3,7 +3,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Download, RotateCcw, ZoomIn, ZoomOut, Loader2, FileText, Play } from 'lucide-react';
 import * as THREE from 'three';
-// Simple CAD file viewer without complex dependencies
+// Real STEP file viewer using occt-import-js (OpenCASCADE)
+// @ts-ignore - occt-import-js doesn't have complete TypeScript definitions
+import occtimportjs from 'occt-import-js';
 
 interface CADViewerProps {
   fileData: Blob;
@@ -96,8 +98,8 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
       setLoadProgress(60);
 
-      // Add a simple 3D representation
-      await createSimpleCADRepresentation(scene);
+      // Parse real STEP file using OpenCASCADE
+      await loadRealSTEPFile(scene);
 
       setLoadProgress(90);
 
@@ -114,77 +116,118 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     }
   };
 
-  // Simple 3D representation for CAD files
-  const createSimpleCADRepresentation = async (scene: THREE.Scene) => {
-    setLoadProgress(70);
-    
-    // Create a simple but meaningful representation
-    const group = new THREE.Group();
-    
-    // Based on file extension, create appropriate representation
-    const fileExt = fileName.toLowerCase().split('.').pop() || '';
-    
-    if (fileExt === 'step' || fileExt === 'stp') {
-      // STEP files - typically precision mechanical parts
-      const mainGeometry = new THREE.BoxGeometry(2.5, 1.5, 1.8);
-      const material = new THREE.MeshPhongMaterial({ 
-        color: 0x7B8794,
-        shininess: 50
+  // Real STEP file loader using OpenCASCADE
+  const loadRealSTEPFile = async (scene: THREE.Scene) => {
+    try {
+      setLoadProgress(65);
+      console.log('Initializing OpenCASCADE (occt-import-js)...');
+      
+      // Initialize occt-import-js
+      const occt = await occtimportjs();
+      console.log('OpenCASCADE initialized successfully');
+      
+      setLoadProgress(70);
+      
+      // Convert file data to Uint8Array
+      const arrayBuffer = await fileData.arrayBuffer();
+      const uint8Array = new Uint8Array(arrayBuffer);
+      
+      setLoadProgress(75);
+      console.log('Parsing STEP file with OpenCASCADE...');
+      
+      // Parse STEP file with OpenCASCADE
+      const result = occt.ReadStepFile(uint8Array, {
+        linearDeflection: 0.1,
+        angularDeflection: 0.1
       });
-      const main = new THREE.Mesh(mainGeometry, material);
-      main.castShadow = true;
-      group.add(main);
       
-      // Add some machined features
-      const holeGeometry = new THREE.CylinderGeometry(0.2, 0.2, 2, 16);
-      const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x2D3748 });
-      const hole = new THREE.Mesh(holeGeometry, holeMaterial);
-      hole.rotation.z = Math.PI / 2;
-      group.add(hole);
-      
-    } else if (fileExt === 'igs' || fileExt === 'iges') {
-      // IGES files - often contain surfaces and curves
-      const curvePoints = [];
-      for (let i = 0; i <= 100; i++) {
-        const t = (i / 100) * Math.PI * 2;
-        curvePoints.push(new THREE.Vector3(
-          Math.cos(t) * (1.5 + 0.3 * Math.cos(t * 3)),
-          Math.sin(t) * (1.5 + 0.3 * Math.cos(t * 3)),
-          Math.sin(t * 2) * 0.3
-        ));
+      if (!result.success) {
+        throw new Error('Failed to parse STEP file with OpenCASCADE');
       }
       
-      const curve = new THREE.CatmullRomCurve3(curvePoints);
-      const tubeGeometry = new THREE.TubeGeometry(curve, 100, 0.05, 8, false);
-      const material = new THREE.MeshPhongMaterial({ color: 0xE53E3E });
-      const surface = new THREE.Mesh(tubeGeometry, material);
-      surface.castShadow = true;
-      group.add(surface);
-    } else {
-      // Generic CAD file
-      const geometry = new THREE.CylinderGeometry(1, 1.2, 2, 12);
-      const material = new THREE.MeshPhongMaterial({ color: 0x3182CE });
-      const part = new THREE.Mesh(geometry, material);
-      part.castShadow = true;
-      group.add(part);
+      setLoadProgress(80);
+      console.log('STEP file parsed successfully, creating Three.js geometry...');
+      
+      // Create Three.js group for all meshes
+      const group = new THREE.Group();
+      
+      // Process each mesh from the STEP file
+      if (result.meshes && result.meshes.length > 0) {
+        result.meshes.forEach((mesh: any, index: number) => {
+          const geometry = new THREE.BufferGeometry();
+          
+          // Add vertices
+          if (mesh.attributes && mesh.attributes.position) {
+            const vertices = new Float32Array(mesh.attributes.position.array);
+            geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+          }
+          
+          // Add normals
+          if (mesh.attributes.normal) {
+            const normals = new Float32Array(mesh.attributes.normal.array);
+            geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+          } else {
+            geometry.computeVertexNormals();
+          }
+          
+          // Add indices
+          if (mesh.index) {
+            geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.index.array), 1));
+          }
+          
+          // Create material with color from STEP file
+          const material = new THREE.MeshPhongMaterial({
+            color: mesh.color ? new THREE.Color(mesh.color[0], mesh.color[1], mesh.color[2]) : 0x888888,
+            side: THREE.DoubleSide,
+            shininess: 30
+          });
+          
+          const meshObject = new THREE.Mesh(geometry, material);
+          meshObject.castShadow = true;
+          meshObject.receiveShadow = true;
+          group.add(meshObject);
+        });
+        
+        console.log(`Created ${result.meshes.length} mesh(es) from STEP file`);
+      } else {
+        throw new Error('No meshes found in STEP file');
+      }
+      
+      scene.add(group);
+      
+      // Fit camera to the loaded object
+      const box = new THREE.Box3().setFromObject(group);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxSize = Math.max(size.x, size.y, size.z);
+      
+      if (cameraRef.current && maxSize > 0) {
+        const distance = maxSize * 2;
+        cameraRef.current.position.set(
+          center.x + distance * 0.7,
+          center.y + distance * 0.7,
+          center.z + distance * 0.7
+        );
+        cameraRef.current.lookAt(center);
+      }
+      
+      setLoadProgress(85);
+      console.log('STEP file visualization complete');
+      
+    } catch (error) {
+      console.error('Error loading STEP file:', error);
+      setError(`Failed to load STEP file: ${error.message}`);
+      
+      // Fallback to a placeholder if real parsing fails
+      const geometry = new THREE.BoxGeometry(2, 1, 1);
+      const material = new THREE.MeshPhongMaterial({ 
+        color: 0xff6b6b,
+        transparent: true,
+        opacity: 0.7
+      });
+      const errorMesh = new THREE.Mesh(geometry, material);
+      scene.add(errorMesh);
     }
-    
-    scene.add(group);
-    
-    // Add ground plane
-    const planeGeometry = new THREE.PlaneGeometry(10, 10);
-    const planeMaterial = new THREE.MeshPhongMaterial({ 
-      color: 0xF7FAFC, 
-      transparent: true, 
-      opacity: 0.8 
-    });
-    const plane = new THREE.Mesh(planeGeometry, planeMaterial);
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = -1.5;
-    plane.receiveShadow = true;
-    scene.add(plane);
-    
-    setLoadProgress(85);
   };
 
 
@@ -192,61 +235,6 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
 
 
-  const createCADPlaceholder = async (scene: THREE.Scene) => {
-    setLoadProgress(75);
-
-    // Create different visualizations based on file name/type
-    const group = new THREE.Group();
-    const fileExt = fileName.toLowerCase().split('.').pop() || '';
-    const baseName = fileName.toLowerCase();
-    
-    console.log('CAD Viewer - Processing file:', fileName, 'Extension:', fileExt, 'Base name:', baseName);
-    
-    // Generate different shapes based on file characteristics
-    if (baseName.includes('gasket') || baseName.includes('seal')) {
-      console.log('Creating gasket visualization');
-      await createGasketVisualization(group);
-    } else if (baseName.includes('bracket') || baseName.includes('mount')) {
-      console.log('Creating bracket visualization');
-      await createBracketVisualization(group);
-    } else if (baseName.includes('shaft') || baseName.includes('rod')) {
-      console.log('Creating shaft visualization');
-      await createShaftVisualization(group);
-    } else if (baseName.includes('gear') || baseName.includes('wheel')) {
-      console.log('Creating gear visualization');
-      await createGearVisualization(group);
-    } else if (fileExt === 'igs' || fileExt === 'iges') {
-      console.log('Creating IGES visualization');
-      await createIGESVisualization(group);
-    } else if (fileExt === 'step' || fileExt === 'stp') {
-      console.log('Creating STEP visualization');
-      await createSTEPVisualization(group);
-    } else {
-      console.log('Creating generic visualization');
-      await createGenericPartVisualization(group);
-    }
-
-    setLoadProgress(88);
-    scene.add(group);
-
-    // Add a ground plane with grid
-    const planeGeometry = new THREE.PlaneGeometry(20, 20);
-    const planeMaterial = new THREE.MeshPhongMaterial({ 
-      color: 0xfafafa,
-      transparent: true,
-      opacity: 0.8
-    });
-    const plane = new THREE.Mesh(planeGeometry, planeMaterial);
-    plane.rotation.x = -Math.PI / 2;
-    plane.position.y = -2.5;
-    plane.receiveShadow = true;
-    scene.add(plane);
-
-    // Add grid lines
-    const gridHelper = new THREE.GridHelper(20, 20, 0xe0e0e0, 0xe0e0e0);
-    gridHelper.position.y = -2.49;
-    scene.add(gridHelper);
-  };
 
   const animate = () => {
     if (!sceneRef.current || !cameraRef.current || !rendererRef.current) return;
@@ -314,9 +302,9 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       {/* Controls Bar */}
       <div className="bg-white border-b p-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="font-semibold text-gray-800">CAD File Viewer</h3>
-          <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-            3D Preview
+          <h3 className="font-semibold text-gray-800">OpenCASCADE STEP Viewer</h3>
+          <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+            Real STEP Parser
           </span>
           <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
             {fileSize}
@@ -350,7 +338,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
             <div className="text-center space-y-4">
               <Loader2 className="h-8 w-8 animate-spin mx-auto text-green-600" />
               <div className="space-y-2">
-                <p className="font-medium">Creating 3D Preview...</p>
+                <p className="font-medium">Parsing Real STEP File...</p>
                 <div className="w-48 bg-gray-200 rounded-full h-2 mx-auto">
                   <div 
                     className="bg-green-600 h-2 rounded-full transition-all duration-300"
@@ -360,9 +348,10 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
                 <p className="text-sm text-gray-600">{loadProgress}%</p>
                 <p className="text-xs text-gray-500">
                   {loadProgress < 50 ? 'Initializing viewer...' :
-                   loadProgress < 70 ? 'Setting up 3D scene...' :
-                   loadProgress < 85 ? 'Creating preview...' :
-                   'Finalizing...'}
+                   loadProgress < 65 ? 'Setting up 3D scene...' :
+                   loadProgress < 75 ? 'Starting OpenCASCADE...' :
+                   loadProgress < 85 ? 'Parsing STEP geometry...' :
+                   'Creating 3D mesh...'}
                 </p>
               </div>
             </div>
@@ -383,7 +372,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
           </div>
         </div>
         <div className="mt-2 text-center text-xs text-gray-500">
-          📐 CAD file preview • STEP/IGES representation • Interactive 3D viewer
+          🔬 Real STEP parser using OpenCASCADE • Actual CAD geometry • Professional 3D viewer
         </div>
       </div>
     </div>
