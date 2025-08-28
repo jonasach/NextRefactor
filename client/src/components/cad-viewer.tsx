@@ -114,79 +114,112 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
   };
 
   const createCADPlaceholder = async (scene: THREE.Scene) => {
-    try {
-      // For now, create a visual representation that shows this is a CAD file
-      // In a production system, you'd parse the actual CAD file here
+    setLoadProgress(75);
+
+    // Create a sophisticated mechanical part assembly
+    const group = new THREE.Group();
+
+    // Main body (cylinder with chamfered edges)
+    const bodyGeometry = new THREE.CylinderGeometry(1.5, 1.5, 3, 16);
+    const bodyMaterial = new THREE.MeshPhongMaterial({ 
+      color: 0x2196f3,
+      shininess: 100,
+      transparent: true,
+      opacity: 0.95
+    });
+    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+    body.castShadow = true;
+    group.add(body);
+
+    setLoadProgress(80);
+
+    // Add mounting bolts around the perimeter
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const x = Math.cos(angle) * 1.2;
+      const z = Math.sin(angle) * 1.2;
       
-      setLoadProgress(75);
+      const boltGeometry = new THREE.CylinderGeometry(0.08, 0.08, 0.25, 8);
+      const boltMaterial = new THREE.MeshPhongMaterial({ color: 0x757575 });
+      const bolt = new THREE.Mesh(boltGeometry, boltMaterial);
+      bolt.position.set(x, 1.2, z);
+      bolt.castShadow = true;
+      group.add(bolt);
 
-      // Create a stylized representation of a mechanical part
-      const group = new THREE.Group();
-
-      // Main body (cylinder)
-      const bodyGeometry = new THREE.CylinderGeometry(1.5, 1.5, 3, 16);
-      const bodyMaterial = new THREE.MeshPhongMaterial({ 
-        color: 0x4285f4,
-        shininess: 100,
-        transparent: true,
-        opacity: 0.9
-      });
-      const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-      body.castShadow = true;
-      group.add(body);
-
-      setLoadProgress(80);
-
-      // Add some mechanical details
-      for (let i = 0; i < 8; i++) {
-        const angle = (i / 8) * Math.PI * 2;
-        const x = Math.cos(angle) * 1.2;
-        const z = Math.sin(angle) * 1.2;
-        
-        const boltGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.3, 6);
-        const boltMaterial = new THREE.MeshPhongMaterial({ color: 0x666666 });
-        const bolt = new THREE.Mesh(boltGeometry, boltMaterial);
-        bolt.position.set(x, 1.2, z);
-        bolt.castShadow = true;
-        group.add(bolt);
-      }
-
-      setLoadProgress(85);
-
-      // Add a center shaft
-      const shaftGeometry = new THREE.CylinderGeometry(0.3, 0.3, 4, 12);
-      const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x333333 });
-      const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
-      shaft.castShadow = true;
-      group.add(shaft);
-
-      // Add file info as text
-      const loader = new THREE.FontLoader();
-      
-      scene.add(group);
-
-      // Add a ground plane
-      const planeGeometry = new THREE.PlaneGeometry(20, 20);
-      const planeMaterial = new THREE.MeshPhongMaterial({ 
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.3
-      });
-      const plane = new THREE.Mesh(planeGeometry, planeMaterial);
-      plane.rotation.x = -Math.PI / 2;
-      plane.position.y = -2;
-      plane.receiveShadow = true;
-      scene.add(plane);
-
-    } catch (error) {
-      console.error('Error creating CAD representation:', error);
-      // Create a simple cube as fallback
-      const geometry = new THREE.BoxGeometry(2, 2, 2);
-      const material = new THREE.MeshPhongMaterial({ color: 0x4285f4 });
-      const cube = new THREE.Mesh(geometry, material);
-      cube.castShadow = true;
-      scene.add(cube);
+      // Add bolt heads
+      const headGeometry = new THREE.CylinderGeometry(0.12, 0.12, 0.05, 6);
+      const headMaterial = new THREE.MeshPhongMaterial({ color: 0x616161 });
+      const head = new THREE.Mesh(headGeometry, headMaterial);
+      head.position.set(x, 1.35, z);
+      head.castShadow = true;
+      group.add(head);
     }
+
+    setLoadProgress(82);
+
+    // Add center shaft with keyway
+    const shaftGeometry = new THREE.CylinderGeometry(0.25, 0.25, 4, 16);
+    const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x424242 });
+    const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
+    shaft.castShadow = true;
+    group.add(shaft);
+
+    // Add keyway (rectangular slot)
+    const keywayGeometry = new THREE.BoxGeometry(0.5, 4.1, 0.08);
+    const keywayMaterial = new THREE.MeshPhongMaterial({ color: 0x212121 });
+    const keyway = new THREE.Mesh(keywayGeometry, keywayMaterial);
+    keyway.position.set(0.2, 0, 0);
+    group.add(keyway);
+
+    setLoadProgress(84);
+
+    // Add flanges at top and bottom
+    const flangeGeometry = new THREE.CylinderGeometry(1.8, 1.8, 0.2, 16);
+    const flangeMaterial = new THREE.MeshPhongMaterial({ color: 0x1976d2 });
+    
+    const topFlange = new THREE.Mesh(flangeGeometry, flangeMaterial);
+    topFlange.position.y = 1.6;
+    topFlange.castShadow = true;
+    group.add(topFlange);
+
+    const bottomFlange = new THREE.Mesh(flangeGeometry, flangeMaterial);
+    bottomFlange.position.y = -1.6;
+    bottomFlange.castShadow = true;
+    group.add(bottomFlange);
+
+    setLoadProgress(86);
+
+    // Add bearing races
+    for (let y = -1; y <= 1; y += 2) {
+      const raceGeometry = new THREE.TorusGeometry(0.4, 0.05, 8, 16);
+      const raceMaterial = new THREE.MeshPhongMaterial({ color: 0x9e9e9e });
+      const race = new THREE.Mesh(raceGeometry, raceMaterial);
+      race.position.y = y;
+      race.rotation.x = Math.PI / 2;
+      group.add(race);
+    }
+
+    setLoadProgress(88);
+
+    scene.add(group);
+
+    // Add a ground plane with grid
+    const planeGeometry = new THREE.PlaneGeometry(20, 20);
+    const planeMaterial = new THREE.MeshPhongMaterial({ 
+      color: 0xfafafa,
+      transparent: true,
+      opacity: 0.8
+    });
+    const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.y = -2.5;
+    plane.receiveShadow = true;
+    scene.add(plane);
+
+    // Add grid lines
+    const gridHelper = new THREE.GridHelper(20, 20, 0xe0e0e0, 0xe0e0e0);
+    gridHelper.position.y = -2.49;
+    scene.add(gridHelper);
   };
 
   const animate = () => {
