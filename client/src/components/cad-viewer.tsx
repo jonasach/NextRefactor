@@ -128,7 +128,12 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       setLoadProgress(50);
 
       // Dynamic import to reduce bundle size
-      const occtImportJs = await import('occt-import-js');
+      const occtImportJsModule = await import('occt-import-js');
+      setLoadProgress(60);
+
+      // Initialize the WASM module
+      const occtImportJs = occtImportJsModule.default || occtImportJsModule;
+      const occt = await occtImportJs();
       setLoadProgress(75);
 
       // Check file type and load accordingly
@@ -137,16 +142,16 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
       let result;
       if (isSTEP) {
-        result = await occtImportJs.ReadStepFile(new Uint8Array(arrayBuffer), {
+        result = occt.ReadStepFile(new Uint8Array(arrayBuffer), {
           linearUnit: 'millimeter',
-          linearDeflectionType: 'BoundingBoxRatio',
+          linearDeflectionType: 'bounding_box_ratio',
           linearDeflection: 0.1,
           angularDeflection: 0.1
         });
       } else if (isIGES) {
-        result = await occtImportJs.ReadIgesFile(new Uint8Array(arrayBuffer), {
+        result = occt.ReadIgesFile(new Uint8Array(arrayBuffer), {
           linearUnit: 'millimeter',
-          linearDeflectionType: 'BoundingBoxRatio',
+          linearDeflectionType: 'bounding_box_ratio',
           linearDeflection: 0.1,
           angularDeflection: 0.1
         });
@@ -166,10 +171,19 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       result.meshes.forEach((mesh: any, index: number) => {
         const geometry = new THREE.BufferGeometry();
         
-        if (mesh.vertices && mesh.normals && mesh.triangles) {
-          geometry.setAttribute('position', new THREE.Float32BufferAttribute(mesh.vertices, 3));
-          geometry.setAttribute('normal', new THREE.Float32BufferAttribute(mesh.normals, 3));
-          geometry.setIndex(mesh.triangles);
+        // Handle occt-import-js format: attributes.position.array and index.array
+        if (mesh.attributes && mesh.attributes.position && mesh.attributes.position.array) {
+          geometry.setAttribute('position', new THREE.Float32BufferAttribute(mesh.attributes.position.array, 3));
+          
+          if (mesh.attributes.normal && mesh.attributes.normal.array) {
+            geometry.setAttribute('normal', new THREE.Float32BufferAttribute(mesh.attributes.normal.array, 3));
+          } else {
+            geometry.computeVertexNormals();
+          }
+          
+          if (mesh.index && mesh.index.array) {
+            geometry.setIndex(mesh.index.array);
+          }
         }
 
         const material = new THREE.MeshPhongMaterial({
