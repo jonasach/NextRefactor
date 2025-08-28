@@ -1466,9 +1466,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     <div className={`h-full w-full min-w-full flex flex-col bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-gray-900 dark:to-gray-800 ${className}`}>
       {/* Header with navigation and view controls */}
       <div className="bg-white dark:bg-gray-900 border-b border-blue-200 dark:border-gray-600 p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          {/* Navigation */}
-          <div className="flex items-center space-x-4">
+        {/* Navigation - Mobile: Stack vertically, Desktop: Side by side */}
+        <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between md:space-y-0 mb-4">
+          {/* Date Navigation */}
+          <div className="flex items-center justify-center space-x-4">
             <Button
               variant="outline"
               size="sm"
@@ -1478,7 +1479,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <ChevronLeft className="h-4 w-4" />
             </Button>
             
-            <h1 className="text-xl font-bold text-blue-800 min-w-[200px] text-center">
+            <h1 className="text-lg md:text-xl font-bold text-blue-800 min-w-[160px] md:min-w-[200px] text-center">
               {getDateRangeText()}
             </h1>
             
@@ -1492,45 +1493,48 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </Button>
           </div>
 
-          {/* View Toggle and Actions */}
-          <div className="flex items-center space-x-2">
-            {(['year', 'month', 'week', 'day'] as ViewMode[]).map(mode => (
+          {/* View Toggle and Actions - Mobile: Wrap in multiple rows */}
+          <div className="flex flex-wrap items-center justify-center gap-2 md:space-x-2">
+            {/* View Mode Buttons */}
+            <div className="flex flex-wrap gap-1">
+              {(['year', 'month', 'week', 'day'] as ViewMode[]).map(mode => (
+                <Button
+                  key={mode}
+                  variant={viewMode === mode ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode(mode)}
+                  className={viewMode === mode 
+                    ? 'bg-blue-600 text-white' 
+                    : 'border-blue-300 text-blue-700 hover:bg-blue-50'
+                  }
+                >
+                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                </Button>
+              ))}
+            </div>
+            
+            {/* Action Buttons */}
+            <div className="flex gap-1">
               <Button
-                key={mode}
-                variant={viewMode === mode ? 'default' : 'outline'}
+                variant="outline"
                 size="sm"
-                onClick={() => setViewMode(mode)}
-                className={viewMode === mode 
-                  ? 'bg-blue-600 text-white' 
-                  : 'border-blue-300 text-blue-700 hover:bg-blue-50'
-                }
+                onClick={() => setIsBulkCreationPanelOpen(true)}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                data-testid="button-bulk-creation"
               >
-                {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                <Settings className="h-4 w-4 md:mr-1" />
+                <span className="hidden md:inline">Bulk Creation</span>
               </Button>
-            ))}
-            
-            {/* Bulk Event Creation Button - always show */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setIsBulkCreationPanelOpen(true)}
-              className="border-blue-300 text-blue-700 hover:bg-blue-50 ml-2"
-              data-testid="button-bulk-creation"
-            >
-              <Settings className="h-4 w-4 mr-1" />
-              Bulk Creation
-            </Button>
-
-            
-            {/* Today button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentDate(new Date())}
-              className="border-blue-300 text-blue-700 hover:bg-blue-50"
-            >
-              Today
-            </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setCurrentDate(new Date())}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+              >
+                Today
+              </Button>
+            </div>
           </div>
         </div>
         
