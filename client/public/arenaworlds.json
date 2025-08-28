@@ -45,6 +45,17 @@
         "outputPage":"FormOutput"
     },
     {
+        "id": "5",
+        "parentId": null,
+        "label": "Request",
+        "icon": "FcDocument",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/requests/categories",
+        "arenaListName": "name",
+        "arenaListNumber": "path",
+        "outputPage": "TableOutput"
+    },
+    {
         "id": "6",
         "parentId": null,
         "label": "Supplier",

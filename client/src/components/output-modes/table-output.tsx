@@ -136,6 +136,10 @@ export function TableOutput() {
           // For Changes: use simple parameter format
           endpoint = `changes?category.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching changes for category:', selectedGUID);
+        } else if (selectedItemWorld?.arenaEndPoint === 'settings/requests/categories') {
+          // For Requests: use simple parameter format
+          endpoint = `requests?category.guid=${selectedGUID}`;
+          console.log('TableOutput: Fetching requests for category:', selectedGUID);
         } else {
           // For Items: use complex criteria format
           const criteria = JSON.stringify([
@@ -162,7 +166,8 @@ export function TableOutput() {
     },
     enabled: !!selectedGUID && !!arenaSessionId && (
       selectedItemWorld?.arenaEndPoint === 'settings/items/categories' || 
-      selectedItemWorld?.arenaEndPoint === 'settings/changes/categories'
+      selectedItemWorld?.arenaEndPoint === 'settings/changes/categories' ||
+      selectedItemWorld?.arenaEndPoint === 'settings/requests/categories'
     ),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
