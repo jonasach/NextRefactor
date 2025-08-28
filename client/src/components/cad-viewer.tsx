@@ -4,6 +4,12 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Download, RotateCcw, ZoomIn, ZoomOut, Loader2 } from 'lucide-react';
 import * as THREE from 'three';
 
+declare global {
+  interface Window {
+    occtimportjs: () => Promise<any>;
+  }
+}
+
 interface CADViewerProps {
   fileData: Blob;
   fileName: string;
@@ -127,13 +133,22 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       const arrayBuffer = await fileData.arrayBuffer();
       setLoadProgress(50);
 
-      // Dynamic import to reduce bundle size
-      const occtImportJsModule = await import('occt-import-js');
+      // Load occt-import-js from public directory to avoid WASM issues
       setLoadProgress(60);
-
+      
+      // Create script tag to load the library
+      if (!window.occtimportjs) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/occt-import-js.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+      
       // Initialize the WASM module
-      const occtImportJs = occtImportJsModule.default || occtImportJsModule;
-      const occt = await occtImportJs();
+      const occt = await window.occtimportjs();
       setLoadProgress(75);
 
       // Check file type and load accordingly
