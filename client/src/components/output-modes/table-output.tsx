@@ -741,136 +741,145 @@ export function TableOutput() {
             {/* Single Item Display */}
             {items.length > 0 && items[currentSingleIndex] ? (
               <ScrollArea className="flex-1">
-                <div className="p-6 max-w-4xl mx-auto">
+                <div className="p-6 space-y-4">
                   {(() => {
                     const item = items[currentSingleIndex];
                     return (
-                      <div className="space-y-6">
-                        {/* Header */}
-                        <div className="border-b pb-4">
-                          <div className="flex items-start gap-4">
-                            <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                              <Package className="h-8 w-8 text-blue-600" />
-                            </div>
-                            <div className="flex-1">
-                              <h1 className="text-2xl font-bold text-foreground">
-                                {item.name || item.title || 'Unnamed Item'}
-                              </h1>
-                              <p className="text-lg text-blue-600 font-semibold mt-1">
-                                {item.number || 'No Number'}
-                              </p>
-                              <div className="flex items-center gap-2 mt-2">
-                                {item.lifecyclePhase && (
-                                  <Badge 
-                                    variant="outline" 
-                                    className={cn(
-                                      "text-sm",
-                                      (item.lifecyclePhase.name.toLowerCase().includes('production') || 
-                                       item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
-                                      item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
-                                      (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
-                                       item.lifecyclePhase.name.toLowerCase().includes('pending') ||
-                                       item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
-                                    )}
-                                  >
-                                    {item.lifecyclePhase.name}
-                                  </Badge>
-                                )}
-                                {item.revisionStatus && (
-                                  <Badge variant="outline" className="text-sm border-blue-300 text-blue-700 bg-blue-50">
-                                    {item.revisionStatus}
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
+                      <div className="space-y-4">
+                        {/* Main Header */}
+                        <div className="flex items-start gap-3 mb-6">
+                          <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
+                            <Package className="h-6 w-6 text-blue-600" />
+                          </div>
+                          <div className="flex-1">
+                            <h1 className="text-xl font-bold text-blue-600">
+                              {item.name || item.title || 'Unnamed Item'}
+                            </h1>
+                            <p className="text-sm text-muted-foreground mt-1">
+                              {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-lg font-bold text-foreground">{currentSingleIndex + 1}</div>
                           </div>
                         </div>
-                        
-                        {/* Details Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Basic Information */}
-                          <Card>
-                            <CardHeader className="pb-3">
-                              <CardTitle className="text-lg flex items-center gap-2">
-                                <Info className="h-5 w-5 text-blue-600" />
-                                Basic Information
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">Category</label>
-                                <p className="text-sm font-medium">
-                                  {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                                </p>
-                              </div>
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">Revision</label>
-                                <p className="text-sm font-medium">{item.revisionNumber || 'N/A'}</p>
-                              </div>
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">Assembly Type</label>
-                                <p className="text-sm font-medium">{item.assemblyType?.replace(/_/g, ' ') || 'N/A'}</p>
-                              </div>
-                            </CardContent>
-                          </Card>
-                          
-                          {/* Dates */}
-                          <Card>
-                            <CardHeader className="pb-3">
-                              <CardTitle className="text-lg flex items-center gap-2">
-                                <Calendar className="h-5 w-5 text-blue-600" />
-                                Dates
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">Created</label>
-                                <p className="text-sm font-medium">{formatDate(item.creationDateTime)}</p>
-                              </div>
-                              {item.effectiveDateTime && (
-                                <div>
-                                  <label className="text-sm font-medium text-muted-foreground">Effective</label>
-                                  <p className="text-sm font-medium">{formatDate(item.effectiveDateTime)}</p>
-                                </div>
-                              )}
-                            </CardContent>
-                          </Card>
-                          
-                          {/* Creator */}
-                          {item.creator && (
-                            <Card>
-                              <CardHeader className="pb-3">
-                                <CardTitle className="text-lg flex items-center gap-2">
-                                  <User className="h-5 w-5 text-blue-600" />
-                                  Creator
+
+                        {/* Two Column Layout */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                          {/* Left Column - Basic Information */}
+                          <div className="space-y-4">
+                            <Card className="bg-blue-50 border-blue-200">
+                              <CardHeader className="pb-3 bg-blue-100 border-b border-blue-200">
+                                <CardTitle className="text-base text-blue-800 flex items-center gap-2">
+                                  <Info className="h-4 w-4" />
+                                  Basic Information
                                 </CardTitle>
                               </CardHeader>
-                              <CardContent>
-                                <p className="text-sm font-medium">{item.creator.fullName}</p>
-                                <p className="text-sm text-muted-foreground">{item.creator.email}</p>
+                              <CardContent className="pt-4 space-y-4">
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <label className="text-xs font-semibold text-blue-700">Number:</label>
+                                    <p className="text-sm font-medium text-blue-600">{item.number || 'N/A'}</p>
+                                  </div>
+                                  <div>
+                                    <label className="text-xs font-semibold text-blue-700">Name:</label>
+                                    <p className="text-sm font-medium">{item.name || 'N/A'}</p>
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="text-xs font-semibold text-blue-700">Description:</label>
+                                  <p className="text-sm">{item.description || 'No description available'}</p>
+                                </div>
+                                <div>
+                                  <label className="text-xs font-semibold text-blue-700">Category:</label>
+                                  <p className="text-sm">{typeof item.category === 'object' ? item.category?.name : item.category || 'N/A'}</p>
+                                </div>
                               </CardContent>
                             </Card>
-                          )}
-                          
-                          {/* Additional Info */}
-                          <Card>
-                            <CardHeader className="pb-3">
-                              <CardTitle className="text-lg flex items-center gap-2">
-                                <Tag className="h-5 w-5 text-blue-600" />
-                                Additional Information
-                              </CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-3">
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">In Assembly</label>
-                                <p className="text-sm font-medium">{item.inAssembly ? 'Yes' : 'No'}</p>
-                              </div>
-                              <div>
-                                <label className="text-sm font-medium text-muted-foreground">GUID</label>
-                                <p className="text-xs font-mono text-muted-foreground">{item.guid}</p>
-                              </div>
-                            </CardContent>
-                          </Card>
+
+                            {/* Item Image Section */}
+                            <Card>
+                              <CardHeader className="pb-3">
+                                <CardTitle className="text-base text-orange-700 flex items-center gap-2">
+                                  <FileText className="h-4 w-4" />
+                                  Item Image
+                                </CardTitle>
+                              </CardHeader>
+                              <CardContent className="pt-4">
+                                <div className="w-full h-32 bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
+                                  <Package className="h-8 w-8 text-gray-400" />
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </div>
+
+                          {/* Right Column - Status & Additional Info */}
+                          <div className="space-y-4">
+                            <Card className="bg-green-50 border-green-200">
+                              <CardHeader className="pb-3 bg-green-100 border-b border-green-200">
+                                <CardTitle className="text-base text-green-800 flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full" />
+                                  Status & Lifecycle
+                                </CardTitle>
+                              </CardHeader>
+                              <CardContent className="pt-4 space-y-4">
+                                <div>
+                                  <label className="text-xs font-semibold text-green-700">Status:</label>
+                                  <div className="mt-1">
+                                    {item.revisionStatus && (
+                                      <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
+                                        {item.revisionStatus}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="text-xs font-semibold text-green-700">Lifecycle Phase:</label>
+                                  <div className="mt-1">
+                                    {item.lifecyclePhase && (
+                                      <Badge 
+                                        variant="outline" 
+                                        className={cn(
+                                          "text-xs",
+                                          (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                                           item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
+                                          item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                                          (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                                           item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                                           item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                                        )}
+                                      >
+                                        {item.lifecyclePhase.name}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="text-xs font-semibold text-green-700">Owner:</label>
+                                  <p className="text-sm">{item.creator?.fullName || 'N/A'}</p>
+                                </div>
+                                <div>
+                                  <label className="text-xs font-semibold text-green-700">Created:</label>
+                                  <p className="text-sm">{formatDate(item.creationDateTime)}</p>
+                                </div>
+                              </CardContent>
+                            </Card>
+
+                            {/* Where Used Section */}
+                            <Card className="bg-orange-50 border-orange-200">
+                              <CardHeader className="pb-3">
+                                <CardTitle className="text-base text-orange-700 flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                                  Where Used
+                                </CardTitle>
+                              </CardHeader>
+                              <CardContent className="pt-4 space-y-2">
+                                <div className="text-sm text-orange-600">
+                                  <p>No usage information available</p>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          </div>
                         </div>
                       </div>
                     );
