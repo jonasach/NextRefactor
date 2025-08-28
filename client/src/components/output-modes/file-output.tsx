@@ -75,9 +75,9 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
     if (format === 'pdf' || name.endsWith('.pdf')) {
       return { type: 'pdf', category: 'Document', canPreview: true, previewType: 'pdf' };
     } else if (format === 'docx' || name.endsWith('.docx') || name.endsWith('.doc')) {
-      return { type: 'docx', category: 'Document', canPreview: true, previewType: 'iframe' };
+      return { type: 'docx', category: 'Word Document', canPreview: false, previewType: 'download' };
     } else if (format === 'xlsx' || name.endsWith('.xlsx') || name.endsWith('.xls')) {
-      return { type: 'xlsx', category: 'Spreadsheet', canPreview: true, previewType: 'iframe' };
+      return { type: 'xlsx', category: 'Excel Spreadsheet', canPreview: false, previewType: 'download' };
     } else if (name.endsWith('.step') || name.endsWith('.stp') || name.endsWith('.iges') || name.endsWith('.igs') || name.endsWith('.dwg')) {
       return { type: 'cad', category: 'CAD File', canPreview: false, previewType: 'download' };
     } else if (name.match(/\.(jpg|jpeg|png|gif|bmp|tiff)$/)) {
@@ -239,7 +239,7 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
           <div className="flex-1 bg-gray-100 p-4">
             <div className="w-full h-full bg-white shadow-lg rounded">
               <iframe
-                src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(fileUrl)}`}
+                src={fileUrl}
                 className="w-full h-full border-none rounded"
                 title={itemData.name}
               />
@@ -248,23 +248,41 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
         );
       
       case 'download':
+        const getFileIcon = () => {
+          switch (fileTypeInfo.type) {
+            case 'docx': return '📄';
+            case 'xlsx': return '📊';
+            case 'cad': return '⚙️';
+            default: return '📁';
+          }
+        };
+
+        const getFileDescription = () => {
+          switch (fileTypeInfo.type) {
+            case 'docx': return 'Microsoft Word document that can be opened with Word, Google Docs, or other compatible applications.';
+            case 'xlsx': return 'Microsoft Excel spreadsheet that can be opened with Excel, Google Sheets, or other compatible applications.';
+            case 'cad': return 'CAD file that requires specialized engineering software to view.';
+            default: return 'This file type requires specialized software to view.';
+          }
+        };
+
         return (
           <div className="flex-1 flex justify-center items-center bg-gray-100 p-4">
-            <Card className="w-full max-w-md">
+            <Card className="w-full max-w-lg">
               <CardContent className="pt-6">
-                <div className="text-center space-y-4">
-                  <FileText className="h-16 w-16 mx-auto text-blue-600" />
+                <div className="text-center space-y-6">
+                  <div className="text-6xl mb-4">{getFileIcon()}</div>
                   <div>
-                    <h3 className="text-lg font-semibold">{fileTypeInfo.category}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
+                    <h3 className="text-xl font-semibold mb-2">{fileTypeInfo.category}</h3>
+                    <p className="text-sm font-medium text-muted-foreground mb-3">
                       {itemData.name}
                     </p>
-                    <p className="text-sm text-muted-foreground mb-4">
-                      This file type requires specialized software to view. Download to open with appropriate application.
+                    <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+                      {getFileDescription()}
                     </p>
-                    <Button onClick={handleDownload} className="w-full">
-                      <Download className="h-4 w-4 mr-2" />
-                      Download File
+                    <Button onClick={handleDownload} className="w-full" size="lg">
+                      <Download className="h-5 w-5 mr-2" />
+                      Download & Open File
                     </Button>
                   </div>
                 </div>
