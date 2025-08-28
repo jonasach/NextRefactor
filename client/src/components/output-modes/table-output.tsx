@@ -353,138 +353,142 @@ export function TableOutput() {
           </div>
         ) : viewMode === 'table' ? (
           // Table View
-          <ScrollArea className="h-full">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[120px]">Number</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden md:table-cell">Category</TableHead>
-                  <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
-                  <TableHead className="hidden lg:table-cell w-[140px]">Creator</TableHead>
-                  <TableHead className="w-[50px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item: ArenaItem) => (
-                  <TableRow
-                    key={item.guid}
-                    className="cursor-pointer hover:bg-blue-50"
-                    onClick={() => handleItemClick(item)}
-                    data-testid={`row-item-${item.number || item.guid}`}
-                  >
-                    <TableCell className="font-medium">
-                      <div className="text-sm font-semibold text-blue-800">
-                        {item.number || 'N/A'}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-1">
-                        <div className="font-medium">{item.name || item.title || 'Unnamed Item'}</div>
-                        <div className="text-xs text-muted-foreground md:hidden">
-                          {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">
-                      <div className="text-sm text-muted-foreground max-w-[200px] truncate">
-                        {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      {item.status && (
-                        <Badge variant="secondary" className="text-xs">
-                          {item.status}
-                        </Badge>
-                      )}
-                      {item.lifecyclePhase && (
-                        <Badge variant="outline" className="text-xs ml-1">
-                          {item.lifecyclePhase.name}
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <div className="text-sm text-muted-foreground">
-                        {item.creator?.fullName || 'Unknown'}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
+          <div className="flex-1 overflow-hidden">
+            <ScrollArea className="h-full">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[120px]">Number</TableHead>
+                    <TableHead>Name</TableHead>
+                    <TableHead className="hidden md:table-cell">Category</TableHead>
+                    <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
+                    <TableHead className="hidden lg:table-cell w-[140px]">Creator</TableHead>
+                    <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ScrollArea>
-        ) : (
-          // Card View
-          <ScrollArea className="h-full">
-            <div className={cn(
-              "p-4 grid gap-4",
-              screenSize === 'mobile' ? 'grid-cols-1' : 
-              screenSize === 'tablet' ? 'grid-cols-2' : 
-              'grid-cols-3 xl:grid-cols-4'
-            )}>
-              {items.map((item: ArenaItem) => (
-                <Card
-                  key={item.guid}
-                  className={cn(
-                    "cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-lg touch-manipulation",
-                    screenSize === 'mobile' ? "p-4 min-h-[120px]" : "p-4 min-h-[140px]"
-                  )}
-                  onClick={() => handleItemClick(item)}
-                  data-testid={`card-item-${item.number || item.guid}`}
-                >
-                  <CardContent className="p-0 space-y-3">
-                    {/* Header */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-bold text-blue-800 truncate">
+                </TableHeader>
+                <TableBody>
+                  {items.map((item: ArenaItem) => (
+                    <TableRow
+                      key={item.guid}
+                      className="cursor-pointer hover:bg-blue-50"
+                      onClick={() => handleItemClick(item)}
+                      data-testid={`row-item-${item.number || item.guid}`}
+                    >
+                      <TableCell className="font-medium">
+                        <div className="text-sm font-semibold text-blue-800">
                           {item.number || 'N/A'}
                         </div>
-                        <div className="text-xs text-muted-foreground mt-1">
+                      </TableCell>
+                      <TableCell>
+                        <div className="space-y-1">
+                          <div className="font-medium">{item.name || item.title || 'Unnamed Item'}</div>
+                          <div className="text-xs text-muted-foreground md:hidden">
+                            {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        <div className="text-sm text-muted-foreground max-w-[200px] truncate">
                           {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                         </div>
-                      </div>
-                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 flex-shrink-0">
-                        <MoreHorizontal className="h-3 w-3" />
-                      </Button>
-                    </div>
-
-                    {/* Item Name */}
-                    <div>
-                      <h4 className="text-sm font-medium text-foreground line-clamp-2 leading-tight">
-                        {item.name || item.title || 'Unnamed Item'}
-                      </h4>
-                    </div>
-
-                    {/* Status Badges & Creator */}
-                    <div className="flex items-center justify-between pt-2">
-                      <div className="flex flex-wrap gap-1">
-                        {item.lifecyclePhase && (
-                          <Badge variant="outline" className="text-xs">
-                            {item.lifecyclePhase.name}
-                          </Badge>
-                        )}
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
                         {item.status && (
                           <Badge variant="secondary" className="text-xs">
                             {item.status}
                           </Badge>
                         )}
-                      </div>
-                      {item.creator && (
-                        <div className="text-xs text-muted-foreground truncate max-w-[80px]">
-                          {item.creator.fullName.split(' ')[0]}
+                        {item.lifecyclePhase && (
+                          <Badge variant="outline" className="text-xs ml-1">
+                            {item.lifecyclePhase.name}
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
+                        <div className="text-sm text-muted-foreground">
+                          {item.creator?.fullName || 'Unknown'}
                         </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </ScrollArea>
+                      </TableCell>
+                      <TableCell>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ScrollArea>
+          </div>
+        ) : (
+          // Card View
+          <div className="flex-1 overflow-hidden">
+            <ScrollArea className="h-full">
+              <div className={cn(
+                "p-4 grid gap-4",
+                screenSize === 'mobile' ? 'grid-cols-1' : 
+                screenSize === 'tablet' ? 'grid-cols-2' : 
+                'grid-cols-3 xl:grid-cols-4'
+              )}>
+                {items.map((item: ArenaItem) => (
+                  <Card
+                    key={item.guid}
+                    className={cn(
+                      "cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-lg touch-manipulation",
+                      screenSize === 'mobile' ? "p-4 min-h-[120px]" : "p-4 min-h-[140px]"
+                    )}
+                    onClick={() => handleItemClick(item)}
+                    data-testid={`card-item-${item.number || item.guid}`}
+                  >
+                    <CardContent className="p-0 space-y-3">
+                      {/* Header */}
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-bold text-blue-800 truncate">
+                            {item.number || 'N/A'}
+                          </div>
+                          <div className="text-xs text-muted-foreground mt-1">
+                            {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                          </div>
+                        </div>
+                        <Button variant="ghost" size="sm" className="h-6 w-6 p-0 flex-shrink-0">
+                          <MoreHorizontal className="h-3 w-3" />
+                        </Button>
+                      </div>
+
+                      {/* Item Name */}
+                      <div>
+                        <h4 className="text-sm font-medium text-foreground line-clamp-2 leading-tight">
+                          {item.name || item.title || 'Unnamed Item'}
+                        </h4>
+                      </div>
+
+                      {/* Status Badges & Creator */}
+                      <div className="flex items-center justify-between pt-2">
+                        <div className="flex flex-wrap gap-1">
+                          {item.lifecyclePhase && (
+                            <Badge variant="outline" className="text-xs">
+                              {item.lifecyclePhase.name}
+                            </Badge>
+                          )}
+                          {item.status && (
+                            <Badge variant="secondary" className="text-xs">
+                              {item.status}
+                            </Badge>
+                          )}
+                        </div>
+                        {item.creator && (
+                          <div className="text-xs text-muted-foreground truncate max-w-[80px]">
+                            {item.creator.fullName.split(' ')[0]}
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </ScrollArea>
+          </div>
         )}
       </div>
 
