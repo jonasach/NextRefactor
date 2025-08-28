@@ -27,10 +27,10 @@
         "label": "Changes",
         "icon": "FcSynchronize",
         "selectedPage": "arenalist",
-        "arenaEndPoint": "changes",
-        "arenaListName": "number",
-        "arenaListNumber": "title",
-        "outputPage":"FormOutputDefault"
+        "arenaEndPoint": "settings/changes/categories",
+        "arenaListName": "name",
+        "arenaListNumber": "path",
+        "outputPage": "TableOutput"
     },
     {
         "id": "4",
