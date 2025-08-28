@@ -9,13 +9,20 @@ interface WhereUsedSectionProps {
 
 interface WhereUsedItem {
   guid: string;
-  number: string;
-  name: string;
-  quantity?: number;
-  assemblyType?: string;
-  url?: {
-    app?: string;
+  item?: {
+    guid: string;
+    name: string;
+    number: string;
+    revisionNumber?: string;
+    revisionStatus?: string;
+    url?: {
+      api?: string;
+      app?: string;
+    };
   };
+  quantity?: number;
+  lineNumber?: string;
+  notes?: string;
 }
 
 export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
@@ -106,26 +113,34 @@ export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-sm font-medium text-orange-800">
-                  {item.number}
+                  {item.item?.number || 'Unknown Number'}
                 </span>
-                {item.assemblyType && (
+                {item.item?.revisionStatus && (
                   <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 bg-orange-50">
-                    {item.assemblyType.replace('_', ' ')}
+                    {item.item.revisionStatus}
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-orange-700 font-medium">{item.name}</p>
-              {item.quantity && (
-                <p className="text-xs text-orange-600 mt-1">Qty: {item.quantity}</p>
+              <p className="text-sm text-orange-700 font-medium">{item.item?.name || 'Unknown Assembly'}</p>
+              <div className="flex items-center gap-4 mt-1">
+                {item.quantity && (
+                  <p className="text-xs text-orange-600">Uses {item.quantity} of this part</p>
+                )}
+                {item.lineNumber && (
+                  <p className="text-xs text-orange-500">Line: {item.lineNumber}</p>
+                )}
+              </div>
+              {item.notes && (
+                <p className="text-xs text-orange-500 mt-1 italic">{item.notes}</p>
               )}
             </div>
-            {item.url?.app && (
+            {item.item?.url?.app && (
               <a
-                href={item.url.app}
+                href={item.item.url.app}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-orange-600 hover:text-orange-800 transition-colors"
-                title="Open in Arena"
+                title="Open assembly in Arena"
               >
                 <ExternalLink className="h-4 w-4" />
               </a>
