@@ -55,7 +55,9 @@ export default function SingleItemView({
     queryFn: async () => {
       if (!arenaSessionId) return null;
       try {
-        return await arenaGet(`items/${item.guid}?includeEmptyAdditionalAttributes=true`);
+        const result = await arenaGet(`items/${item.guid}?includeEmptyAdditionalAttributes=true`);
+        console.log('SingleItemView: Fetched item detail:', result);
+        return result;
       } catch (error) {
         console.error('Failed to fetch item details:', error);
         return null;
@@ -63,6 +65,50 @@ export default function SingleItemView({
     },
     enabled: !!item.guid && !!arenaSessionId,
     staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Fetch item image/thumbnail
+  const { data: itemImage, isLoading: isImageLoading } = useQuery({
+    queryKey: ['arena-item-image', item.guid],
+    queryFn: async () => {
+      if (!arenaSessionId) return null;
+      try {
+        // Try different endpoints for images
+        let result;
+        try {
+          result = await arenaGet(`items/${item.guid}/files`);
+          console.log('SingleItemView: Fetched files for', item.guid, ':', result);
+        } catch (error) {
+          console.log('Files endpoint failed, trying thumbnail...');
+          try {
+            result = await arenaGet(`items/${item.guid}/thumbnail`);
+            console.log('SingleItemView: Fetched thumbnail for', item.guid, ':', result);
+          } catch (thumbError) {
+            console.log('Thumbnail endpoint failed, trying attachments...');
+            result = await arenaGet(`items/${item.guid}/attachments`);
+            console.log('SingleItemView: Fetched attachments for', item.guid, ':', result);
+          }
+        }
+        
+        // Look for image files in the response
+        if (result && result.results) {
+          const imageFile = result.results.find((file: any) => 
+            file.name && (file.name.toLowerCase().includes('.jpg') || 
+                         file.name.toLowerCase().includes('.jpeg') || 
+                         file.name.toLowerCase().includes('.png') || 
+                         file.name.toLowerCase().includes('.gif') ||
+                         file.category?.toLowerCase().includes('image'))
+          );
+          return imageFile?.url || imageFile?.downloadUrl || null;
+        }
+        return result?.url || result?.downloadUrl || null;
+      } catch (error) {
+        console.error('Failed to fetch item image:', error);
+        return null;
+      }
+    },
+    enabled: !!item.guid && !!arenaSessionId,
+    staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
   const detail = itemDetail || item;
@@ -153,15 +199,22 @@ export default function SingleItemView({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-4">
-                    {detail.imageUrl ? (
+                    {isImageLoading ? (
+                      <div className="w-full h-32 bg-gray-200 rounded-lg animate-pulse"></div>
+                    ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
                       <img 
-                        src={detail.imageUrl} 
+                        src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
                         alt={item.name || 'Item image'}
                         className="w-full h-32 object-cover rounded-lg border"
+                        onError={(e) => {
+                          console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
+                          e.currentTarget.style.display = 'none';
+                        }}
                       />
                     ) : (
                       <div className="w-full h-32 bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
                         <Package className="h-8 w-8 text-gray-400" />
+                        <div className="ml-2 text-xs text-gray-500">No image available</div>
                       </div>
                     )}
                   </CardContent>

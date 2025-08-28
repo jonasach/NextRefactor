@@ -46,8 +46,21 @@ export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
     queryFn: async () => {
       if (!arenaSessionId || !itemGuid) return [];
       try {
-        const result = await arenaGet(`items/${itemGuid}/whereused`);
-        return result.results || [];
+        // Try different potential endpoints for where-used data
+        let result;
+        try {
+          result = await arenaGet(`items/${itemGuid}/whereused`);
+        } catch (firstError) {
+          console.log('First whereused endpoint failed, trying alternative...');
+          try {
+            result = await arenaGet(`items/${itemGuid}/usages`);
+          } catch (secondError) {
+            console.log('Second whereused endpoint failed, trying bom endpoint...');
+            result = await arenaGet(`items/${itemGuid}/bom/whereused`);
+          }
+        }
+        console.log('WhereUsed: Fetched data for', itemGuid, ':', result);
+        return result.results || result || [];
       } catch (error) {
         console.error('Failed to fetch where used data:', error);
         return [];
@@ -71,6 +84,7 @@ export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
     return (
       <div className="text-sm text-orange-600">
         <p>No usage information available</p>
+        <p className="text-xs mt-1">GUID: {itemGuid.substring(0, 8)}...</p>
       </div>
     );
   }
