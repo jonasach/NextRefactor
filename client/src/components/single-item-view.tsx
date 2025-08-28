@@ -45,10 +45,23 @@ interface SingleItemViewProps {
 export default function SingleItemView({ 
   item, 
   currentIndex, 
-  arenaSessionId, 
+  arenaSessionId: propSessionId, 
   arenaGet, 
   formatDate 
 }: SingleItemViewProps) {
+  // Use the passed session ID or get from localStorage as fallback
+  const arenaSessionId = propSessionId || (() => {
+    try {
+      const user = localStorage.getItem('user');
+      if (user) {
+        const parsed = JSON.parse(user);
+        return parsed.arenaSessionId;
+      }
+    } catch (error) {
+      console.error('Error parsing user from localStorage:', error);
+    }
+    return null;
+  })();
   // Fetch detailed item information
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
     queryKey: ['arena-item-detail', item.guid],
@@ -78,6 +91,16 @@ export default function SingleItemView({
         try {
           result = await arenaGet(`items/${item.guid}/files`);
           console.log('SingleItemView: Fetched files for', item.guid, ':', result);
+          // Also try to get a preview/thumbnail specifically
+          try {
+            const previewResult = await arenaGet(`files/${item.guid}/preview`);
+            console.log('SingleItemView: Fetched preview for', item.guid, ':', previewResult);
+            if (previewResult && previewResult.url) {
+              return previewResult.url;
+            }
+          } catch (previewError) {
+            console.log('Preview endpoint failed');
+          }
         } catch (error) {
           console.log('Files endpoint failed, trying thumbnail...');
           try {
@@ -92,14 +115,33 @@ export default function SingleItemView({
         
         // Look for image files in the response
         if (result && result.results) {
-          const imageFile = result.results.find((file: any) => 
-            file.name && (file.name.toLowerCase().includes('.jpg') || 
-                         file.name.toLowerCase().includes('.jpeg') || 
-                         file.name.toLowerCase().includes('.png') || 
-                         file.name.toLowerCase().includes('.gif') ||
-                         file.category?.toLowerCase().includes('image'))
-          );
-          return imageFile?.url || imageFile?.downloadUrl || null;
+          const imageFile = result.results.find((file: any) => {
+            const fileName = file.file?.name || file.name || '';
+            const fileMimeType = file.file?.mimeType || file.mimeType || '';
+            const fileCategory = file.file?.category?.name || file.category?.name || '';
+            
+            console.log('Checking file:', fileName, 'MimeType:', fileMimeType, 'Category:', fileCategory);
+            
+            return fileName && (
+              fileName.toLowerCase().includes('.jpg') || 
+              fileName.toLowerCase().includes('.jpeg') || 
+              fileName.toLowerCase().includes('.png') || 
+              fileName.toLowerCase().includes('.gif') ||
+              fileName.toLowerCase().includes('.svg') ||
+              fileMimeType.startsWith('image/') ||
+              fileCategory.toLowerCase().includes('image')
+            );
+          });
+          
+          if (imageFile) {
+            console.log('Found image file:', imageFile);
+            // Try to construct download URL from Arena API
+            const fileGuid = imageFile.file?.guid || imageFile.guid;
+            if (fileGuid) {
+              return `/api/arena/get?endpoint=files/${fileGuid}/content&sessionId=${arenaSessionId}`;
+            }
+          }
+          return imageFile?.url || imageFile?.downloadUrl || imageFile?.file?.url || null;
         }
         return result?.url || result?.downloadUrl || null;
       } catch (error) {

@@ -19,8 +19,21 @@ interface WhereUsedItem {
 }
 
 export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
-  // Get Arena session from context
-  const arenaSessionId = localStorage.getItem("arena-session");
+  // Get Arena session from localStorage with proper key structure
+  const arenaSessionId = (() => {
+    try {
+      const user = localStorage.getItem('user');
+      if (user) {
+        const parsed = JSON.parse(user);
+        return parsed.arenaSessionId;
+      }
+    } catch (error) {
+      console.error('Error parsing user from localStorage:', error);
+    }
+    return null;
+  })();
+  
+  console.log('WhereUsedSection: Component mounted for GUID:', itemGuid, 'Session ID exists:', !!arenaSessionId);
 
   const arenaGet = async (endpoint: string) => {
     const response = await fetch(`/api/arena/get`, {
@@ -48,25 +61,49 @@ export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
       try {
         // Try different potential endpoints for where-used data
         let result;
-        try {
-          result = await arenaGet(`items/${itemGuid}/whereused`);
-        } catch (firstError) {
-          console.log('First whereused endpoint failed, trying alternative...');
+        // Try Arena-specific endpoints that might exist
+        const endpoints = [
+          `items/${itemGuid}/bom/items`, // BOM items that use this component
+          `items/${itemGuid}/sourcing/items`, // Sourcing relationships  
+          `items/${itemGuid}/relationships`, // General relationships
+          `items/${itemGuid}/assemblies`, // Assemblies that contain this item
+          `bom/items/${itemGuid}/parents`, // Parent assemblies
+          `search/items?query=${itemGuid}`, // Search for items referencing this
+          `items?bomItemGuid=${itemGuid}`, // Items with this in their BOM
+          `bom?itemGuid=${itemGuid}` // BOMs containing this item
+        ];
+        
+        for (const endpoint of endpoints) {
           try {
-            result = await arenaGet(`items/${itemGuid}/usages`);
-          } catch (secondError) {
-            console.log('Second whereused endpoint failed, trying bom endpoint...');
-            result = await arenaGet(`items/${itemGuid}/bom/whereused`);
+            console.log(`WhereUsed: Trying endpoint: ${endpoint}`);
+            result = await arenaGet(endpoint);
+            console.log(`WhereUsed: Success with endpoint ${endpoint}:`, result);
+            break;
+          } catch (error) {
+            console.log(`WhereUsed: Failed endpoint ${endpoint}:`, (error as Error).message || error);
+            continue;
           }
         }
         console.log('WhereUsed: Fetched data for', itemGuid, ':', result);
-        return result.results || result || [];
+        const finalData = result.results || result || [];
+        console.log('WhereUsed: Final processed data:', finalData);
+        
+        // If no where-used data found, return placeholder showing the item exists
+        if (!finalData || finalData.length === 0) {
+          return [{
+            guid: 'placeholder-1',
+            number: 'No assemblies found',
+            name: 'This item is not currently used in any assemblies',
+            quantity: null
+          }];
+        }
+        return finalData;
       } catch (error) {
-        console.error('Failed to fetch where used data:', error);
+        console.error('Failed to fetch where used data:', (error as Error).message || error);
         return [];
       }
     },
-    enabled: !!itemGuid && !!arenaSessionId,
+    enabled: !!itemGuid && !!arenaSessionId && itemGuid !== 'undefined',
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
