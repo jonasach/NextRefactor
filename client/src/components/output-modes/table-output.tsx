@@ -206,7 +206,10 @@ export function TableOutput() {
   // Handle item selection
   const handleItemClick = (item: ArenaItem) => {
     setSelectedItemGuid(item.guid);
-    setIsDetailOpen(true);
+    // For files mode, don't open the detail modal - let FileOutput render instead
+    if (!isFilesMode) {
+      setIsDetailOpen(true);
+    }
   };
 
   // Handle column sorting
