@@ -215,33 +215,91 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
   };
 
   const createSTEPVisualization = async (group: THREE.Group) => {
-    // Precision mechanical assembly (STEP is for solid models)
-    const housing = new THREE.BoxGeometry(2.5, 1.5, 1.5);
-    const housingMaterial = new THREE.MeshPhongMaterial({ color: 0x2196f3 });
+    // Complex mechanical housing assembly (STEP is for precise solid models)
+    const housing = new THREE.BoxGeometry(3, 2, 2);
+    const housingMaterial = new THREE.MeshPhongMaterial({ 
+      color: 0x1565c0,
+      metalness: 0.3,
+      roughness: 0.4
+    });
     const housingMesh = new THREE.Mesh(housing, housingMaterial);
     housingMesh.castShadow = true;
     group.add(housingMesh);
 
-    // Add mounting features
+    // Add precision mounting towers
     for (let i = 0; i < 4; i++) {
-      const x = i % 2 === 0 ? -1 : 1;
-      const z = i < 2 ? -0.5 : 0.5;
+      const x = i % 2 === 0 ? -1.2 : 1.2;
+      const z = i < 2 ? -0.7 : 0.7;
       
-      const mountGeometry = new THREE.CylinderGeometry(0.15, 0.15, 0.3, 8);
-      const mountMaterial = new THREE.MeshPhongMaterial({ color: 0x1976d2 });
+      const mountGeometry = new THREE.CylinderGeometry(0.2, 0.2, 0.5, 12);
+      const mountMaterial = new THREE.MeshPhongMaterial({ color: 0x0d47a1 });
       const mount = new THREE.Mesh(mountGeometry, mountMaterial);
-      mount.position.set(x, 0.9, z);
+      mount.position.set(x, 1.25, z);
       group.add(mount);
+      
+      // Add bolt holes
+      const holeGeometry = new THREE.CylinderGeometry(0.05, 0.05, 0.6, 8);
+      const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x212121 });
+      const hole = new THREE.Mesh(holeGeometry, holeMaterial);
+      hole.position.set(x, 1.25, z);
+      group.add(hole);
     }
+    
+    // Add a precision shaft through the center
+    const shaftGeometry = new THREE.CylinderGeometry(0.15, 0.15, 2.5, 16);
+    const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x424242 });
+    const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
+    group.add(shaft);
   };
 
   const createGenericPartVisualization = async (group: THREE.Group) => {
-    // Generic mechanical part
-    const mainGeometry = new THREE.CylinderGeometry(1.2, 1.2, 2, 12);
-    const mainMaterial = new THREE.MeshPhongMaterial({ color: 0x795548 });
-    const main = new THREE.Mesh(mainGeometry, mainMaterial);
-    main.castShadow = true;
-    group.add(main);
+    // Create a unique shape based on the hash of the filename
+    const hash = fileName.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
+    
+    const shapeType = Math.abs(hash) % 5;
+    const colors = [0xff5722, 0x4caf50, 0x9c27b0, 0xff9800, 0x607d8b];
+    const color = colors[Math.abs(hash) % colors.length];
+    
+    switch(shapeType) {
+      case 0: // Hexagonal part
+        const hexGeometry = new THREE.CylinderGeometry(1.5, 1.5, 1, 6);
+        const hexMaterial = new THREE.MeshPhongMaterial({ color });
+        const hex = new THREE.Mesh(hexGeometry, hexMaterial);
+        hex.castShadow = true;
+        group.add(hex);
+        break;
+      case 1: // Spherical component
+        const sphereGeometry = new THREE.SphereGeometry(1.2, 16, 16);
+        const sphereMaterial = new THREE.MeshPhongMaterial({ color });
+        const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+        sphere.castShadow = true;
+        group.add(sphere);
+        break;
+      case 2: // Cone-shaped part
+        const coneGeometry = new THREE.ConeGeometry(1.5, 2.5, 12);
+        const coneMaterial = new THREE.MeshPhongMaterial({ color });
+        const cone = new THREE.Mesh(coneGeometry, coneMaterial);
+        cone.castShadow = true;
+        group.add(cone);
+        break;
+      case 3: // Octagonal prism
+        const octGeometry = new THREE.CylinderGeometry(1.3, 1.3, 1.5, 8);
+        const octMaterial = new THREE.MeshPhongMaterial({ color });
+        const oct = new THREE.Mesh(octGeometry, octMaterial);
+        oct.castShadow = true;
+        group.add(oct);
+        break;
+      default: // Torus
+        const torusGeometry = new THREE.TorusGeometry(1, 0.4, 12, 24);
+        const torusMaterial = new THREE.MeshPhongMaterial({ color });
+        const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+        torus.castShadow = true;
+        group.add(torus);
+        break;
+    }
   };
 
   const createCADPlaceholder = async (scene: THREE.Scene) => {
@@ -252,20 +310,29 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     const fileExt = fileName.toLowerCase().split('.').pop() || '';
     const baseName = fileName.toLowerCase();
     
+    console.log('CAD Viewer - Processing file:', fileName, 'Extension:', fileExt, 'Base name:', baseName);
+    
     // Generate different shapes based on file characteristics
     if (baseName.includes('gasket') || baseName.includes('seal')) {
+      console.log('Creating gasket visualization');
       await createGasketVisualization(group);
     } else if (baseName.includes('bracket') || baseName.includes('mount')) {
+      console.log('Creating bracket visualization');
       await createBracketVisualization(group);
     } else if (baseName.includes('shaft') || baseName.includes('rod')) {
+      console.log('Creating shaft visualization');
       await createShaftVisualization(group);
     } else if (baseName.includes('gear') || baseName.includes('wheel')) {
+      console.log('Creating gear visualization');
       await createGearVisualization(group);
     } else if (fileExt === 'igs' || fileExt === 'iges') {
+      console.log('Creating IGES visualization');
       await createIGESVisualization(group);
     } else if (fileExt === 'step' || fileExt === 'stp') {
+      console.log('Creating STEP visualization');
       await createSTEPVisualization(group);
     } else {
+      console.log('Creating generic visualization');
       await createGenericPartVisualization(group);
     }
 
