@@ -771,9 +771,7 @@ export function TableOutput() {
               </div>
               
               {/* File Display */}
-              <div className="flex-1 overflow-hidden">
-                <FileOutput fileGuid={items[currentSingleIndex].guid} />
-              </div>
+              <FileOutput fileGuid={items[currentSingleIndex].guid} />
             </div>
           ) : (
             // Regular single view for non-files
