@@ -51,10 +51,10 @@
         "label": "Request",
         "icon": "FcDocument",
         "selectedPage": "arenalist",
-        "arenaEndPoint": "settings/requests/categories",
-        "arenaListName": "name",
-        "arenaListNumber": "path",
-        "outputPage": "TableOutput"
+        "arenaEndPoint": "requests",
+        "arenaListName": "number",
+        "arenaListNumber": "title",
+        "outputPage": "FormOutputDefault"
     },
     {
         "id": "6",
