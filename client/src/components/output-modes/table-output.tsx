@@ -129,27 +129,41 @@ export function TableOutput() {
       }
 
       try {
-        // Construct the items endpoint with proper criteria format for category filtering
-        const criteria = JSON.stringify([
-          [
-            {
-              "attribute": "category.guid",
-              "value": selectedGUID,
-              "operator": "IS_EQUAL_TO"
-            }
-          ]
-        ]);
-        const encodedCriteria = encodeURIComponent(criteria);
-        const endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+        let endpoint: string;
+        
+        // Handle different category types
+        if (selectedItemWorld?.arenaEndPoint === 'settings/changes/categories') {
+          // For Changes: use simple parameter format
+          endpoint = `changes?category.guid=${selectedGUID}`;
+          console.log('TableOutput: Fetching changes for category:', selectedGUID);
+        } else {
+          // For Items: use complex criteria format
+          const criteria = JSON.stringify([
+            [
+              {
+                "attribute": "category.guid",
+                "value": selectedGUID,
+                "operator": "IS_EQUAL_TO"
+              }
+            ]
+          ]);
+          const encodedCriteria = encodeURIComponent(criteria);
+          endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+          console.log('TableOutput: Fetching items for category:', selectedGUID);
+        }
+        
         const response = await arenaGet(endpoint);
-        console.log('TableOutput: Fetched items for category:', selectedGUID, response);
+        console.log('TableOutput: Fetched category items:', selectedGUID, response);
         return response;
       } catch (error) {
         console.error('Failed to fetch category items:', error);
         throw error;
       }
     },
-    enabled: !!selectedGUID && !!arenaSessionId && selectedItemWorld?.arenaEndPoint === 'settings/items/categories',
+    enabled: !!selectedGUID && !!arenaSessionId && (
+      selectedItemWorld?.arenaEndPoint === 'settings/items/categories' || 
+      selectedItemWorld?.arenaEndPoint === 'settings/changes/categories'
+    ),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
