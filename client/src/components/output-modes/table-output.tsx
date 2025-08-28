@@ -333,7 +333,7 @@ export function TableOutput() {
                 <TableRow>
                   <TableHead className="w-[120px]">Number</TableHead>
                   <TableHead>Name</TableHead>
-                  <TableHead className="hidden md:table-cell">Description</TableHead>
+                  <TableHead className="hidden md:table-cell">Category</TableHead>
                   <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
                   <TableHead className="hidden lg:table-cell w-[140px]">Creator</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
@@ -356,14 +356,13 @@ export function TableOutput() {
                       <div className="space-y-1">
                         <div className="font-medium">{item.name || item.title || 'Unnamed Item'}</div>
                         <div className="text-xs text-muted-foreground md:hidden">
-                          {item.description?.substring(0, 50)}
-                          {item.description && item.description.length > 50 ? '...' : ''}
+                          {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <div className="text-sm text-muted-foreground max-w-[200px] truncate">
-                        {item.description || 'No description'}
+                        {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                       </div>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
