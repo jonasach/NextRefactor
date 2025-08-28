@@ -113,94 +113,163 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     }
   };
 
-  const createCADPlaceholder = async (scene: THREE.Scene) => {
-    setLoadProgress(75);
+  // Different part visualizations based on file characteristics
+  const createGasketVisualization = async (group: THREE.Group) => {
+    // Flat gasket with holes
+    const gasketGeometry = new THREE.RingGeometry(0.5, 2, 16, 1);
+    const gasketMaterial = new THREE.MeshPhongMaterial({ color: 0x8bc34a });
+    const gasket = new THREE.Mesh(gasketGeometry, gasketMaterial);
+    gasket.rotation.x = Math.PI / 2;
+    gasket.castShadow = true;
+    group.add(gasket);
 
-    // Create a sophisticated mechanical part assembly
-    const group = new THREE.Group();
-
-    // Main body (cylinder with chamfered edges)
-    const bodyGeometry = new THREE.CylinderGeometry(1.5, 1.5, 3, 16);
-    const bodyMaterial = new THREE.MeshPhongMaterial({ 
-      color: 0x2196f3,
-      shininess: 100,
-      transparent: true,
-      opacity: 0.95
-    });
-    const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
-    body.castShadow = true;
-    group.add(body);
-
-    setLoadProgress(80);
-
-    // Add mounting bolts around the perimeter
-    for (let i = 0; i < 8; i++) {
-      const angle = (i / 8) * Math.PI * 2;
-      const x = Math.cos(angle) * 1.2;
-      const z = Math.sin(angle) * 1.2;
+    // Add bolt holes
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const x = Math.cos(angle) * 1.5;
+      const z = Math.sin(angle) * 1.5;
       
-      const boltGeometry = new THREE.CylinderGeometry(0.08, 0.08, 0.25, 8);
-      const boltMaterial = new THREE.MeshPhongMaterial({ color: 0x757575 });
-      const bolt = new THREE.Mesh(boltGeometry, boltMaterial);
-      bolt.position.set(x, 1.2, z);
-      bolt.castShadow = true;
-      group.add(bolt);
-
-      // Add bolt heads
-      const headGeometry = new THREE.CylinderGeometry(0.12, 0.12, 0.05, 6);
-      const headMaterial = new THREE.MeshPhongMaterial({ color: 0x616161 });
-      const head = new THREE.Mesh(headGeometry, headMaterial);
-      head.position.set(x, 1.35, z);
-      head.castShadow = true;
-      group.add(head);
+      const holeGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.1, 8);
+      const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x555555 });
+      const hole = new THREE.Mesh(holeGeometry, holeMaterial);
+      hole.position.set(x, 0, z);
+      hole.rotation.x = Math.PI / 2;
+      group.add(hole);
     }
+  };
 
-    setLoadProgress(82);
+  const createBracketVisualization = async (group: THREE.Group) => {
+    // L-shaped bracket
+    const base = new THREE.BoxGeometry(3, 0.2, 1.5);
+    const baseMaterial = new THREE.MeshPhongMaterial({ color: 0xff9800 });
+    const baseMesh = new THREE.Mesh(base, baseMaterial);
+    baseMesh.position.y = -0.75;
+    baseMesh.castShadow = true;
+    group.add(baseMesh);
 
-    // Add center shaft with keyway
-    const shaftGeometry = new THREE.CylinderGeometry(0.25, 0.25, 4, 16);
-    const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x424242 });
+    const wall = new THREE.BoxGeometry(0.2, 3, 1.5);
+    const wallMesh = new THREE.Mesh(wall, baseMaterial);
+    wallMesh.position.x = -1.4;
+    wallMesh.position.y = 0.75;
+    wallMesh.castShadow = true;
+    group.add(wallMesh);
+  };
+
+  const createShaftVisualization = async (group: THREE.Group) => {
+    // Long cylindrical shaft
+    const shaftGeometry = new THREE.CylinderGeometry(0.3, 0.3, 5, 16);
+    const shaftMaterial = new THREE.MeshPhongMaterial({ color: 0x607d8b });
     const shaft = new THREE.Mesh(shaftGeometry, shaftMaterial);
     shaft.castShadow = true;
     group.add(shaft);
 
-    // Add keyway (rectangular slot)
-    const keywayGeometry = new THREE.BoxGeometry(0.5, 4.1, 0.08);
-    const keywayMaterial = new THREE.MeshPhongMaterial({ color: 0x212121 });
-    const keyway = new THREE.Mesh(keywayGeometry, keywayMaterial);
-    keyway.position.set(0.2, 0, 0);
-    group.add(keyway);
+    // Add bearing surfaces
+    const bearing1Geometry = new THREE.CylinderGeometry(0.35, 0.35, 0.5, 16);
+    const bearingMaterial = new THREE.MeshPhongMaterial({ color: 0x455a64 });
+    const bearing1 = new THREE.Mesh(bearing1Geometry, bearingMaterial);
+    bearing1.position.y = 1.5;
+    group.add(bearing1);
 
-    setLoadProgress(84);
+    const bearing2 = new THREE.Mesh(bearing1Geometry, bearingMaterial);
+    bearing2.position.y = -1.5;
+    group.add(bearing2);
+  };
 
-    // Add flanges at top and bottom
-    const flangeGeometry = new THREE.CylinderGeometry(1.8, 1.8, 0.2, 16);
-    const flangeMaterial = new THREE.MeshPhongMaterial({ color: 0x1976d2 });
+  const createGearVisualization = async (group: THREE.Group) => {
+    // Gear wheel with teeth
+    const gearGeometry = new THREE.CylinderGeometry(1.5, 1.5, 0.5, 24);
+    const gearMaterial = new THREE.MeshPhongMaterial({ color: 0x9c27b0 });
+    const gear = new THREE.Mesh(gearGeometry, gearMaterial);
+    gear.castShadow = true;
+    group.add(gear);
+
+    // Add gear teeth
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2;
+      const x = Math.cos(angle) * 1.7;
+      const z = Math.sin(angle) * 1.7;
+      
+      const toothGeometry = new THREE.BoxGeometry(0.1, 0.5, 0.2);
+      const tooth = new THREE.Mesh(toothGeometry, gearMaterial);
+      tooth.position.set(x, 0, z);
+      tooth.lookAt(0, 0, 0);
+      group.add(tooth);
+    }
+
+    // Center hole
+    const holeGeometry = new THREE.CylinderGeometry(0.3, 0.3, 0.6, 16);
+    const holeMaterial = new THREE.MeshPhongMaterial({ color: 0x212121 });
+    const hole = new THREE.Mesh(holeGeometry, holeMaterial);
+    group.add(hole);
+  };
+
+  const createIGESVisualization = async (group: THREE.Group) => {
+    // Complex curved surface (IGES typically has curves)
+    const curve = new THREE.EllipseCurve(0, 0, 2, 1, 0, 2 * Math.PI, false, 0);
+    const points = curve.getPoints(50);
+    const geometry = new THREE.LatheGeometry(points);
+    const material = new THREE.MeshPhongMaterial({ color: 0xe91e63 });
+    const surface = new THREE.Mesh(geometry, material);
+    surface.castShadow = true;
+    group.add(surface);
+  };
+
+  const createSTEPVisualization = async (group: THREE.Group) => {
+    // Precision mechanical assembly (STEP is for solid models)
+    const housing = new THREE.BoxGeometry(2.5, 1.5, 1.5);
+    const housingMaterial = new THREE.MeshPhongMaterial({ color: 0x2196f3 });
+    const housingMesh = new THREE.Mesh(housing, housingMaterial);
+    housingMesh.castShadow = true;
+    group.add(housingMesh);
+
+    // Add mounting features
+    for (let i = 0; i < 4; i++) {
+      const x = i % 2 === 0 ? -1 : 1;
+      const z = i < 2 ? -0.5 : 0.5;
+      
+      const mountGeometry = new THREE.CylinderGeometry(0.15, 0.15, 0.3, 8);
+      const mountMaterial = new THREE.MeshPhongMaterial({ color: 0x1976d2 });
+      const mount = new THREE.Mesh(mountGeometry, mountMaterial);
+      mount.position.set(x, 0.9, z);
+      group.add(mount);
+    }
+  };
+
+  const createGenericPartVisualization = async (group: THREE.Group) => {
+    // Generic mechanical part
+    const mainGeometry = new THREE.CylinderGeometry(1.2, 1.2, 2, 12);
+    const mainMaterial = new THREE.MeshPhongMaterial({ color: 0x795548 });
+    const main = new THREE.Mesh(mainGeometry, mainMaterial);
+    main.castShadow = true;
+    group.add(main);
+  };
+
+  const createCADPlaceholder = async (scene: THREE.Scene) => {
+    setLoadProgress(75);
+
+    // Create different visualizations based on file name/type
+    const group = new THREE.Group();
+    const fileExt = fileName.toLowerCase().split('.').pop() || '';
+    const baseName = fileName.toLowerCase();
     
-    const topFlange = new THREE.Mesh(flangeGeometry, flangeMaterial);
-    topFlange.position.y = 1.6;
-    topFlange.castShadow = true;
-    group.add(topFlange);
-
-    const bottomFlange = new THREE.Mesh(flangeGeometry, flangeMaterial);
-    bottomFlange.position.y = -1.6;
-    bottomFlange.castShadow = true;
-    group.add(bottomFlange);
-
-    setLoadProgress(86);
-
-    // Add bearing races
-    for (let y = -1; y <= 1; y += 2) {
-      const raceGeometry = new THREE.TorusGeometry(0.4, 0.05, 8, 16);
-      const raceMaterial = new THREE.MeshPhongMaterial({ color: 0x9e9e9e });
-      const race = new THREE.Mesh(raceGeometry, raceMaterial);
-      race.position.y = y;
-      race.rotation.x = Math.PI / 2;
-      group.add(race);
+    // Generate different shapes based on file characteristics
+    if (baseName.includes('gasket') || baseName.includes('seal')) {
+      await createGasketVisualization(group);
+    } else if (baseName.includes('bracket') || baseName.includes('mount')) {
+      await createBracketVisualization(group);
+    } else if (baseName.includes('shaft') || baseName.includes('rod')) {
+      await createShaftVisualization(group);
+    } else if (baseName.includes('gear') || baseName.includes('wheel')) {
+      await createGearVisualization(group);
+    } else if (fileExt === 'igs' || fileExt === 'iges') {
+      await createIGESVisualization(group);
+    } else if (fileExt === 'step' || fileExt === 'stp') {
+      await createSTEPVisualization(group);
+    } else {
+      await createGenericPartVisualization(group);
     }
 
     setLoadProgress(88);
-
     scene.add(group);
 
     // Add a ground plane with grid
