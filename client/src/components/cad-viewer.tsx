@@ -77,15 +77,23 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     };
 
     const handleMouseMove = (event: MouseEvent) => {
-      if (!isMouseDown) return;
+      if (!isMouseDown || !cameraRef.current) return;
 
       const deltaX = event.clientX - mouseX;
       const deltaY = event.clientY - mouseY;
 
-      if (meshRef.current) {
-        meshRef.current.rotation.y += deltaX * 0.01;
-        meshRef.current.rotation.x += deltaY * 0.01;
-      }
+      // Rotate camera around the origin (where the model is centered)
+      const spherical = new THREE.Spherical();
+      spherical.setFromVector3(cameraRef.current.position);
+      
+      spherical.theta -= deltaX * 0.01;
+      spherical.phi += deltaY * 0.01;
+      
+      // Clamp phi to prevent flipping
+      spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+      
+      cameraRef.current.position.setFromSpherical(spherical);
+      cameraRef.current.lookAt(0, 0, 0);
 
       mouseX = event.clientX;
       mouseY = event.clientY;
@@ -234,16 +242,25 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       
-      group.position.sub(center);
+      // Move group to origin (center it)
+      group.position.set(-center.x, -center.y, -center.z);
+      
       const maxDim = Math.max(size.x, size.y, size.z);
       if (maxDim > 0) {
         // Scale to fit nicely in view
-        const scale = 4 / maxDim;
+        const scale = 3 / maxDim;
         group.scale.setScalar(scale);
       }
 
       meshRef.current = group;
       sceneRef.current?.add(group);
+      
+      // Position camera optimally for the centered model
+      if (cameraRef.current) {
+        const distance = maxDim > 0 ? maxDim * 1.5 : 5;
+        cameraRef.current.position.set(distance, distance, distance);
+        cameraRef.current.lookAt(0, 0, 0);
+      }
       
       setLoadProgress(100);
       setIsLoading(false);
@@ -261,11 +278,10 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       const box = new THREE.Box3().setFromObject(meshRef.current);
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z);
-      const distance = maxDim * 1.5;
+      const distance = Math.max(maxDim * 2, 5);
       
-      cameraRef.current.position.set(distance, distance, distance);
+      cameraRef.current.position.set(distance, distance * 0.7, distance);
       cameraRef.current.lookAt(0, 0, 0);
-      meshRef.current.rotation.set(0, 0, 0);
     }
   };
 
