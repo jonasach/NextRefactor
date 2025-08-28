@@ -122,7 +122,7 @@ export default function SingleItemView({
             
             console.log('Checking file:', fileName, 'MimeType:', fileMimeType, 'Category:', fileCategory);
             
-            return fileName && (
+            const isImage = fileName && (
               fileName.toLowerCase().includes('.jpg') || 
               fileName.toLowerCase().includes('.jpeg') || 
               fileName.toLowerCase().includes('.png') || 
@@ -131,14 +131,22 @@ export default function SingleItemView({
               fileMimeType.startsWith('image/') ||
               fileCategory.toLowerCase().includes('image')
             );
+            
+            if (isImage) {
+              console.log('✓ Found image file:', fileName);
+            }
+            
+            return isImage;
           });
           
           if (imageFile) {
             console.log('Found image file:', imageFile);
-            // Try to construct download URL from Arena API
             const fileGuid = imageFile.file?.guid || imageFile.guid;
             if (fileGuid) {
-              return `/api/arena/get?endpoint=files/${fileGuid}/content&sessionId=${arenaSessionId}`;
+              // Try to get file content through our API
+              console.log('Attempting to create image URL for file GUID:', fileGuid);
+              // Pass session ID as a header through a custom request approach
+              return `/api/arena/file-content/${fileGuid}?sessionId=${arenaSessionId}`;
             }
           }
           return imageFile?.url || imageFile?.downloadUrl || imageFile?.file?.url || null;

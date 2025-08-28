@@ -494,6 +494,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Arena file content endpoint for images
+  app.get("/api/arena/file-content/:fileGuid", async (req: Request, res: Response) => {
+    try {
+      const { fileGuid } = req.params;
+      const arenaSessionId = req.headers['arena-session-id'] as string || req.query.sessionId as string;
+
+      if (!arenaSessionId || !fileGuid) {
+        return res.status(400).json({ message: 'Session ID and file GUID are required' });
+      }
+
+      console.log('Arena file content request:', fileGuid, 'with session:', arenaSessionId?.substring(0, 10));
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/files/${fileGuid}/content`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      if (!response.ok) {
+        console.log('Arena file content failed:', response.status, response.statusText);
+        return res.status(response.status).json({ message: 'Arena file content request failed' });
+      }
+
+      // Get the content type from the response
+      const contentType = response.headers.get('content-type') || 'application/octet-stream';
+      
+      // Set appropriate headers
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=3600'); // Cache for 1 hour
+      
+      // Stream the response
+      const buffer = await response.arrayBuffer();
+      res.send(Buffer.from(buffer));
+    } catch (error) {
+      console.error('Arena file content error:', error);
+      res.status(500).json({ message: "Arena file content request failed" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

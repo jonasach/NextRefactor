@@ -61,9 +61,32 @@ export default function WhereUsedSection({ itemGuid }: WhereUsedSectionProps) {
       try {
         // Try different potential endpoints for where-used data
         let result;
-        // Use the correct Arena API endpoint for where-used data
-        console.log(`WhereUsed: Trying correct endpoint: items/${itemGuid}/whereused`);
-        result = await arenaGet(`items/${itemGuid}/whereused`);
+        // Try multiple Arena API patterns for where-used data
+        console.log(`WhereUsed: Trying multiple endpoints for GUID: ${itemGuid}`);
+        
+        // First try the most common where-used endpoint format
+        try {
+          console.log(`Trying: items/${itemGuid}/where-used`);
+          result = await arenaGet(`items/${itemGuid}/where-used`);
+          console.log('Where-used result:', result);
+        } catch (error) {
+          console.log('where-used failed, trying bomUsage...');
+          try {
+            console.log(`Trying: items/${itemGuid}/bomUsage`);
+            result = await arenaGet(`items/${itemGuid}/bomUsage`);
+            console.log('bomUsage result:', result);
+          } catch (secondError) {
+            console.log('bomUsage failed, trying assemblies...');
+            try {
+              console.log(`Trying: assemblies?bomItemGuid=${itemGuid}`);
+              result = await arenaGet(`assemblies?bomItemGuid=${itemGuid}`);
+              console.log('assemblies result:', result);
+            } catch (thirdError) {
+              console.log('All where-used methods failed:', thirdError);
+              throw thirdError;
+            }
+          }
+        }
         console.log('WhereUsed: Fetched data for', itemGuid, ':', result);
         const finalData = result.results || result || [];
         console.log('WhereUsed: Final processed data:', finalData);
