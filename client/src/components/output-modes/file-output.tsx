@@ -26,7 +26,11 @@ interface AIAnalysisResult {
 // Set up PDF.js worker - using local copy to avoid CDN issues
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.js';
 
-export function FileOutput() {
+interface FileOutputProps {
+  fileGuid?: string;
+}
+
+export function FileOutput({ fileGuid }: FileOutputProps = {}) {
   const [pdfData, setPdfData] = useState<Blob | null>(null);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [isLoadingFile, setIsLoadingFile] = useState(false);
@@ -38,29 +42,32 @@ export function FileOutput() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   
   const { selectedGUID, arenaSessionId, arenaGet } = useArena();
+  
+  // Use the passed fileGuid or fall back to selectedGUID
+  const activeFileGuid = fileGuid || selectedGUID;
 
   // Fetch file metadata
   const { data: itemData, isLoading: isLoadingData, error: dataError } = useQuery({
-    queryKey: ['arena-item-detail', selectedGUID],
+    queryKey: ['arena-item-detail', activeFileGuid],
     queryFn: async () => {
-      if (!selectedGUID || !arenaSessionId) {
+      if (!activeFileGuid || !arenaSessionId) {
         throw new Error('No selected GUID or session ID');
       }
-      return await arenaGet(`files/${selectedGUID}`);
+      return await arenaGet(`files/${activeFileGuid}`);
     },
-    enabled: !!selectedGUID && !!arenaSessionId,
+    enabled: !!activeFileGuid && !!arenaSessionId,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   useEffect(() => {
     const fetchFileContent = async () => {
-      if (!selectedGUID || !arenaSessionId) return;
+      if (!activeFileGuid || !arenaSessionId) return;
 
       setIsLoadingFile(true);
       setFileError(null);
 
       try {
-        const response = await fetch(`/api/arena/filecontent?guid=${selectedGUID}`, {
+        const response = await fetch(`/api/arena/filecontent?guid=${activeFileGuid}`, {
           headers: {
             'arena-session-id': arenaSessionId,
           },
@@ -82,7 +89,7 @@ export function FileOutput() {
     };
 
     fetchFileContent();
-  }, [selectedGUID, arenaSessionId]);
+  }, [activeFileGuid, arenaSessionId]);
 
   const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
     setNumPages(numPages);

@@ -120,7 +120,7 @@ export function TableOutput() {
   
   // If this is files mode and a file is selected, show FileOutput instead
   if (isFilesMode && selectedItemGuid) {
-    return <FileOutput />;
+    return <FileOutput fileGuid={selectedItemGuid} />;
   }
 
   // Navigation functions for single view
