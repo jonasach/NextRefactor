@@ -380,9 +380,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (response.ok) {
         const buffer = await response.arrayBuffer();
+        
+        // Get the content type from Arena's response, or use a default
+        const contentType = response.headers.get('content-type') || 'application/octet-stream';
+        
         res.set({
-          'Content-Type': 'application/pdf',
+          'Content-Type': contentType,
           'Content-Length': buffer.byteLength.toString(),
+          'Cache-Control': 'public, max-age=3600', // Cache for 1 hour
         });
         res.send(Buffer.from(buffer));
       } else {
