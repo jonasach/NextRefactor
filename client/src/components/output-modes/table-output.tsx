@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -86,6 +86,7 @@ export function TableOutput() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
   const itemsPerPage = 50;
 
   // Fetch items for the selected category
@@ -289,6 +290,30 @@ export function TableOutput() {
               </p>
             </div>
           </div>
+          
+          {/* View Toggle */}
+          <div className="flex items-center gap-1 bg-white border rounded-lg p-1">
+            <Button
+              variant={viewMode === 'table' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('table')}
+              className="h-8 px-3"
+              data-testid="button-view-table"
+            >
+              <TableIcon className="h-4 w-4 mr-1" />
+              {screenSize !== 'mobile' && 'Table'}
+            </Button>
+            <Button
+              variant={viewMode === 'cards' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('cards')}
+              className="h-8 px-3"
+              data-testid="button-view-cards"
+            >
+              <Grid className="h-4 w-4 mr-1" />
+              {screenSize !== 'mobile' && 'Cards'}
+            </Button>
+          </div>
         </div>
 
         {/* Search */}
@@ -308,7 +333,7 @@ export function TableOutput() {
         </div>
       </div>
 
-      {/* Table Content */}
+      {/* Content Area */}
       <div className="flex-1 overflow-hidden">
         {items.length === 0 ? (
           <div className="h-full flex items-center justify-center">
@@ -326,7 +351,8 @@ export function TableOutput() {
               </CardContent>
             </Card>
           </div>
-        ) : (
+        ) : viewMode === 'table' ? (
+          // Table View
           <ScrollArea className="h-full">
             <Table>
               <TableHeader>
@@ -391,6 +417,73 @@ export function TableOutput() {
                 ))}
               </TableBody>
             </Table>
+          </ScrollArea>
+        ) : (
+          // Card View
+          <ScrollArea className="h-full">
+            <div className={cn(
+              "p-4 grid gap-4",
+              screenSize === 'mobile' ? 'grid-cols-1' : 
+              screenSize === 'tablet' ? 'grid-cols-2' : 
+              'grid-cols-3 xl:grid-cols-4'
+            )}>
+              {items.map((item: ArenaItem) => (
+                <Card
+                  key={item.guid}
+                  className={cn(
+                    "cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-lg touch-manipulation",
+                    screenSize === 'mobile' ? "p-4 min-h-[120px]" : "p-4 min-h-[140px]"
+                  )}
+                  onClick={() => handleItemClick(item)}
+                  data-testid={`card-item-${item.number || item.guid}`}
+                >
+                  <CardContent className="p-0 space-y-3">
+                    {/* Header */}
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-bold text-blue-800 truncate">
+                          {item.number || 'N/A'}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 flex-shrink-0">
+                        <MoreHorizontal className="h-3 w-3" />
+                      </Button>
+                    </div>
+
+                    {/* Item Name */}
+                    <div>
+                      <h4 className="text-sm font-medium text-foreground line-clamp-2 leading-tight">
+                        {item.name || item.title || 'Unnamed Item'}
+                      </h4>
+                    </div>
+
+                    {/* Status Badges & Creator */}
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="flex flex-wrap gap-1">
+                        {item.lifecyclePhase && (
+                          <Badge variant="outline" className="text-xs">
+                            {item.lifecyclePhase.name}
+                          </Badge>
+                        )}
+                        {item.status && (
+                          <Badge variant="secondary" className="text-xs">
+                            {item.status}
+                          </Badge>
+                        )}
+                      </div>
+                      {item.creator && (
+                        <div className="text-xs text-muted-foreground truncate max-w-[80px]">
+                          {item.creator.fullName.split(' ')[0]}
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </ScrollArea>
         )}
       </div>
