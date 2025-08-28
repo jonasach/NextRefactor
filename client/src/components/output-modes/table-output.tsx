@@ -724,7 +724,7 @@ export function TableOutput() {
         ) : viewMode === 'single' ? (
           // Single View - For files mode, show FileOutput with navigation controls
           isFilesMode && items.length > 0 && items[currentSingleIndex] ? (
-            <div className="flex-1 overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-hidden flex flex-col h-full">
               {/* Navigation Controls */}
               <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
                 <div className="flex items-center gap-2">
@@ -770,8 +770,10 @@ export function TableOutput() {
                 </div>
               </div>
               
-              {/* File Display */}
-              <FileOutput fileGuid={items[currentSingleIndex].guid} />
+              {/* File Display - with proper height constraints */}
+              <div className="flex-1 overflow-hidden">
+                <FileOutput fileGuid={items[currentSingleIndex].guid} />
+              </div>
             </div>
           ) : (
             // Regular single view for non-files
