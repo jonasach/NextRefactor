@@ -42,7 +42,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(800, 600);
+    renderer.setSize(mountRef.current.clientWidth, mountRef.current.clientHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     rendererRef.current = renderer;
@@ -103,6 +103,20 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
     renderer.domElement.addEventListener('mousemove', handleMouseMove);
     renderer.domElement.addEventListener('wheel', handleWheel);
 
+    // Handle resize
+    const handleResize = () => {
+      if (mountRef.current) {
+        const width = mountRef.current.clientWidth;
+        const height = mountRef.current.clientHeight;
+        
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
     // Animation loop
     const animate = () => {
       requestAnimationFrame(animate);
@@ -115,6 +129,7 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       renderer.domElement.removeEventListener('mouseup', handleMouseUp);
       renderer.domElement.removeEventListener('mousemove', handleMouseMove);
       renderer.domElement.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('resize', handleResize);
       
       if (mountRef.current?.contains(renderer.domElement)) {
         mountRef.current.removeChild(renderer.domElement);
@@ -222,7 +237,9 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       group.position.sub(center);
       const maxDim = Math.max(size.x, size.y, size.z);
       if (maxDim > 0) {
-        group.scale.setScalar(2 / maxDim);
+        // Scale to fit nicely in view
+        const scale = 4 / maxDim;
+        group.scale.setScalar(scale);
       }
 
       meshRef.current = group;
@@ -240,7 +257,13 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
 
   const resetView = () => {
     if (cameraRef.current && meshRef.current) {
-      cameraRef.current.position.set(5, 5, 5);
+      // Calculate optimal camera position based on model size
+      const box = new THREE.Box3().setFromObject(meshRef.current);
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const distance = maxDim * 1.5;
+      
+      cameraRef.current.position.set(distance, distance, distance);
       cameraRef.current.lookAt(0, 0, 0);
       meshRef.current.rotation.set(0, 0, 0);
     }
@@ -316,12 +339,31 @@ export function CADViewer({ fileData, fileName, onDownload }: CADViewerProps) {
       </div>
 
       {/* 3D Viewer */}
-      <div className="flex-1 flex items-center justify-center">
+      <div className="flex-1 p-4 relative">
         <div 
           ref={mountRef} 
-          className="border border-gray-300 rounded-lg overflow-hidden shadow-lg"
-          style={{ width: '800px', height: '600px' }}
+          className="w-full h-full border border-gray-300 rounded-lg overflow-hidden shadow-lg bg-white"
+          style={{ minHeight: '500px' }}
         />
+        
+        {/* Loading Overlay */}
+        {isLoading && (
+          <div className="absolute inset-4 bg-white bg-opacity-90 flex items-center justify-center rounded-lg">
+            <div className="text-center space-y-4">
+              <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+              <div className="space-y-2">
+                <p className="font-medium">Loading 3D Model...</p>
+                <div className="w-48 bg-gray-200 rounded-full h-2 mx-auto">
+                  <div 
+                    className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${loadProgress}%` }}
+                  />
+                </div>
+                <p className="text-sm text-gray-600">{loadProgress}%</p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Instructions */}
