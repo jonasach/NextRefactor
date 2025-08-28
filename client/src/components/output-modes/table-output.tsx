@@ -434,7 +434,7 @@ export function TableOutput() {
                   <Card
                     key={item.guid}
                     className={cn(
-                      "cursor-pointer transition-all duration-200 bg-blue-50/30 hover:bg-blue-50 hover:border-blue-300 hover:shadow-lg touch-manipulation",
+                      "cursor-pointer transition-all duration-200 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-300 hover:shadow-lg touch-manipulation",
                       screenSize === 'mobile' ? "p-4 min-h-[120px]" : "p-4 min-h-[140px]"
                     )}
                     onClick={() => handleItemClick(item)}
