@@ -14,6 +14,21 @@ import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+// Format date from ISO string to MM/DD/YYYY
+const formatDate = (dateString: string | undefined) => {
+  if (!dateString) return 'N/A';
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit', 
+      year: 'numeric'
+    });
+  } catch {
+    return 'Invalid Date';
+  }
+};
+
 interface ArenaItem {
   guid: string;
   number?: string;
@@ -30,6 +45,9 @@ interface ArenaItem {
     email: string;
   };
   creationDateTime?: string;
+  effectiveDateTime?: string;
+  revisionNumber?: string;
+  revisionStatus?: string;
   lifecyclePhase?: {
     name: string;
   };
@@ -361,8 +379,11 @@ export function TableOutput() {
                     <TableHead className="w-[120px]">Number</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead className="hidden md:table-cell">Category</TableHead>
+                    <TableHead className="hidden lg:table-cell w-[100px]">Created</TableHead>
+                    <TableHead className="hidden xl:table-cell w-[100px]">Effective</TableHead>
+                    <TableHead className="hidden lg:table-cell w-[80px]">Rev</TableHead>
                     <TableHead className="hidden lg:table-cell w-[120px]">Status</TableHead>
-                    <TableHead className="hidden lg:table-cell w-[140px]">Creator</TableHead>
+                    <TableHead className="hidden xl:table-cell w-[140px]">Creator</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -393,6 +414,26 @@ export function TableOutput() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
+                        <div className="text-xs text-muted-foreground">
+                          {formatDate(item.creationDateTime)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden xl:table-cell">
+                        <div className="text-xs text-muted-foreground">
+                          {formatDate(item.effectiveDateTime)}
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
+                        <div className="text-xs font-medium">
+                          {item.revisionNumber || 'N/A'}
+                        </div>
+                        {item.revisionStatus && (
+                          <div className="text-xs text-muted-foreground mt-1">
+                            {item.revisionStatus}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
                         {item.status && (
                           <Badge variant="secondary" className="text-xs">
                             {item.status}
@@ -415,7 +456,7 @@ export function TableOutput() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="hidden lg:table-cell">
+                      <TableCell className="hidden xl:table-cell">
                         <div className="text-sm text-muted-foreground">
                           {item.creator?.fullName || 'Unknown'}
                         </div>
@@ -474,6 +515,19 @@ export function TableOutput() {
                         </h4>
                       </div>
 
+                      {/* Dates and Revision */}
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-xs text-muted-foreground">
+                          <span>Created: {formatDate(item.creationDateTime)}</span>
+                          <span>Rev: {item.revisionNumber || 'N/A'}</span>
+                        </div>
+                        {item.effectiveDateTime && (
+                          <div className="text-xs text-muted-foreground">
+                            Effective: {formatDate(item.effectiveDateTime)}
+                          </div>
+                        )}
+                      </div>
+
                       {/* Status Badges & Creator */}
                       <div className="flex items-center justify-between pt-2">
                         <div className="flex flex-wrap gap-1">
@@ -493,9 +547,9 @@ export function TableOutput() {
                               {item.lifecyclePhase.name}
                             </Badge>
                           )}
-                          {item.status && (
+                          {item.revisionStatus && (
                             <Badge variant="secondary" className="text-xs">
-                              {item.status}
+                              {item.revisionStatus}
                             </Badge>
                           )}
                         </div>
