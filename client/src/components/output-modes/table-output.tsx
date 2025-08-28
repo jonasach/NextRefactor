@@ -495,6 +495,16 @@ export function TableOutput() {
                         {getSortIcon('name')}
                       </button>
                     </TableHead>
+                    <TableHead className="hidden sm:table-cell w-[80px]">
+                      <button
+                        onClick={() => handleSort('format')}
+                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        data-testid="sort-format"
+                      >
+                        Type
+                        {getSortIcon('format')}
+                      </button>
+                    </TableHead>
                     <TableHead className="hidden md:table-cell">
                       <button
                         onClick={() => handleSort('category')}
@@ -567,6 +577,11 @@ export function TableOutput() {
                           <div className="text-xs text-muted-foreground md:hidden">
                             {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                           </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                          {(item as any).format?.toUpperCase() || 'FILE'}
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
