@@ -9,7 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -104,12 +104,19 @@ export function TableOutput() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'single'>('table');
   const [sortConfig, setSortConfig] = useState<{
     key: keyof ArenaItem | null;
     direction: 'asc' | 'desc';
   }>({ key: null, direction: 'asc' });
+  const [currentSingleIndex, setCurrentSingleIndex] = useState(0);
   const itemsPerPage = 50;
+
+  // Navigation functions for single view
+  const navigateToFirst = () => setCurrentSingleIndex(0);
+  const navigateToLast = (totalItems: number) => setCurrentSingleIndex(Math.max(0, totalItems - 1));
+  const navigateToPrevious = () => setCurrentSingleIndex(prev => Math.max(0, prev - 1));
+  const navigateToNext = (totalItems: number) => setCurrentSingleIndex(prev => Math.min(totalItems - 1, prev + 1));
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error } = useQuery({
@@ -217,7 +224,7 @@ export function TableOutput() {
     
     // Apply sorting
     if (sortConfig.key) {
-      filtered.sort((a, b) => {
+      filtered.sort((a: ArenaItem, b: ArenaItem) => {
         const aValue = a[sortConfig.key!];
         const bValue = b[sortConfig.key!];
         
@@ -381,6 +388,16 @@ export function TableOutput() {
             >
               <Grid className="h-4 w-4 mr-1" />
               {screenSize !== 'mobile' && 'Cards'}
+            </Button>
+            <Button
+              variant={viewMode === 'single' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('single')}
+              className="h-8 px-3"
+              data-testid="button-view-single"
+            >
+              <SingleIcon className="h-4 w-4 mr-1" />
+              {screenSize !== 'mobile' && 'Single'}
             </Button>
           </div>
         </div>
@@ -580,8 +597,8 @@ export function TableOutput() {
               </Table>
             </ScrollArea>
           </div>
-        ) : (
-          // Card View
+        ) : viewMode === 'cards' ? (
+          // Cards View
           <div className="flex-1 overflow-hidden">
             <ScrollArea className="h-full">
               <div className={cn(
@@ -673,11 +690,207 @@ export function TableOutput() {
               </div>
             </ScrollArea>
           </div>
-        )}
+        ) : viewMode === 'single' ? (
+          // Single View
+          <div className="flex-1 overflow-hidden flex flex-col">
+            {/* Navigation Controls */}
+            <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigateToFirst()}
+                  disabled={currentSingleIndex === 0}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-first"
+                >
+                  <SkipBack className="h-4 w-4 text-blue-600" />
+                </button>
+                <button
+                  onClick={() => navigateToPrevious()}
+                  disabled={currentSingleIndex === 0}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-previous"
+                >
+                  <ChevronLeft className="h-4 w-4 text-blue-600" />
+                </button>
+              </div>
+              
+              <div className="text-sm text-muted-foreground">
+                {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigateToNext(totalCount)}
+                  disabled={currentSingleIndex >= totalCount - 1}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-next"
+                >
+                  <ChevronRight className="h-4 w-4 text-blue-600" />
+                </button>
+                <button
+                  onClick={() => navigateToLast(totalCount)}
+                  disabled={currentSingleIndex >= totalCount - 1}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-last"
+                >
+                  <SkipForward className="h-4 w-4 text-blue-600" />
+                </button>
+              </div>
+            </div>
+            
+            {/* Single Item Display */}
+            {items.length > 0 && items[currentSingleIndex] ? (
+              <ScrollArea className="flex-1">
+                <div className="p-6 max-w-4xl mx-auto">
+                  {(() => {
+                    const item = items[currentSingleIndex];
+                    return (
+                      <div className="space-y-6">
+                        {/* Header */}
+                        <div className="border-b pb-4">
+                          <div className="flex items-start gap-4">
+                            <div className="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                              <Package className="h-8 w-8 text-blue-600" />
+                            </div>
+                            <div className="flex-1">
+                              <h1 className="text-2xl font-bold text-foreground">
+                                {item.name || item.title || 'Unnamed Item'}
+                              </h1>
+                              <p className="text-lg text-blue-600 font-semibold mt-1">
+                                {item.number || 'No Number'}
+                              </p>
+                              <div className="flex items-center gap-2 mt-2">
+                                {item.lifecyclePhase && (
+                                  <Badge 
+                                    variant="outline" 
+                                    className={cn(
+                                      "text-sm",
+                                      (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                                       item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
+                                      item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                                      (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                                       item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                                       item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                                    )}
+                                  >
+                                    {item.lifecyclePhase.name}
+                                  </Badge>
+                                )}
+                                {item.revisionStatus && (
+                                  <Badge variant="outline" className="text-sm border-blue-300 text-blue-700 bg-blue-50">
+                                    {item.revisionStatus}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Details Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Basic Information */}
+                          <Card>
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-lg flex items-center gap-2">
+                                <Info className="h-5 w-5 text-blue-600" />
+                                Basic Information
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">Category</label>
+                                <p className="text-sm font-medium">
+                                  {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                                </p>
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">Revision</label>
+                                <p className="text-sm font-medium">{item.revisionNumber || 'N/A'}</p>
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">Assembly Type</label>
+                                <p className="text-sm font-medium">{item.assemblyType?.replace(/_/g, ' ') || 'N/A'}</p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                          
+                          {/* Dates */}
+                          <Card>
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-lg flex items-center gap-2">
+                                <Calendar className="h-5 w-5 text-blue-600" />
+                                Dates
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">Created</label>
+                                <p className="text-sm font-medium">{formatDate(item.creationDateTime)}</p>
+                              </div>
+                              {item.effectiveDateTime && (
+                                <div>
+                                  <label className="text-sm font-medium text-muted-foreground">Effective</label>
+                                  <p className="text-sm font-medium">{formatDate(item.effectiveDateTime)}</p>
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                          
+                          {/* Creator */}
+                          {item.creator && (
+                            <Card>
+                              <CardHeader className="pb-3">
+                                <CardTitle className="text-lg flex items-center gap-2">
+                                  <User className="h-5 w-5 text-blue-600" />
+                                  Creator
+                                </CardTitle>
+                              </CardHeader>
+                              <CardContent>
+                                <p className="text-sm font-medium">{item.creator.fullName}</p>
+                                <p className="text-sm text-muted-foreground">{item.creator.email}</p>
+                              </CardContent>
+                            </Card>
+                          )}
+                          
+                          {/* Additional Info */}
+                          <Card>
+                            <CardHeader className="pb-3">
+                              <CardTitle className="text-lg flex items-center gap-2">
+                                <Tag className="h-5 w-5 text-blue-600" />
+                                Additional Information
+                              </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">In Assembly</label>
+                                <p className="text-sm font-medium">{item.inAssembly ? 'Yes' : 'No'}</p>
+                              </div>
+                              <div>
+                                <label className="text-sm font-medium text-muted-foreground">GUID</label>
+                                <p className="text-xs font-mono text-muted-foreground">{item.guid}</p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              </ScrollArea>
+            ) : (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="text-center">
+                  <Package className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">No items to display</p>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
 
       {/* Pagination */}
-      {totalPages > 1 && (
+      {totalPages > 1 && viewMode !== 'single' && (
         <div className="border-t p-3 flex items-center justify-between flex-shrink-0">
           <div className="text-sm text-muted-foreground">
             Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
