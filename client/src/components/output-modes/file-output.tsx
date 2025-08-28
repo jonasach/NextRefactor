@@ -200,25 +200,27 @@ export function FileOutput({ fileGuid }: FileOutputProps = {}) {
     switch (fileTypeInfo.previewType) {
       case 'pdf':
         return (
-          <div className="flex-1 flex justify-center bg-gray-100 p-4">
-            <div className="w-full max-w-4xl bg-white shadow-lg">
+          <ScrollArea className="h-full">
+            <div className="p-4">
               <Document
                 file={fileData}
                 onLoadSuccess={onDocumentLoadSuccess}
                 onLoadError={onDocumentLoadError}
-                className="w-full"
+                loading={<div className="text-center p-8">Loading PDF...</div>}
+                error={<div className="text-center p-8 text-red-500">Error loading PDF: {pdfError}</div>}
+                className="flex flex-col items-center space-y-4"
               >
-                {Array.from(new Array(numPages), (el, index) => (
+                {numPages && Array.from(new Array(numPages), (el, index) => (
                   <Page
                     key={`page_${index + 1}`}
                     pageNumber={index + 1}
-                    width={Math.min(window.innerWidth * 0.95, 1200)}
-                    className="mb-4"
+                    width={Math.min(1200, window.innerWidth * 0.95)}
+                    className="shadow-lg border border-gray-200 rounded-lg"
                   />
                 ))}
               </Document>
             </div>
-          </div>
+          </ScrollArea>
         );
       
       case 'image':
