@@ -1,0 +1,104 @@
+ "additionalAttributes": [
+        {
+            "apiName": "2K4NSFH538P7Q9OQ5VQU",
+            "fieldType": "FIXED_DROP_DOWN",
+            "guid": "2K4NSFH538P7Q9OQ5VQU",
+            "multiSelect": true,
+            "name": "Commodity Code",
+            "value": [
+                "PHARMACY",
+                "CHEMICAL"
+            ]
+        },
+        {
+            "apiName": "5N7QVIK86BSATCRT8YT7",
+            "fieldType": "FIXED_DROP_DOWN",
+            "guid": "5N7QVIK86BSATCRT8YT7",
+            "multiSelect": true,
+            "name": "Product Line(s)",
+            "value": [
+                "PET FDG"
+            ]
+        },
+        {
+            "apiName": "7P9SXKMA8DUCVETVA0VR",
+            "fieldType": "MULTI_LINE_TEXT",
+            "guid": "7P9SXKMA8DUCVETVA0VR",
+            "name": "Notes",
+            "value": "(blank)"
+        },
+        {
+            "apiName": "8QATYLNB9EVDWFUWB1W8",
+            "fieldType": "FIXED_DROP_DOWN",
+            "guid": "8QATYLNB9EVDWFUWB1W8",
+            "multiSelect": true,
+            "name": "Secondary Divisions",
+            "value": [
+                "PETNET INDIA",
+                "PETNET SPECT",
+                "PSF"
+            ]
+        },
+        {
+            "apiName": "ASCV0NPDBGXFYHWYD3YC",
+            "fieldType": "SINGLE_LINE_TEXT",
+            "guid": "ASCV0NPDBGXFYHWYD3YC",
+            "name": "Siemens Material Number (SMN) Reference",
+            "value": "(blank)"
+        },
+        {
+            "apiName": "BTDW1OQECHYGZIXZE4ZI",
+            "fieldType": "SINGLE_LINE_TEXT",
+            "guid": "BTDW1OQECHYGZIXZE4ZI",
+            "name": "Superseded By",
+            "value": "SB"
+        }
+    ],
+    "assemblyType": "NOT_AN_ASSEMBLY",
+    "category": {
+        "guid": "UCWFK79XV0JTCV7CRFGC",
+        "name": "PART, CONTROLLED"
+    },
+    "creationDateTime": "2025-05-15T14:38:45Z",
+    "creator": {
+        "email": "tr_jerickson@ptc.com",
+        "fullName": "Sam Erickson",
+        "guid": "8QATYLNB9EVEXGZIG0FE"
+    },
+    "description": "CHEMICAL, SODIUM CHLORIDE, USP, 23.4%",
+    "deviated": false,
+    "effectiveDateTime": "2025-06-02T14:42:07Z",
+    "guid": "K2M5AXZNLQ9H0DEOHIDT",
+    "inAssembly": true,
+    "isAssembly": false,
+    "isLocked": true,
+    "lifecyclePhase": {
+        "guid": "CUEX2PRFDI03M5O7KP94",
+        "name": "In Design"
+    },
+    "materialEffectivityDateTime": "2025-06-02T14:42:07Z",
+    "modifiedBom": false,
+    "modifiedFiles": true,
+    "modifiedSourcing": true,
+    "modifiedSpecs": true,
+    "name": "CHEMICAL, SODIUM CHLORIDE, USP, 23.4%",
+    "number": "PN0000022",
+    "offTheShelf": true,
+    "owner": null,
+    "procurementType": "OTS",
+    "productionCost": null,
+    "prototypeCost": null,
+    "revisionNumber": "F",
+    "revisionStatus": "EFFECTIVE",
+    "shared": false,
+    "standardCost": null,
+    "status": 1,
+    "supersededDateTime": null,
+    "targetCost": null,
+    "targetPrice": null,
+    "uom": "ML",
+    "url": {
+        "api": "https://api.arenasolutions.com/v1/items/K2M5AXZNLQ9H0DEOHIDT",
+        "app": "https://app.bom.com/K2M5AXZNLQ9H0DEOHIDT"
+    }
+}

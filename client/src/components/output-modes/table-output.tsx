@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Separator } from '@/components/ui/separator';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -33,11 +35,57 @@ interface ArenaItem {
   };
 }
 
+interface AdditionalAttribute {
+  apiName: string;
+  fieldType: string;
+  guid: string;
+  name: string;
+  value: any;
+  multiSelect?: boolean;
+}
+
+interface ItemDetail {
+  guid: string;
+  number: string;
+  name: string;
+  description?: string;
+  category: {
+    name: string;
+    guid: string;
+  };
+  creator: {
+    fullName: string;
+    email: string;
+    guid: string;
+  };
+  owner?: {
+    fullName: string;
+    email: string;
+  } | null;
+  creationDateTime: string;
+  effectiveDateTime?: string;
+  lifecyclePhase: {
+    name: string;
+    guid: string;
+  };
+  revisionNumber?: string;
+  revisionStatus?: string;
+  assemblyType?: string;
+  procurementType?: string;
+  uom?: string;
+  isAssembly?: boolean;
+  offTheShelf?: boolean;
+  additionalAttributes?: AdditionalAttribute[];
+  [key: string]: any; // For other standard fields
+}
+
 export function TableOutput() {
   const screenSize = useScreenSize();
   const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet } = useArena();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const itemsPerPage = 50;
 
   // Fetch items for the selected category
@@ -72,6 +120,34 @@ export function TableOutput() {
     enabled: !!selectedGUID && !!arenaSessionId && selectedItemWorld?.arenaEndPoint === 'settings/items/categories',
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
+
+  // Fetch detailed item information when an item is selected
+  const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
+    queryKey: ['arena-item-detail', selectedItemGuid],
+    queryFn: async () => {
+      if (!selectedItemGuid || !arenaSessionId) {
+        return null;
+      }
+
+      try {
+        const endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
+        const response = await arenaGet(endpoint);
+        console.log('TableOutput: Fetched item detail:', selectedItemGuid, response);
+        return response;
+      } catch (error) {
+        console.error('Failed to fetch item details:', error);
+        throw error;
+      }
+    },
+    enabled: !!selectedItemGuid && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Handle item selection
+  const handleItemClick = (item: ArenaItem) => {
+    setSelectedItemGuid(item.guid);
+    setIsDetailOpen(true);
+  };
 
   // Filter and paginate items
   const filteredAndPaginatedData = useMemo(() => {
@@ -268,10 +344,7 @@ export function TableOutput() {
                   <TableRow
                     key={item.guid}
                     className="cursor-pointer hover:bg-blue-50"
-                    onClick={() => {
-                      // TODO: Handle item selection for detailed view
-                      console.log('Selected item:', item);
-                    }}
+                    onClick={() => handleItemClick(item)}
                     data-testid={`row-item-${item.number || item.guid}`}
                   >
                     <TableCell className="font-medium">
@@ -352,6 +425,207 @@ export function TableOutput() {
           </div>
         </div>
       )}
+
+      {/* Item Detail Flyout */}
+      <Sheet open={isDetailOpen} onOpenChange={setIsDetailOpen}>
+        <SheetContent className="w-full sm:w-[600px] p-0 overflow-hidden">
+          <SheetHeader className="p-6 border-b">
+            <div className="flex items-start justify-between">
+              <div>
+                <SheetTitle className="text-xl font-bold text-blue-800">
+                  {itemDetail?.name || 'Item Details'}
+                </SheetTitle>
+                <SheetDescription className="text-sm text-muted-foreground mt-1">
+                  {itemDetail?.number} • {itemDetail?.category?.name}
+                </SheetDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsDetailOpen(false)}
+                className="h-6 w-6 rounded-full"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </SheetHeader>
+
+          <ScrollArea className="flex-1 h-[calc(100vh-140px)]">
+            <div className="p-6 space-y-6">
+              {isDetailLoading ? (
+                <div className="space-y-4">
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-4 w-48" />
+                    </div>
+                  ))}
+                </div>
+              ) : itemDetail ? (
+                <>
+                  {/* Basic Information */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Info className="h-4 w-4" />
+                        Basic Information
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Number</label>
+                          <p className="text-sm font-semibold">{itemDetail.number}</p>
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Revision</label>
+                          <p className="text-sm">{itemDetail.revisionNumber || 'N/A'}</p>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-xs font-medium text-muted-foreground">Description</label>
+                          <p className="text-sm">{itemDetail.description || 'No description'}</p>
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Status</label>
+                          <Badge variant="secondary" className="text-xs">
+                            {itemDetail.revisionStatus || 'Unknown'}
+                          </Badge>
+                        </div>
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Lifecycle Phase</label>
+                          <Badge variant="outline" className="text-xs">
+                            {itemDetail.lifecyclePhase?.name || 'Unknown'}
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Technical Details */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <Tag className="h-4 w-4" />
+                        Technical Details
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {itemDetail.assemblyType && (
+                          <div>
+                            <label className="text-xs font-medium text-muted-foreground">Assembly Type</label>
+                            <p className="text-sm">{itemDetail.assemblyType.replace(/_/g, ' ')}</p>
+                          </div>
+                        )}
+                        {itemDetail.procurementType && (
+                          <div>
+                            <label className="text-xs font-medium text-muted-foreground">Procurement Type</label>
+                            <p className="text-sm">{itemDetail.procurementType}</p>
+                          </div>
+                        )}
+                        {itemDetail.uom && (
+                          <div>
+                            <label className="text-xs font-medium text-muted-foreground">Unit of Measure</label>
+                            <p className="text-sm">{itemDetail.uom}</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Off The Shelf</label>
+                          <p className="text-sm">{itemDetail.offTheShelf ? 'Yes' : 'No'}</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* People & Dates */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base flex items-center gap-2">
+                        <User className="h-4 w-4" />
+                        People & Dates
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Creator</label>
+                          <p className="text-sm">{itemDetail.creator?.fullName}</p>
+                          <p className="text-xs text-muted-foreground">{itemDetail.creator?.email}</p>
+                        </div>
+                        {itemDetail.owner && (
+                          <div>
+                            <label className="text-xs font-medium text-muted-foreground">Owner</label>
+                            <p className="text-sm">{itemDetail.owner.fullName}</p>
+                            <p className="text-xs text-muted-foreground">{itemDetail.owner.email}</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="text-xs font-medium text-muted-foreground">Created</label>
+                          <p className="text-sm">{new Date(itemDetail.creationDateTime).toLocaleDateString()}</p>
+                        </div>
+                        {itemDetail.effectiveDateTime && (
+                          <div>
+                            <label className="text-xs font-medium text-muted-foreground">Effective</label>
+                            <p className="text-sm">{new Date(itemDetail.effectiveDateTime).toLocaleDateString()}</p>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Custom Fields */}
+                  {itemDetail.additionalAttributes && itemDetail.additionalAttributes.length > 0 && (
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <FileText className="h-4 w-4" />
+                          Custom Fields
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {itemDetail.additionalAttributes.map((attr: AdditionalAttribute) => (
+                          <div key={attr.guid}>
+                            <label className="text-xs font-medium text-muted-foreground">{attr.name}</label>
+                            <div className="mt-1">
+                              {Array.isArray(attr.value) ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {attr.value.map((val: any, idx: number) => (
+                                    <Badge key={idx} variant="outline" className="text-xs">
+                                      {val === "(blank)" ? "Not set" : String(val)}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="text-sm">
+                                  {attr.value === "(blank)" ? (
+                                    <span className="text-muted-foreground italic">Not set</span>
+                                  ) : (
+                                    String(attr.value)
+                                  )}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </CardContent>
+                    </Card>
+                  )}
+                </>
+              ) : (
+                <Card>
+                  <CardContent className="pt-6 text-center">
+                    <AlertCircle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold mb-2">Failed to Load Details</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Unable to fetch detailed information for this item
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          </ScrollArea>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
