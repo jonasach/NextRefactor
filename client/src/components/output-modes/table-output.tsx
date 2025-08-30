@@ -194,14 +194,29 @@ export function TableOutput() {
 
   // Fetch detailed item information when an item is selected
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
-    queryKey: ['arena-item-detail', selectedItemGuid],
+    queryKey: ['arena-item-detail', selectedItemGuid, selectedItemWorld?.arenaEndPoint],
     queryFn: async () => {
       if (!selectedItemGuid || !arenaSessionId) {
         return null;
       }
 
       try {
-        const endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
+        let endpoint: string;
+        
+        // Use different endpoints based on item type
+        if (isQualityMode) {
+          endpoint = `qualityprocesses/${selectedItemGuid}`;
+        } else if (isChangesMode) {
+          endpoint = `changes/${selectedItemGuid}`;
+        } else if (isRequestsMode) {
+          endpoint = `requests/${selectedItemGuid}`;
+        } else if (isFilesMode) {
+          endpoint = `files/${selectedItemGuid}`;
+        } else {
+          // Default to items endpoint
+          endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
+        }
+        
         const response = await arenaGet(endpoint);
         console.log('TableOutput: Fetched item detail:', selectedItemGuid, response);
         return response;
