@@ -111,7 +111,15 @@ export function QualitySingleView({
 
     setIsUpdating(true);
     try {
-      const updateData = stepUpdates[stepGuid];
+      const updates = stepUpdates[stepGuid];
+      
+      // Format the request body with attributes array for user-defined fields
+      const updateData = {
+        attributes: Object.entries(updates).map(([apiName, value]) => ({
+          guid: apiName, // Use the apiName as the guid for user-defined fields
+          value: value || '', // Use the user input value or empty string
+        })),
+      };
       
       // Make PUT request to update step
       await arenaPut(`qualityprocesses/${item.guid}/steps/${stepGuid}`, updateData);
