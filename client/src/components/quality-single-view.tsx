@@ -11,6 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { useArena } from '@/contexts/arena-context';
+import { cn } from '@/lib/utils';
 import { 
   Save, 
   Edit3, 
@@ -219,8 +220,8 @@ export function QualitySingleView({
           <Textarea
             value={currentValue || ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
-            placeholder={`Enter ${attribute.name}`}
-            className="min-h-[80px]"
+            placeholder={`Enter ${attribute.name.toLowerCase()}...`}
+            className="min-h-[100px] resize-none border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
       
@@ -229,7 +230,8 @@ export function QualitySingleView({
           <Input
             value={currentValue || ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
-            placeholder={`Enter ${attribute.name}`}
+            placeholder={`Enter ${attribute.name.toLowerCase()}...`}
+            className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
       
@@ -242,10 +244,10 @@ export function QualitySingleView({
             value={currentValue || ''} 
             onValueChange={(value) => handleAttributeChange(stepGuid, attribute.apiName, value)}
           >
-            <SelectTrigger>
-              <SelectValue placeholder={`Select ${attribute.name}`} />
+            <SelectTrigger className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg">
+              <SelectValue placeholder={`Select ${attribute.name.toLowerCase()}...`} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="max-h-60">
               {possibleValues.map((option: any) => (
                 <SelectItem key={option.value || option} value={option.value || option}>
                   {option.label || option.name || option.value || option}
@@ -261,6 +263,7 @@ export function QualitySingleView({
             type="date"
             value={currentValue ? currentValue.split('T')[0] : ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
+            className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
       
@@ -271,7 +274,8 @@ export function QualitySingleView({
             type="number"
             value={currentValue || ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
-            placeholder={`Enter ${attribute.name}`}
+            placeholder={`Enter ${attribute.name.toLowerCase()}...`}
+            className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
       
@@ -281,7 +285,8 @@ export function QualitySingleView({
             type="email"
             value={currentValue || ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
-            placeholder={`Enter ${attribute.name}`}
+            placeholder={`Enter ${attribute.name.toLowerCase()}...`}
+            className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
       
@@ -290,7 +295,8 @@ export function QualitySingleView({
           <Input
             value={currentValue || ''}
             onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
-            placeholder={`Enter ${attribute.name}`}
+            placeholder={`Enter ${attribute.name.toLowerCase()}...`}
+            className="border-gray-200 focus:border-blue-400 focus:ring-blue-400 rounded-lg"
           />
         );
     }
@@ -376,87 +382,160 @@ export function QualitySingleView({
           </Card>
 
           {/* Quality Process Steps */}
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Process Steps</h3>
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-gray-900">Process Steps</h3>
+              <Badge variant="secondary" className="text-xs">
+                {steps.length} {steps.length === 1 ? 'Step' : 'Steps'}
+              </Badge>
+            </div>
             
-            {steps.map((step: QualityStep, index: number) => (
-              <Card key={step.guid} className="relative">
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 text-sm font-medium">
-                        {index + 1}
+            <div className="space-y-6">
+              {steps.map((step: QualityStep, index: number) => (
+                <Card key={step.guid} className={cn(
+                  "relative transition-all duration-200 border",
+                  editingStep === step.guid 
+                    ? "border-blue-200 bg-blue-50/30 shadow-md" 
+                    : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
+                )}>
+                  {/* Step Header */}
+                  <div className="px-6 py-4 border-b border-gray-100">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className={cn(
+                          "flex items-center justify-center w-10 h-10 rounded-full text-sm font-semibold",
+                          step.status === 'OPEN' 
+                            ? "bg-blue-100 text-blue-700 border-2 border-blue-200" 
+                            : step.status === 'COMPLETED'
+                            ? "bg-green-100 text-green-700 border-2 border-green-200"
+                            : "bg-gray-100 text-gray-600 border-2 border-gray-200"
+                        )}>
+                          {index + 1}
+                        </div>
+                        <div>
+                          <h4 className="text-lg font-semibold text-gray-900">{step.name}</h4>
+                          {step.description && (
+                            <p className="text-sm text-gray-600 mt-1 max-w-2xl">{step.description}</p>
+                          )}
+                        </div>
                       </div>
-                      <div>
-                        <CardTitle className="text-base">{step.name}</CardTitle>
-                        {step.description && (
-                          <p className="text-sm text-gray-600 mt-1">{step.description}</p>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      {step.status && (
-                        <Badge className={getStatusColor(step.status)} variant="outline">
-                          {step.status}
-                        </Badge>
-                      )}
                       
-                      {editingStep === step.guid ? (
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleSaveStep(step.guid)}
-                            disabled={isUpdating || !stepUpdates[step.guid]}
-                          >
-                            {isUpdating ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Save className="h-4 w-4" />
-                            )}
-                          </Button>
+                      <div className="flex items-center gap-3">
+                        {step.status && (
+                          <Badge className={cn(
+                            "px-3 py-1 text-xs font-medium",
+                            getStatusColor(step.status)
+                          )} variant="outline">
+                            {step.status}
+                          </Badge>
+                        )}
+                        
+                        {editingStep === step.guid ? (
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => handleSaveStep(step.guid)}
+                              disabled={isUpdating || !stepUpdates[step.guid]}
+                              className="bg-green-600 hover:bg-green-700 text-white"
+                            >
+                              {isUpdating ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                                  Saving...
+                                </>
+                              ) : (
+                                <>
+                                  <Save className="h-4 w-4 mr-2" />
+                                  Save
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleCancelEdit(step.guid)}
+                              disabled={isUpdating}
+                              className="border-gray-300 hover:bg-gray-50"
+                            >
+                              <XCircle className="h-4 w-4 mr-2" />
+                              Cancel
+                            </Button>
+                          </div>
+                        ) : (
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => handleCancelEdit(step.guid)}
-                            disabled={isUpdating}
+                            onClick={() => setEditingStep(step.guid)}
+                            className="border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
                           >
-                            <XCircle className="h-4 w-4" />
+                            <Edit3 className="h-4 w-4 mr-2" />
+                            Edit
                           </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setEditingStep(step.guid)}
-                        >
-                          <Edit3 className="h-4 w-4" />
-                        </Button>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
-                </CardHeader>
-                
-                {step.attributes && step.attributes.length > 0 && (
-                  <CardContent className="pt-0">
-                    <Separator className="mb-4" />
-                    <div className="space-y-4">
-                      {step.attributes.map((attribute) => (
-                        <div key={attribute.apiName} className="grid grid-cols-1 md:grid-cols-3 gap-2 items-start">
-                          <Label className="text-sm font-medium text-gray-700 md:text-right md:pt-2">
-                            {attribute.name}
-                            {attribute.required && <span className="text-red-500 ml-1">*</span>}
-                          </Label>
-                          <div className="md:col-span-2">
-                            {renderAttributeInput(step, attribute, step.guid)}
+                  
+                  {/* Step Attributes */}
+                  {step.attributes && step.attributes.length > 0 && (
+                    <div className="px-6 py-6">
+                      <div className="space-y-6">
+                        {step.attributes.map((attribute, attrIndex) => (
+                          <div key={attribute.apiName} className={cn(
+                            "group",
+                            attrIndex > 0 && "pt-6 border-t border-gray-100"
+                          )}>
+                            <div className="flex flex-col space-y-3">
+                              <div className="flex items-center justify-between">
+                                <Label className="text-sm font-semibold text-gray-800 flex items-center gap-2">
+                                  {attribute.name}
+                                  {attribute.required && (
+                                    <span className="text-red-500 text-xs">Required</span>
+                                  )}
+                                </Label>
+                                {editingStep === step.guid && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    {attribute.fieldType.replace('_', ' ').toLowerCase()}
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <div className={cn(
+                                "transition-all duration-200",
+                                editingStep === step.guid 
+                                  ? "transform scale-[1.02]" 
+                                  : ""
+                              )}>
+                                {editingStep === step.guid ? (
+                                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                                    {renderAttributeInput(step, attribute, step.guid)}
+                                  </div>
+                                ) : (
+                                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                    <div className="text-sm text-gray-900 min-h-[1.5rem] whitespace-pre-wrap">
+                                      {attribute.value || <span className="text-gray-400 italic">No value set</span>}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
-                  </CardContent>
-                )}
-              </Card>
-            ))}
+                  )}
+                  
+                  {/* Empty state for steps without attributes */}
+                  {(!step.attributes || step.attributes.length === 0) && (
+                    <div className="px-6 py-8 text-center">
+                      <div className="text-gray-400 text-sm">
+                        No attributes configured for this step
+                      </div>
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       </ScrollArea>
