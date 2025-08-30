@@ -148,6 +148,10 @@ export function TableOutput() {
           // For Files: use simple parameter format
           endpoint = `files?category.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching files for category:', selectedGUID);
+        } else if (selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates') {
+          // For Quality: use template parameter format
+          endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
+          console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else {
           // For Items: use complex criteria format
           const criteria = JSON.stringify([
@@ -176,7 +180,8 @@ export function TableOutput() {
       selectedItemWorld?.arenaEndPoint === 'settings/items/categories' || 
       selectedItemWorld?.arenaEndPoint === 'settings/changes/categories' ||
       selectedItemWorld?.arenaEndPoint === 'settings/requests/categories' ||
-      selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories')
+      selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories') ||
+      selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates'
     ),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
