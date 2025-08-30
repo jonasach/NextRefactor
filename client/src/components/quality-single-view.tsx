@@ -395,11 +395,11 @@ export function QualitySingleView({
                 <Card key={step.guid} className={cn(
                   "relative transition-all duration-200 border",
                   editingStep === step.guid 
-                    ? "border-blue-200 bg-blue-50/30 shadow-md" 
-                    : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
+                    ? "border-blue-300 bg-blue-50 shadow-lg" 
+                    : "border-blue-100 hover:border-blue-200 hover:shadow-md bg-blue-50/20"
                 )}>
                   {/* Step Header */}
-                  <div className="px-6 py-4 border-b border-gray-100">
+                  <div className="px-6 py-4 border-b border-blue-100">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
                         <div className={cn(
@@ -455,7 +455,7 @@ export function QualitySingleView({
                               variant="outline"
                               onClick={() => handleCancelEdit(step.guid)}
                               disabled={isUpdating}
-                              className="border-gray-300 hover:bg-gray-50"
+                              className="border-blue-200 hover:bg-blue-50"
                             >
                               <XCircle className="h-4 w-4 mr-2" />
                               Cancel
@@ -483,7 +483,7 @@ export function QualitySingleView({
                         {step.attributes.map((attribute, attrIndex) => (
                           <div key={attribute.apiName} className={cn(
                             "group",
-                            attrIndex > 0 && "pt-6 border-t border-gray-100"
+                            attrIndex > 0 && "pt-6 border-t border-blue-100"
                           )}>
                             <div className="flex flex-col space-y-3">
                               <div className="flex items-center justify-between">
@@ -507,13 +507,13 @@ export function QualitySingleView({
                                   : ""
                               )}>
                                 {editingStep === step.guid ? (
-                                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                                  <div className="bg-white p-4 rounded-lg border border-blue-200 shadow-sm">
                                     {renderAttributeInput(step, attribute, step.guid)}
                                   </div>
                                 ) : (
-                                  <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                                  <div className="bg-blue-50/50 p-4 rounded-lg border border-blue-100">
                                     <div className="text-sm text-gray-900 min-h-[1.5rem] whitespace-pre-wrap">
-                                      {attribute.value || <span className="text-gray-400 italic">No value set</span>}
+                                      {attribute.value || <span className="text-blue-400 italic">No value set</span>}
                                     </div>
                                   </div>
                                 )}
@@ -528,7 +528,7 @@ export function QualitySingleView({
                   {/* Empty state for steps without attributes */}
                   {(!step.attributes || step.attributes.length === 0) && (
                     <div className="px-6 py-8 text-center">
-                      <div className="text-gray-400 text-sm">
+                      <div className="text-blue-400 text-sm">
                         No attributes configured for this step
                       </div>
                     </div>
