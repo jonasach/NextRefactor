@@ -115,8 +115,12 @@ export function TableOutput() {
   const [currentSingleIndex, setCurrentSingleIndex] = useState(0);
   const itemsPerPage = 50;
 
-  // Check if we're in files mode and a file is selected
+  // Check the current mode based on endpoint
   const isFilesMode = selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories');
+  const isItemsMode = selectedItemWorld?.arenaEndPoint === 'settings/items/categories';
+  const isChangesMode = selectedItemWorld?.arenaEndPoint === 'settings/changes/categories';
+  const isQualityMode = selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates';
+  const isRequestsMode = selectedItemWorld?.arenaEndPoint === 'settings/requests/categories';
 
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
@@ -742,116 +746,107 @@ export function TableOutput() {
             </ScrollArea>
           </div>
         ) : viewMode === 'single' ? (
-          // Single View - For files mode, show FileOutput with navigation controls
-          isFilesMode && items.length > 0 && items[currentSingleIndex] ? (
-            <div className="flex-1 overflow-hidden flex flex-col h-full">
-              {/* Navigation Controls */}
-              <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => navigateToFirst()}
-                    disabled={currentSingleIndex === 0}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-first"
-                  >
-                    <SkipBack className="h-4 w-4 text-blue-600" />
-                  </button>
-                  <button
-                    onClick={() => navigateToPrevious()}
-                    disabled={currentSingleIndex === 0}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-previous"
-                  >
-                    <ChevronLeft className="h-4 w-4 text-blue-600" />
-                  </button>
-                </div>
-                
-                <div className="text-sm text-muted-foreground">
-                  {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => navigateToNext(totalCount)}
-                    disabled={currentSingleIndex >= totalCount - 1}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-next"
-                  >
-                    <ChevronRight className="h-4 w-4 text-blue-600" />
-                  </button>
-                  <button
-                    onClick={() => navigateToLast(totalCount)}
-                    disabled={currentSingleIndex >= totalCount - 1}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-last"
-                  >
-                    <SkipForward className="h-4 w-4 text-blue-600" />
-                  </button>
-                </div>
+          // Single View - Type-specific rendering
+          <div className="flex-1 overflow-hidden flex flex-col h-full">
+            {/* Navigation Controls */}
+            <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigateToFirst()}
+                  disabled={currentSingleIndex === 0}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-first"
+                >
+                  <SkipBack className="h-4 w-4 text-blue-600" />
+                </button>
+                <button
+                  onClick={() => navigateToPrevious()}
+                  disabled={currentSingleIndex === 0}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-previous"
+                >
+                  <ChevronLeft className="h-4 w-4 text-blue-600" />
+                </button>
               </div>
               
-              {/* File Display - with proper height constraints */}
-              <div className="flex-1 overflow-hidden">
-                <FileOutput fileGuid={items[currentSingleIndex].guid} />
+              <div className="text-sm text-muted-foreground">
+                {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
+              </div>
+              
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => navigateToNext(totalCount)}
+                  disabled={currentSingleIndex >= totalCount - 1}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-next"
+                >
+                  <ChevronRight className="h-4 w-4 text-blue-600" />
+                </button>
+                <button
+                  onClick={() => navigateToLast(totalCount)}
+                  disabled={currentSingleIndex >= totalCount - 1}
+                  className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="nav-last"
+                >
+                  <SkipForward className="h-4 w-4 text-blue-600" />
+                </button>
               </div>
             </div>
-          ) : (
-            // Regular single view for non-files
-            <div className="flex-1 overflow-hidden flex flex-col">
-              {/* Navigation Controls */}
-              <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => navigateToFirst()}
-                    disabled={currentSingleIndex === 0}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-first"
-                  >
-                    <SkipBack className="h-4 w-4 text-blue-600" />
-                  </button>
-                  <button
-                    onClick={() => navigateToPrevious()}
-                    disabled={currentSingleIndex === 0}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-previous"
-                  >
-                    <ChevronLeft className="h-4 w-4 text-blue-600" />
-                  </button>
-                </div>
-                
-                <div className="text-sm text-muted-foreground">
-                  {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
-                </div>
-                
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => navigateToNext(totalCount)}
-                    disabled={currentSingleIndex >= totalCount - 1}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-next"
-                  >
-                    <ChevronRight className="h-4 w-4 text-blue-600" />
-                  </button>
-                  <button
-                    onClick={() => navigateToLast(totalCount)}
-                    disabled={currentSingleIndex >= totalCount - 1}
-                    className="p-1 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                    data-testid="nav-last"
-                  >
-                    <SkipForward className="h-4 w-4 text-blue-600" />
-                  </button>
-                </div>
-              </div>
-              
-              {/* Single Item Display */}
+            
+            {/* Type-specific Content Display */}
+            <div className="flex-1 overflow-hidden">
               {items.length > 0 && items[currentSingleIndex] ? (
-                <SingleItemView 
-                  item={items[currentSingleIndex]}
-                  currentIndex={currentSingleIndex}
-                  arenaSessionId={arenaSessionId}
-                  arenaGet={arenaGet}
-                  formatDate={formatDate}
-                />
+                <>
+                  {isFilesMode ? (
+                    // Files: Show FileOutput component
+                    <FileOutput fileGuid={items[currentSingleIndex].guid} />
+                  ) : isItemsMode ? (
+                    // Items: Show SingleItemView (existing component for items)
+                    <SingleItemView 
+                      item={items[currentSingleIndex]}
+                      currentIndex={currentSingleIndex}
+                      arenaSessionId={arenaSessionId}
+                      arenaGet={arenaGet}
+                      formatDate={formatDate}
+                    />
+                  ) : isChangesMode ? (
+                    // Changes: Use SingleItemView but could be specialized later
+                    <SingleItemView 
+                      item={items[currentSingleIndex]}
+                      currentIndex={currentSingleIndex}
+                      arenaSessionId={arenaSessionId}
+                      arenaGet={arenaGet}
+                      formatDate={formatDate}
+                    />
+                  ) : isQualityMode ? (
+                    // Quality: Use SingleItemView but could be specialized later
+                    <SingleItemView 
+                      item={items[currentSingleIndex]}
+                      currentIndex={currentSingleIndex}
+                      arenaSessionId={arenaSessionId}
+                      arenaGet={arenaGet}
+                      formatDate={formatDate}
+                    />
+                  ) : isRequestsMode ? (
+                    // Requests: Use SingleItemView but could be specialized later
+                    <SingleItemView 
+                      item={items[currentSingleIndex]}
+                      currentIndex={currentSingleIndex}
+                      arenaSessionId={arenaSessionId}
+                      arenaGet={arenaGet}
+                      formatDate={formatDate}
+                    />
+                  ) : (
+                    // Default: Use SingleItemView for other types
+                    <SingleItemView 
+                      item={items[currentSingleIndex]}
+                      currentIndex={currentSingleIndex}
+                      arenaSessionId={arenaSessionId}
+                      arenaGet={arenaGet}
+                      formatDate={formatDate}
+                    />
+                  )}
+                </>
               ) : (
                 <div className="flex-1 flex items-center justify-center">
                   <div className="text-center">
@@ -861,7 +856,7 @@ export function TableOutput() {
                 </div>
               )}
             </div>
-          )
+          </div>
         ) : null}
       </div>
 
