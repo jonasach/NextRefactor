@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator';
 import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward } from 'lucide-react';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
+import { QualitySingleView } from '@/components/quality-single-view';
 import { FileOutput } from './file-output';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
@@ -819,11 +820,11 @@ export function TableOutput() {
                       formatDate={formatDate}
                     />
                   ) : isQualityMode ? (
-                    // Quality: Use SingleItemView but could be specialized later
-                    <SingleItemView 
+                    // Quality: Use specialized QualitySingleView for step editing
+                    <QualitySingleView 
                       item={items[currentSingleIndex]}
                       currentIndex={currentSingleIndex}
-                      arenaSessionId={arenaSessionId}
+                      arenaSessionId={arenaSessionId || ''}
                       arenaGet={arenaGet}
                       formatDate={formatDate}
                     />
