@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -92,7 +92,22 @@ export function QualitySingleView({
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Fetch step attributes metadata with possible values for dropdowns
+  const { data: attributesMetadata, isLoading: attributesLoading } = useQuery({
+    queryKey: ['quality-step-attributes-metadata'],
+    queryFn: () => arenaGet(`settings/qualityprocesses/steps/attributes?includePossibleValues=true`),
+    enabled: !!arenaSessionId,
+    staleTime: 30 * 60 * 1000, // 30 minutes - this data changes rarely
+  });
+
   const steps = stepsData?.results || [];
+  const attributesMetadataMap = useMemo(() => {
+    if (!attributesMetadata?.results) return {};
+    return attributesMetadata.results.reduce((acc: any, attr: any) => {
+      acc[attr.apiName] = attr;
+      return acc;
+    }, {});
+  }, [attributesMetadata]);
 
   // Handle step attribute updates
   const handleAttributeChange = (stepGuid: string, attributeApiName: string, value: any) => {
@@ -186,6 +201,9 @@ export function QualitySingleView({
   const renderAttributeInput = (step: QualityStep, attribute: any, stepGuid: string) => {
     const currentValue = stepUpdates[stepGuid]?.[attribute.apiName] ?? attribute.value;
     const isEditing = editingStep === stepGuid;
+    
+    // Get metadata for this attribute to access possible values for dropdowns
+    const attributeMetadata = attributesMetadataMap[attribute.apiName];
 
     if (!isEditing) {
       return (
@@ -216,6 +234,9 @@ export function QualitySingleView({
         );
       
       case 'FIXED_DROP_DOWN':
+      case 'DROP_DOWN':
+        // Use possible values from metadata if available, fallback to attribute data
+        const possibleValues = attributeMetadata?.possibleValues || attribute.possibleValues || [];
         return (
           <Select 
             value={currentValue || ''} 
@@ -225,9 +246,9 @@ export function QualitySingleView({
               <SelectValue placeholder={`Select ${attribute.name}`} />
             </SelectTrigger>
             <SelectContent>
-              {attribute.possibleValues?.map((option: any) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label || option.value}
+              {possibleValues.map((option: any) => (
+                <SelectItem key={option.value || option} value={option.value || option}>
+                  {option.label || option.name || option.value || option}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -243,6 +264,27 @@ export function QualitySingleView({
           />
         );
       
+      case 'NUMBER':
+      case 'CURRENCY':
+        return (
+          <Input
+            type="number"
+            value={currentValue || ''}
+            onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
+            placeholder={`Enter ${attribute.name}`}
+          />
+        );
+      
+      case 'EMAIL':
+        return (
+          <Input
+            type="email"
+            value={currentValue || ''}
+            onChange={(e) => handleAttributeChange(stepGuid, attribute.apiName, e.target.value)}
+            placeholder={`Enter ${attribute.name}`}
+          />
+        );
+      
       default:
         return (
           <Input
@@ -254,7 +296,7 @@ export function QualitySingleView({
     }
   };
 
-  if (stepsLoading) {
+  if (stepsLoading || attributesLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-4">
