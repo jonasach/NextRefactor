@@ -13,6 +13,7 @@ import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
+import { QualityFlyout } from '@/components/quality-flyout';
 import { FileOutput } from './file-output';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
@@ -916,9 +917,9 @@ export function TableOutput() {
           </SheetHeader>
 
           <ScrollArea className="flex-1 h-[calc(100vh-140px)]">
-            <div className="p-6 space-y-6">
+            <div className={cn("space-y-6", isQualityMode ? "p-0" : "p-6")}>
               {isDetailLoading ? (
-                <div className="space-y-4">
+                <div className="space-y-4 p-6">
                   {Array.from({ length: 8 }).map((_, i) => (
                     <div key={i} className="space-y-2">
                       <Skeleton className="h-4 w-24" />
@@ -927,6 +928,15 @@ export function TableOutput() {
                   ))}
                 </div>
               ) : itemDetail ? (
+                isQualityMode ? (
+                  // Quality items: Use compact QualityFlyout
+                  <QualityFlyout 
+                    item={itemDetail}
+                    arenaSessionId={arenaSessionId || ''}
+                    arenaGet={arenaGet}
+                    formatDate={formatDate}
+                  />
+                ) : (
                 <>
                   {/* Basic Information */}
                   <Card>
@@ -1086,7 +1096,11 @@ export function TableOutput() {
                       </CardContent>
                     </Card>
                   )}
+
+                  {/* Where Used Section */}
+                  <WhereUsedSection itemGuid={itemDetail.guid} />
                 </>
+                )
               ) : (
                 <Card>
                   <CardContent className="pt-6 text-center">
