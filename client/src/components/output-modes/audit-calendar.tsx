@@ -745,7 +745,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       }
     }
     
-    // Data will auto-refresh naturally, no need to force invalidation
+    // Refresh the calendar data after bulk operations
+    queryClient.invalidateQueries({ 
+      queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+    });
     
     // Show results
     const successCount = results.filter(r => r.success).length;
