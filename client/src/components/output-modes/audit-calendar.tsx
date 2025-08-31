@@ -548,6 +548,48 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
+  // Close/Complete current stage only
+  const closeCurrentStage = async (audit: CalendarAudit) => {
+    if (!audit) return;
+    
+    // Find the quality process by audit ID
+    const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
+    if (!qualityProcess) {
+      console.error('Could not find quality process for audit:', audit.id);
+      return;
+    }
+
+    try {
+      console.log(`Closing current stage for quality process: ${audit.id} (${qualityProcess.guid})`);
+      
+      const closeStagePayload = {
+        qualityProcess: {
+          guid: qualityProcess.guid
+        },
+        step: {
+          guid: qualityProcess.currentStep?.guid
+        },
+        complete: true,
+        comment: `Stage ${qualityProcess.currentStep?.name} has been completed for ${audit.id}.`
+      };
+      
+      const closeResponse = await arenaPost('qualityprocesses/statuschanges', closeStagePayload);
+      console.log(`Close stage response:`, closeResponse);
+      
+      // Refresh the calendar data
+      queryClient.invalidateQueries({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+      });
+      
+      console.log(`Successfully closed current stage for quality process: ${audit.id}`);
+    } catch (error) {
+      console.error(`Failed to close current stage for quality process: ${audit.id}`, error);
+      console.error(`Error details:`, JSON.stringify(error, null, 2));
+    } finally {
+      setShowContextMenu(false);
+    }
+  };
+
   // Helper function to avoid weekends by moving to Friday or Monday
   const avoidWeekends = (date: Date): Date => {
     const day = date.getDay(); // 0 = Sunday, 6 = Saturday
@@ -1746,6 +1788,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
             Close Event
+          </button>
+          <button
+            onClick={() => closeCurrentStage(contextMenuEvent)}
+            className="w-full px-4 py-2 text-left text-blue-600 hover:bg-blue-50 flex items-center gap-2"
+            data-testid="button-close-stage"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4" />
+            </svg>
+            Close Stage
           </button>
           <button
             onClick={() => deleteQualityProcess(contextMenuEvent)}
