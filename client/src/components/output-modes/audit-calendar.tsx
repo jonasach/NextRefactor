@@ -658,7 +658,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           const response = await arenaPost('qualityprocesses/statuschanges', {
             qualityProcess: {
               guid: qualityProcess.guid,
-              step: qualityProcess.currentStep
+              step: {
+                guid: qualityProcess.currentStep.guid
+              }
             },
             complete: true,
             comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit.`
