@@ -1487,6 +1487,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const getStatusColor = (status: string, currentStep?: string) => {
     // Green for closed events
     if (currentStep === 'Closed') return 'bg-green-500 text-white';
+    // Gray for initiate events
+    if (currentStep === 'Initiate') return 'bg-gray-400 text-white';
     
     switch (status) {
       case 'overdue': return 'bg-red-500 text-white';
@@ -1499,6 +1501,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const getStatusDotColor = (status: string, currentStep?: string) => {
     // Green for closed events
     if (currentStep === 'Closed') return 'bg-green-500';
+    // Gray for initiate events  
+    if (currentStep === 'Initiate') return 'bg-gray-400';
     
     switch (status) {
       case 'overdue': return 'bg-red-500';
