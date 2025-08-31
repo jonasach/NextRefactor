@@ -241,13 +241,23 @@ export function TableOutput() {
           const attr = categoryAttributes?.results?.find((a: any) => a.guid === attrGuid);
           if (!attr) return;
           
-          // Map apiName to GUID for server processing
-          attributeGuidMap[attr.apiName] = attr.guid;
-          
+          let value = '';
           if (config.random) {
-            itemAttributes[attr.apiName] = generateRandomValue(attr, config.value);
+            value = generateRandomValue(attr, config.value);
           } else if (config.value) {
-            itemAttributes[attr.apiName] = config.value;
+            value = config.value;
+          }
+          
+          if (value) {
+            // Check if this is a standard field or custom attribute
+            if (attr.custom) {
+              // Custom attribute - use GUID for mapping
+              attributeGuidMap[attr.apiName] = attr.guid;
+              itemAttributes[attr.apiName] = value;
+            } else {
+              // Standard field - use apiName directly
+              itemAttributes[attr.apiName] = value;
+            }
           }
         });
         
