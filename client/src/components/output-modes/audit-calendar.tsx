@@ -659,7 +659,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       if (stepIndex > 0) {
         // Refresh data to get current step states for subsequent iterations
-        await queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+        await queryClient.invalidateQueries({ 
+          queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+        });
         
         // Wait for Arena API to process and cache to refresh
         await new Promise(resolve => setTimeout(resolve, 3000));
@@ -752,8 +754,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       }
     }
     
-    // Refresh data
-    queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+    // Refresh only the specific quality process data
+    queryClient.invalidateQueries({ 
+      queryKey: ['/api/arena/qualityprocesses', templateGuid] 
+    });
     
     // Show results
     const successCount = results.filter(r => r.success).length;
