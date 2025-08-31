@@ -69,32 +69,27 @@ export function ListNav() {
           const equipmentTypeAttr = equipmentAttributes.results.find((attr: any) => attr.name === 'Equipment Type');
           if (equipmentTypeAttr?.possibleValues) {
             console.log('ListNav: Found Equipment Type attribute with values:', equipmentTypeAttr.possibleValues);
-            const typeItems = equipmentTypeAttr.possibleValues.map((value: any, index: number) => ({
+            
+            // Add "All Equipment Types" as first option, then the real values
+            const allTypes = ['All Equipment Types', ...equipmentTypeAttr.possibleValues];
+            const typeItems = allTypes.map((value: any, index: number) => ({
               guid: `equipment-type-${index}`,
               name: value,
               title: `Equipment Type: ${value}`,
-              description: `Filter equipment by type: ${value}`,
+              description: index === 0 ? `Show all equipment items` : `Filter equipment by type: ${value}`,
               equipmentTypeValue: value
             }));
             return { count: typeItems.length, results: typeItems };
           }
         }
         
-        // Fallback to common equipment types if API data is not available yet
-        const equipmentTypes = [
-          'All Equipment Types',
-          'Laboratory Equipment',
-          'Production Equipment',
-          'Quality Control Equipment',
-          'Safety Equipment',
-          'Maintenance Equipment'
-        ];
-        
+        // Fallback to "All Equipment Types" only if API data is not available yet
+        const equipmentTypes = ['All Equipment Types'];
         const typeItems = equipmentTypes.map((type, index) => ({
           guid: `equipment-type-${index}`,
           name: type,
           title: `Equipment Type: ${type}`,
-          description: `Filter equipment by type: ${type}`,
+          description: `Show all equipment items`,
           equipmentTypeValue: type
         }));
         return { count: typeItems.length, results: typeItems };
