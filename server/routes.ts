@@ -325,11 +325,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('Item has number field:', item.attributes.number);
           }
           
-          // Extract number field if present
-          let itemNumber = null;
+          // Extract number field if present and format for Arena
+          let numberFormat = null;
           if (item.attributes.number) {
-            itemNumber = item.attributes.number;
+            const numberValue = item.attributes.number;
+            numberFormat = {
+              guid: "K2M5AXZNLQ9I1K01LWNH",
+              fields: [
+                {
+                  guid: "ZH1KPCE205M9SBRTME0V", 
+                  value: numberValue
+                }
+              ]
+            };
             delete item.attributes.number; // Remove from attributes so it doesn't go in additionalAttributes
+            console.log('Number format being sent:', JSON.stringify(numberFormat, null, 2));
           }
           
           // Separate custom attributes from standard fields using the GUID mapping
@@ -354,7 +364,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             category: { guid: item.categoryGuid },
             ...standardFields,
             ...(additionalAttributes.length > 0 && { additionalAttributes }),
-            ...(itemNumber && { number: itemNumber })
+            ...(numberFormat && { numberFormat })
           };
           
           console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));
