@@ -1456,6 +1456,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <div className="min-w-0 flex-1">
                         <span className="font-medium block">{audit.id}</span>
                         <span className="text-xs opacity-90 block break-words">{audit.name}</span>
+                        {audit.currentStep && (
+                          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium block mt-1">{audit.currentStep}</span>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -1501,6 +1504,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div className="min-w-0">
                     <span className="font-medium block">{audit.id}</span>
                     <div className="text-xs opacity-90 break-words">{audit.name}</div>
+                    {audit.currentStep && (
+                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1">{audit.currentStep}</div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1576,6 +1582,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     </div>
                     <div className="text-xs opacity-90 mt-1 truncate font-medium">{audit.name}</div>
                     <div className="text-xs opacity-75 mt-0.5 truncate">{audit.title}</div>
+                    {audit.currentStep && (
+                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1 truncate">{audit.currentStep}</div>
+                    )}
                   </div>
                 ))}
               </div>
