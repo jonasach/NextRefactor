@@ -473,6 +473,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
+    // Stop the event from bubbling to prevent immediate closure by document click listener
+    event.preventDefault();
+    event.stopPropagation();
+    
     console.log('Showing day popup for:', format(date, 'MMM d, yyyy'));
     setSelectedDayDate(date);
     setSelectedDayEvents(dayAudits);
@@ -1851,7 +1855,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       )}
 
       {/* Day Events Popup */}
-      {console.log('Popup render check - showDayPopup:', showDayPopup, 'selectedDayDate:', selectedDayDate)}
       {showDayPopup && selectedDayDate && (
         <div 
           className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
