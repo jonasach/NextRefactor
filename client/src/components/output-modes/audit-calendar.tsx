@@ -657,14 +657,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       // Refresh data to get current step states before each iteration
       await queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
       
-      // Wait a moment for cache invalidation
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Wait longer for Arena API to process and cache to refresh
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
-      // Get fresh data for current iteration
-      const freshData = await queryClient.fetchQuery({ 
-        queryKey: ['/api/arena/qualityprocesses', templateGuid],
-        queryFn: () => fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json())
-      });
+      // Get fresh data for current iteration with cache bypass
+      const freshData = await fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full&_t=${Date.now()}`).then(res => res.json());
       
       const currentMatchingEvents = freshData?.results?.filter((qp: QualityProcess) => {
         // Apply same filters as before
