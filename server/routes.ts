@@ -320,6 +320,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log(`Creating item ${i + 1}/${items.length}:`, item);
           
+          // Debug: check if item has number field
+          if (item.attributes.number) {
+            console.log('Item has number field:', item.attributes.number);
+          }
+          
           // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
           const additionalAttributes = [];
