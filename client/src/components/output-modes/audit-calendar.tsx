@@ -661,9 +661,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       // Get fresh data for current iteration with cache bypass
-      const freshData = await fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full&_t=${Date.now()}`).then(res => res.json());
+      const freshData = await fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json());
       
-      const currentMatchingEvents = freshData?.results?.filter((qp: QualityProcess) => {
+      const currentMatchingEvents = freshData?.results?.filter((qp: any) => {
         // Apply same filters as before
         if (bulkEditConfig.selectedYears.length > 0) {
           const eventYear = new Date(qp.targetCompletionDateTime).getFullYear();
@@ -679,6 +679,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
         return true;
       }) || [];
+      
+      console.log(`After filtering: ${currentMatchingEvents.length} events remain`);
       
       // Debug: Show current step names before processing
       console.log(`Found ${currentMatchingEvents.length} events for step iteration. Current steps:`, 
