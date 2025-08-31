@@ -355,29 +355,20 @@ export function TableOutput() {
           endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
-          // For Equipment: use items endpoint with custom attribute query parameter format
-          if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
-            // Use custom attribute query parameter format for Equipment Type
-            const encodedEquipmentType = encodeURIComponent(selectedEquipmentType);
-            endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&DVFY3QSGEJ0I1KZ1FONV=${encodedEquipmentType}`;
-            console.log('TableOutput: Equipment type filter - endpoint:', endpoint);
-          } else {
-            // When showing all equipment types, use category criteria
-            const criteria = JSON.stringify([
-              [
-                {
-                  "attribute": "category.guid",
-                  "value": "4M6PUHJ75AT3M5HMZYH7",
-                  "operator": "IS_EQUAL_TO"
-                }
-              ]
-            ]);
-            const encodedCriteria = encodeURIComponent(criteria);
-            endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&criteria=${encodedCriteria}`;
-            console.log('TableOutput: All equipment - criteria:', criteria);
-            console.log('TableOutput: All equipment - endpoint:', endpoint);
-          }
-          console.log('TableOutput: Fetching equipment items for category: 4M6PUHJ75AT3M5HMZYH7', selectedEquipmentType ? `filtered by type: ${selectedEquipmentType}` : '');
+          // For Equipment: Always fetch with attributes, then filter on frontend if needed
+          const criteria = JSON.stringify([
+            [
+              {
+                "attribute": "category.guid",
+                "value": "4M6PUHJ75AT3M5HMZYH7",
+                "operator": "IS_EQUAL_TO"
+              }
+            ]
+          ]);
+          const encodedCriteria = encodeURIComponent(criteria);
+          endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&criteria=${encodedCriteria}`;
+          console.log('TableOutput: Fetching all equipment with attributes - endpoint:', endpoint);
+          console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
           // For Items: use complex criteria format
           const criteria = JSON.stringify([
@@ -498,6 +489,18 @@ export function TableOutput() {
         ].filter(Boolean).join(' ').toLowerCase();
         
         return searchableText.includes(searchLower);
+      });
+    }
+
+    // Apply Equipment Type filter for equipment category
+    if (selectedItemWorld?.arenaEndPoint === 'equipment-category' && 
+        selectedEquipmentType && 
+        selectedEquipmentType !== 'All Equipment Types') {
+      filtered = filtered.filter((item: ArenaItem) => {
+        const equipmentTypeAttr = (item as any).additionalAttributes?.find(
+          (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV'
+        );
+        return equipmentTypeAttr?.value === selectedEquipmentType;
       });
     }
     
