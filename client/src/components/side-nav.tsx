@@ -49,31 +49,31 @@ interface ArenaWorld {
 
 const getIconWithColor = (iconName: string) => {
   const iconMap: Record<string, { icon: React.ComponentType<{ className?: string }>, color: string, bgColor: string }> = {
-    'FcGenealogy': { icon: MdInventory, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-    'FcDocument': { icon: FaFileAlt, color: 'text-green-600', bgColor: 'bg-green-100' },
-    'FcBiohazard': { icon: MdOutlineChangeCircle, color: 'text-orange-600', bgColor: 'bg-orange-100' },
-    'FcProcess': { icon: MdVerifiedUser, color: 'text-purple-600', bgColor: 'bg-purple-100' },
-    'FcBarChart': { icon: FaChartBar, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
-    'FcGlobe': { icon: FaGlobe, color: 'text-teal-600', bgColor: 'bg-teal-100' },
-    'FcFolder': { icon: FaFolder, color: 'text-yellow-600', bgColor: 'bg-yellow-100' },
-    'FcCalendar': { icon: FaCalendarAlt, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    'FcGenealogy': { icon: MdInventory, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
+    'FcDocument': { icon: FaFileAlt, color: 'text-green-600 dark:text-green-400', bgColor: 'bg-green-100 dark:bg-green-900/30' },
+    'FcBiohazard': { icon: MdOutlineChangeCircle, color: 'text-orange-600 dark:text-orange-400', bgColor: 'bg-orange-100 dark:bg-orange-900/30' },
+    'FcProcess': { icon: MdVerifiedUser, color: 'text-purple-600 dark:text-purple-400', bgColor: 'bg-purple-100 dark:bg-purple-900/30' },
+    'FcBarChart': { icon: FaChartBar, color: 'text-indigo-600 dark:text-indigo-400', bgColor: 'bg-indigo-100 dark:bg-indigo-900/30' },
+    'FcGlobe': { icon: FaGlobe, color: 'text-teal-600 dark:text-teal-400', bgColor: 'bg-teal-100 dark:bg-teal-900/30' },
+    'FcFolder': { icon: FaFolder, color: 'text-yellow-600 dark:text-yellow-400', bgColor: 'bg-yellow-100 dark:bg-yellow-900/30' },
+    'FcCalendar': { icon: FaCalendarAlt, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
     // New colorful icons
-    'FcElectronics': { icon: MdMemory, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-    'FcSynchronize': { icon: MdSync, color: 'text-green-600', bgColor: 'bg-green-100' },
-    'FcApproval': { icon: MdVerifiedUser, color: 'text-green-600', bgColor: 'bg-green-100' },
+    'FcElectronics': { icon: MdMemory, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
+    'FcSynchronize': { icon: MdSync, color: 'text-green-600 dark:text-green-400', bgColor: 'bg-green-100 dark:bg-green-900/30' },
+    'FcApproval': { icon: MdVerifiedUser, color: 'text-green-600 dark:text-green-400', bgColor: 'bg-green-100 dark:bg-green-900/30' },
     'FcLineChart': { icon: FaChartLine, color: 'text-purple-600', bgColor: 'bg-purple-100' },
-    'FcPlanner': { icon: FaCalendarAlt, color: 'text-blue-600', bgColor: 'bg-blue-100' },
-    'FcSettings': { icon: MdSettings, color: 'text-gray-600', bgColor: 'bg-gray-100' },
-    'FcTemplate': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    'FcPlanner': { icon: FaCalendarAlt, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
+    'FcSettings': { icon: MdSettings, color: 'text-gray-600 dark:text-gray-400', bgColor: 'bg-gray-100 dark:bg-gray-800' },
+    'FcTemplate': { icon: MdDescription, color: 'text-orange-600 dark:text-orange-400', bgColor: 'bg-orange-100 dark:bg-orange-900/30' },
     'FcList': { icon: MdList, color: 'text-indigo-600', bgColor: 'bg-indigo-100' },
     'FcWorkflow': { icon: MdAccountTree, color: 'text-teal-600', bgColor: 'bg-teal-100' },
     'FcViewDetails': { icon: MdViewList, color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
     'FcBusinessman': { icon: MdBusiness, color: 'text-green-600', bgColor: 'bg-green-100' },
-    'FcOrgUnit': { icon: FaCogs, color: 'text-blue-600', bgColor: 'bg-blue-100' },
+    'FcOrgUnit': { icon: FaCogs, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
     'FcSurvey': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
   };
   
-  return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600', bgColor: 'bg-gray-100' };
+  return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600 dark:text-gray-400', bgColor: 'bg-gray-100 dark:bg-gray-800' };
 };
 
 export function SideNav() {

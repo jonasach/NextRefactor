@@ -58,7 +58,7 @@ export default function Sidebar({ isOpen, filters, onFiltersChange, objectCounts
                 className={`flex items-center space-x-3 px-3 py-2 rounded-md font-medium transition-colors ${
                   item.active
                     ? "bg-ms-blue text-white"
-                    : "hover:bg-gray-100 text-ms-text"
+                    : "hover:bg-gray-100 dark:hover:bg-gray-700 text-ms-text"
                 }`}
                 data-testid={`nav-${item.label.toLowerCase()}`}
               >
@@ -70,7 +70,7 @@ export default function Sidebar({ isOpen, filters, onFiltersChange, objectCounts
         </nav>
         
         <div className="mt-8">
-          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">
+          <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
             Filters
           </h3>
           <div className="space-y-2">
@@ -83,7 +83,7 @@ export default function Sidebar({ isOpen, filters, onFiltersChange, objectCounts
                   data-testid="filter-active"
                 />
                 <span className="text-sm text-ms-text">Active Objects</span>
-                <span className="text-xs text-gray-400 ml-auto" data-testid="count-active">
+                <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto" data-testid="count-active">
                   {objectCounts.active}
                 </span>
               </label>
@@ -96,7 +96,7 @@ export default function Sidebar({ isOpen, filters, onFiltersChange, objectCounts
                   data-testid="filter-draft"
                 />
                 <span className="text-sm text-ms-text">Draft Objects</span>
-                <span className="text-xs text-gray-400 ml-auto" data-testid="count-draft">
+                <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto" data-testid="count-draft">
                   {objectCounts.draft}
                 </span>
               </label>
@@ -109,7 +109,7 @@ export default function Sidebar({ isOpen, filters, onFiltersChange, objectCounts
                   data-testid="filter-archived"
                 />
                 <span className="text-sm text-ms-text">Archived</span>
-                <span className="text-xs text-gray-400 ml-auto" data-testid="count-archived">
+                <span className="text-xs text-gray-400 dark:text-gray-500 ml-auto" data-testid="count-archived">
                   {objectCounts.archived}
                 </span>
               </label>

@@ -59,14 +59,14 @@ export default function Header({
       </div>
       
       <div className="flex items-center space-x-3">
-        <div className="hidden md:flex items-center bg-gray-50 rounded-md px-3 py-1.5 w-80">
-          <Search className="h-4 w-4 text-gray-400 mr-2" />
+        <div className="hidden md:flex items-center bg-gray-50 dark:bg-gray-800 rounded-md px-3 py-1.5 w-80">
+          <Search className="h-4 w-4 text-gray-400 dark:text-gray-500 mr-2" />
           <Input
             type="text"
             placeholder="Search objects..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="bg-transparent border-none outline-none flex-1 text-sm placeholder:text-gray-400"
+            className="bg-transparent border-none outline-none flex-1 text-sm placeholder:text-gray-400 dark:placeholder:text-gray-500 dark:text-gray-200"
             data-testid="input-search"
           />
         </div>
@@ -75,7 +75,7 @@ export default function Header({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 hover:bg-gray-100"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
             title="New Object"
             data-testid="button-new"
           >
@@ -84,7 +84,7 @@ export default function Header({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 hover:bg-gray-100"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
             title="Refresh"
             data-testid="button-refresh"
           >
@@ -93,7 +93,7 @@ export default function Header({
           <Button
             variant="ghost"
             size="sm"
-            className="p-2 hover:bg-gray-100"
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700"
             title="Export"
             data-testid="button-export"
           >

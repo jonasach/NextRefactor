@@ -153,11 +153,11 @@ export function QualityFlyout({
       <ScrollArea className="h-full">
         <div className="p-4 space-y-4">
           {/* Compact Quality Process Header */}
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
             <div className="flex items-start justify-between mb-3">
               <div>
-                <div className="text-lg font-bold text-gray-900">{item.number}</div>
-                <div className="text-sm text-gray-700 font-medium">{item.name}</div>
+                <div className="text-lg font-bold text-gray-900 dark:text-gray-100">{item.number}</div>
+                <div className="text-sm text-gray-700 dark:text-gray-300 font-medium">{item.name}</div>
               </div>
               <Badge className={getStatusColor(item.status)} variant="outline">
                 {item.status}
@@ -165,28 +165,28 @@ export function QualityFlyout({
             </div>
             
             {item.description && (
-              <p className="text-xs text-gray-600 mb-3 line-clamp-2">{item.description}</p>
+              <p className="text-xs text-gray-600 dark:text-gray-400 mb-3 line-clamp-2">{item.description}</p>
             )}
             
             <div className="grid grid-cols-2 gap-3 text-xs">
               {item.owner && (
                 <div className="flex items-center gap-1">
-                  <User className="h-3 w-3 text-gray-500" />
-                  <span className="text-gray-700 truncate">{item.owner.fullName}</span>
+                  <User className="h-3 w-3 text-gray-500 dark:text-gray-400" />
+                  <span className="text-gray-700 dark:text-gray-300 truncate">{item.owner.fullName}</span>
                 </div>
               )}
               
               {item.targetCompletionDateTime && (
                 <div className="flex items-center gap-1">
-                  <Calendar className="h-3 w-3 text-gray-500" />
-                  <span className="text-gray-700">{formatDate(item.targetCompletionDateTime)}</span>
+                  <Calendar className="h-3 w-3 text-gray-500 dark:text-gray-400" />
+                  <span className="text-gray-700 dark:text-gray-300">{formatDate(item.targetCompletionDateTime)}</span>
                 </div>
               )}
               
               {item.currentStep && (
                 <div className="flex items-center gap-1 col-span-2">
-                  <Clock className="h-3 w-3 text-blue-600" />
-                  <span className="text-blue-700 font-medium truncate">Current: {item.currentStep.name}</span>
+                  <Clock className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                  <span className="text-blue-700 dark:text-blue-300 font-medium truncate">Current: {item.currentStep.name}</span>
                 </div>
               )}
             </div>
@@ -195,7 +195,7 @@ export function QualityFlyout({
           {/* Compact Process Steps */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold text-gray-900">Process Steps</h4>
+              <h4 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Process Steps</h4>
               <Badge variant="secondary" className="text-xs h-5">
                 {steps.length}
               </Badge>
@@ -203,7 +203,7 @@ export function QualityFlyout({
             
             <div className="space-y-2">
               {steps.map((step: QualityStep, index: number) => (
-                <Card key={step.guid} className="border-blue-100 bg-blue-50/30">
+                <Card key={step.guid} className="border-blue-100 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10">
                   {/* Compact Step Header */}
                   <CardHeader className="pb-2 pt-3 px-4">
                     <div className="flex items-center justify-between">
@@ -211,10 +211,10 @@ export function QualityFlyout({
                         <div className={cn(
                           "flex items-center justify-center w-6 h-6 rounded-full text-xs font-semibold",
                           step.status === 'OPEN' 
-                            ? "bg-blue-100 text-blue-700 border border-blue-200" 
+                            ? "bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-600" 
                             : step.status === 'COMPLETED'
-                            ? "bg-green-100 text-green-700 border border-green-200"
-                            : "bg-gray-100 text-gray-600 border border-gray-200"
+                            ? "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 border border-green-200 dark:border-green-600"
+                            : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-gray-600"
                         )}>
                           {index + 1}
                         </div>

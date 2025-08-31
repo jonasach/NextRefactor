@@ -762,7 +762,7 @@ export function TableOutput() {
 
         {/* Search */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-blue-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-blue-400 dark:text-blue-500" />
           <Input
             type="text"
             placeholder="Search items..."
@@ -771,7 +771,7 @@ export function TableOutput() {
               setSearchTerm(e.target.value);
               setCurrentPage(1); // Reset to first page when searching
             }}
-            className="pl-10 border-blue-200 focus:border-blue-400 focus:ring-blue-400 bg-white"
+            className="pl-10 border-blue-200 dark:border-blue-700 focus:border-blue-400 dark:focus:border-blue-500 focus:ring-blue-400 dark:focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-gray-200"
             data-testid="input-search-table-items"
           />
         </div>
@@ -805,7 +805,7 @@ export function TableOutput() {
                     <TableHead className="w-[120px]">
                       <button
                         onClick={() => handleSort('number')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-number"
                       >
                         Number
@@ -815,7 +815,7 @@ export function TableOutput() {
                     <TableHead>
                       <button
                         onClick={() => handleSort('name')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-name"
                       >
                         Name
@@ -825,7 +825,7 @@ export function TableOutput() {
                     <TableHead className="hidden sm:table-cell w-[80px]">
                       <button
                         onClick={() => handleSort('name')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-format"
                       >
                         {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' ? 'Equipment Type' : 'Type'}
@@ -835,7 +835,7 @@ export function TableOutput() {
                     <TableHead className="hidden md:table-cell">
                       <button
                         onClick={() => handleSort('category')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-category"
                       >
                         Category
@@ -845,7 +845,7 @@ export function TableOutput() {
                     <TableHead className="hidden lg:table-cell w-[100px]">
                       <button
                         onClick={() => handleSort('creationDateTime')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-created"
                       >
                         Created
@@ -855,7 +855,7 @@ export function TableOutput() {
                     <TableHead className="hidden xl:table-cell w-[100px]">
                       <button
                         onClick={() => handleSort('effectiveDateTime')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-effective"
                       >
                         Effective
@@ -865,7 +865,7 @@ export function TableOutput() {
                     <TableHead className="hidden lg:table-cell w-[80px]">
                       <button
                         onClick={() => handleSort('revisionNumber')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-revision"
                       >
                         Rev
@@ -875,7 +875,7 @@ export function TableOutput() {
                     <TableHead className="hidden lg:table-cell w-[120px]">
                       <button
                         onClick={() => handleSort('revisionStatus')}
-                        className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-status"
                       >
                         Status
@@ -1004,7 +1004,7 @@ export function TableOutput() {
                   <Card
                     key={item.guid}
                     className={cn(
-                      "cursor-pointer transition-all duration-200 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-300 hover:shadow-lg touch-manipulation",
+                      "cursor-pointer transition-all duration-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 hover:from-blue-100 hover:to-indigo-100 dark:hover:from-blue-800/30 dark:hover:to-indigo-800/30 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-lg touch-manipulation",
                       screenSize === 'mobile' ? "p-4 min-h-[140px]" : "p-4 min-h-[160px]"
                     )}
                     onClick={() => handleItemClick(item)}
