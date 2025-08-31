@@ -108,7 +108,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       december: false
     },
     // Type-ahead search states
-    supplierSearchTerm: ''
+    supplierSearchTerm: '',
+    // Step attribute values
+    stepAttributeValues: {} as Record<string, { value: string; random: boolean }>
   });
   
   // Supplier selection state
@@ -221,6 +223,20 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: true, // Always fetch for flyout dropdown
   });
 
+  // Fetch Step 1 attributes from selected template
+  const { data: templateStepData } = useQuery({
+    queryKey: ['/api/arena/template-step-attributes', bulkCreationConfig.selectedTemplate],
+    queryFn: async () => {
+      if (!bulkCreationConfig.selectedTemplate) return null;
+      const templateData = await arenaGet(`settings/qualityprocesses/templates/${bulkCreationConfig.selectedTemplate}`);
+      // Get Step 1 (first step) attributes
+      const firstStep = templateData?.steps?.[0];
+      return firstStep?.attributes || [];
+    },
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    enabled: !!bulkCreationConfig.selectedTemplate,
+  });
+
   // Fetch items from selected category
   const { data: categoryItemsData } = useQuery({
     queryKey: ['/api/arena/category-items', bulkCreationConfig.selectedItemCategory],
@@ -240,6 +256,33 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   
   // Get array of available item categories
   const availableCategories = itemCategoriesData?.results || [];
+  
+  // Get Step 1 attributes
+  const stepAttributes = templateStepData || [];
+  
+  // Random value generation function (similar to bulk item creation)
+  const generateRandomStepValue = (attr: any): string => {
+    if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
+      if (attr.possibleValues && attr.possibleValues.length > 0) {
+        const randomIndex = Math.floor(Math.random() * attr.possibleValues.length);
+        return attr.possibleValues[randomIndex];
+      }
+    } else if (attr.fieldType === 'SINGLE_LINE_TEXT' || attr.fieldType === 'MULTI_LINE_TEXT') {
+      const sampleTexts = [
+        'Quality assessment completed',
+        'Standard compliance verified',
+        'Process validation successful',
+        'Documentation reviewed',
+        'Inspection results documented'
+      ];
+      return sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+    } else if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
+      return String(Math.floor(Math.random() * 100) + 1);
+    } else if (attr.fieldType === 'BOOLEAN') {
+      return Math.random() > 0.5 ? 'true' : 'false';
+    }
+    return '';
+  };
 
   // Fetch steps data for the selected quality process
   const selectedQualityProcess = getSelectedQualityProcess();
@@ -700,6 +743,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           }
         }
         
+        // Update Step 1 attributes if any are configured
+        if (createdEvent?.guid && createdEvent.currentStep?.guid) {
+          const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
+            .filter(([_, config]) => config.value.trim() !== '')
+            .reduce((acc, [attrGuid, config]) => {
+              acc[attrGuid] = config.value;
+              return acc;
+            }, {} as Record<string, string>);
+          
+          if (Object.keys(stepAttributesToUpdate).length > 0) {
+            try {
+              console.log(`Updating Step 1 attributes for event ${event.name}:`, stepAttributesToUpdate);
+              await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, stepAttributesToUpdate);
+              console.log(`Successfully updated Step 1 attributes for event ${event.name}`);
+            } catch (error) {
+              console.log(`Failed to update Step 1 attributes for event ${event.name}:`, error);
+            }
+          }
+        }
+        
         // Small delay between requests
         await new Promise(resolve => setTimeout(resolve, 300));
       }
@@ -1011,6 +1074,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             }
           } catch (error) {
             console.log(`Could not add affected items for ${event.name}:`, error);
+          }
+        }
+        
+        // Update Step 1 attributes if any are configured
+        if (createdEvent?.guid && createdEvent.currentStep?.guid) {
+          const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
+            .filter(([_, config]) => config.value.trim() !== '')
+            .reduce((acc, [attrGuid, config]) => {
+              acc[attrGuid] = config.value;
+              return acc;
+            }, {} as Record<string, string>);
+          
+          if (Object.keys(stepAttributesToUpdate).length > 0) {
+            try {
+              console.log(`Updating Step 1 attributes for sample event ${event.name}:`, stepAttributesToUpdate);
+              await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, stepAttributesToUpdate);
+              console.log(`Successfully updated Step 1 attributes for sample event ${event.name}`);
+            } catch (error) {
+              console.log(`Failed to update Step 1 attributes for sample event ${event.name}:`, error);
+            }
           }
         }
         
@@ -2140,6 +2223,80 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </Select>
                 </div>
               </div>
+
+              {/* Step 1 Attribute Fields */}
+              {stepAttributes.length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                    Step 1 Attributes
+                  </label>
+                  <div className="space-y-3">
+                    {stepAttributes.map((attr: any) => (
+                      <div key={attr.guid} className="flex items-center space-x-2">
+                        <div className="flex-1">
+                          <label className="block text-sm text-gray-600 dark:text-gray-400 mb-1">
+                            {attr.name}
+                          </label>
+                          {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
+                            <Select 
+                              value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''} 
+                              onValueChange={(value) => setBulkCreationConfig(prev => ({ 
+                                ...prev, 
+                                stepAttributeValues: { 
+                                  ...prev.stepAttributeValues, 
+                                  [attr.guid]: { value, random: false } 
+                                } 
+                              }))}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder={`Select ${attr.name.toLowerCase()}`} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {attr.possibleValues?.map((option: string) => (
+                                  <SelectItem key={option} value={option}>
+                                    {option}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Input
+                              placeholder={`Enter ${attr.name.toLowerCase()}`}
+                              value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''}
+                              onChange={(e) => setBulkCreationConfig(prev => ({ 
+                                ...prev, 
+                                stepAttributeValues: { 
+                                  ...prev.stepAttributeValues, 
+                                  [attr.guid]: { value: e.target.value, random: false } 
+                                } 
+                              }))}
+                              className="text-sm"
+                            />
+                          )}
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            const randomValue = generateRandomStepValue(attr);
+                            setBulkCreationConfig(prev => ({ 
+                              ...prev, 
+                              stepAttributeValues: { 
+                                ...prev.stepAttributeValues, 
+                                [attr.guid]: { value: randomValue, random: true } 
+                              } 
+                            }));
+                          }}
+                          className="text-xs"
+                        >
+                          Random
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Month Selection */}
               <div>
