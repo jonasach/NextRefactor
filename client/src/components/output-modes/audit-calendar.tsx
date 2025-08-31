@@ -749,16 +749,24 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
             .filter(([_, config]) => config.value.trim() !== '' || config.random)
             .map(([attrGuid, config]) => {
+              // Find the attribute definition to get all required fields
+              const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
+              if (!attribute) return null;
+              
               // Use random value if checkbox is checked, otherwise use the entered value
               const value = config.random ? 
-                generateRandomStepValue(stepAttributes.find((attr: any) => attr.guid === attrGuid)) : 
+                generateRandomStepValue(attribute) : 
                 config.value;
               
               return {
-                guid: attrGuid,
+                apiName: attribute.apiName,
+                fieldType: attribute.fieldType,
+                guid: attribute.guid,
+                name: attribute.name,
                 value: value || ''
               };
-            });
+            })
+            .filter(Boolean);
           
           if (stepAttributesToUpdate.length > 0) {
             try {
@@ -769,7 +777,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 attributes: stepAttributesToUpdate
               };
               
-              console.log(`PUT Payload:`, updatePayload);
+              console.log(`PUT Payload:`, JSON.stringify(updatePayload, null, 2));
               const putResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, updatePayload);
               console.log(`Successfully updated Step 1 attributes for event ${event.name}:`, putResponse);
             } catch (error) {
