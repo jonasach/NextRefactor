@@ -162,15 +162,9 @@ export function TableOutput() {
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
           // For Equipment: use items endpoint with equipment category criteria and optional type filter
           if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
-            // When filtering by equipment type, use both category and type criteria with AND operator
+            // When filtering by equipment type, use Any search to find equipment type in any field
             const criteria = JSON.stringify([
               [
-                {
-                  "attribute": "category.guid",
-                  "value": "4M6PUHJ75AT3M5HMZYH7",
-                  "operator": "IS_EQUAL_TO"
-                },
-                "AND",
                 {
                   "attribute": "Any",
                   "value": selectedEquipmentType,
