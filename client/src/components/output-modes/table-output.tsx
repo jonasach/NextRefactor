@@ -181,6 +181,9 @@ export function TableOutput() {
           const criteria = JSON.stringify([criteriaArray]);
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+          console.log('TableOutput: Equipment criteria array:', criteriaArray);
+          console.log('TableOutput: Equipment criteria JSON:', criteria);
+          console.log('TableOutput: Equipment endpoint:', endpoint);
           console.log('TableOutput: Fetching equipment items for category: 4M6PUHJ75AT3M5HMZYH7', selectedEquipmentType ? `filtered by type: ${selectedEquipmentType}` : '');
         } else {
           // For Items: use complex criteria format
