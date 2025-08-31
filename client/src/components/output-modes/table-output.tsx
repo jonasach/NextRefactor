@@ -150,6 +150,18 @@ export function TableOutput() {
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
+  // Fetch category details to get number format
+  const { data: categoryDetails } = useQuery({
+    queryKey: ['arena-category-details', bulkCreationConfig.selectedCategoryGuid],
+    queryFn: async () => {
+      if (!bulkCreationConfig.selectedCategoryGuid) return null;
+      const response = await arenaGet(`settings/items/categories/${bulkCreationConfig.selectedCategoryGuid}`);
+      return response;
+    },
+    enabled: !!arenaSessionId && !!bulkCreationConfig.selectedCategoryGuid,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+
   // Random value generation functions
   const generateRandomValue = (attr: any, exampleValue?: string): string => {
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
@@ -264,7 +276,8 @@ export function TableOutput() {
         itemsToCreate.push({
           categoryGuid: bulkCreationConfig.selectedCategoryGuid,
           attributes: itemAttributes,
-          attributeGuidMap
+          attributeGuidMap,
+          numberFormat: categoryDetails?.numberFormat || null
         });
       }
       
