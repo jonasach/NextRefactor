@@ -1486,7 +1486,7 @@ export function TableOutput() {
                                   }
                                 }
                               }))}
-                              disabled={bulkCreationConfig.attributes[attr.guid]?.random}
+
                             >
                               <SelectTrigger className="w-full">
                                 <SelectValue placeholder={`Select ${attr.name}...`} />
@@ -1528,7 +1528,7 @@ export function TableOutput() {
                                   }
                                 }
                               }))}
-                              disabled={bulkCreationConfig.attributes[attr.guid]?.random}
+
                               className={attr.required ? 'border-orange-300' : ''}
                             />
                           )}
