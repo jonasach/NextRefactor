@@ -436,7 +436,7 @@ export function TableOutput() {
             ]
           ]);
           const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&criteria=${encodedCriteria}`;
+          endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&responseView=full&criteria=${encodedCriteria}`;
           console.log('TableOutput: Fetching ALL equipment with attributes - working criteria format');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
