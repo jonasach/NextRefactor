@@ -278,6 +278,72 @@ export function TableOutput() {
           }
         });
         
+        // Generate realistic name and description based on equipment type and number
+        const equipmentType = itemAttributes['DVFY3QSGEJ0I1KZ1FONV'] || '';
+        const itemNumber = itemAttributes.number || '';
+        
+        // Generate equipment-type specific name
+        let equipmentName = '';
+        if (itemNumber && equipmentType) {
+          equipmentName = `${itemNumber} - ${equipmentType}`;
+        } else if (itemNumber) {
+          equipmentName = itemNumber;
+        } else {
+          // Fallback to random name
+          const names = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta'];
+          equipmentName = names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 1000);
+        }
+        
+        // Generate equipment-type specific description
+        const getEquipmentDescription = (type: string): string => {
+          const descriptions: Record<string, string[]> = {
+            'Cyclotron': [
+              'High-energy particle accelerator for medical isotope production',
+              'Advanced cyclotron system with automated beam control',
+              'Compact cyclotron for radiopharmaceutical manufacturing'
+            ],
+            'Target systems': [
+              'Precision target assembly for isotope bombardment',
+              'High-efficiency target system with automated handling',
+              'Modular target station for flexible production'
+            ],
+            'Automated dispensing system': [
+              'Robotic dispensing unit with precision dosing',
+              'Automated liquid handling system for radiopharmaceuticals',
+              'High-throughput dispensing platform with safety controls'
+            ],
+            'Dose calibrator': [
+              'Precision radioactivity measurement instrument',
+              'Digital dose calibrator with multi-isotope detection',
+              'Automated dose calibration system with data logging'
+            ],
+            'Hot cells and shielded workstations': [
+              'Lead-lined hot cell for radioactive material handling',
+              'Modular shielded workstation with manipulator arms',
+              'High-containment hot cell with HEPA filtration'
+            ],
+            'Sterility testing isolator': [
+              'Aseptic testing chamber with positive pressure control',
+              'Automated sterility testing system with environmental monitoring',
+              'Class A isolator for pharmaceutical sterility validation'
+            ]
+          };
+          
+          const typeDescriptions = descriptions[type];
+          if (typeDescriptions) {
+            return typeDescriptions[Math.floor(Math.random() * typeDescriptions.length)];
+          }
+          
+          // Fallback for unlisted equipment types
+          return `Professional ${type.toLowerCase()} with advanced safety features and automated controls`;
+        };
+        
+        const equipmentDescription = getEquipmentDescription(equipmentType);
+        
+        // Override name and description with equipment-specific values
+        itemAttributes.name = equipmentName;
+        itemAttributes.description = equipmentDescription;
+        
         itemsToCreate.push({
           categoryGuid: bulkCreationConfig.selectedCategoryGuid,
           attributes: itemAttributes,
