@@ -320,16 +320,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log(`Creating item ${i + 1}/${items.length}:`, item);
           
+          // Separate custom attributes from standard fields
+          const standardFields: Record<string, any> = {};
+          const additionalAttributes = [];
+          
+          for (const [apiName, value] of Object.entries(item.attributes)) {
+            // Standard fields that go directly in the request body
+            if (['name', 'description', 'owner', 'uom', 'revisionNumber', 'standardCost', 'targetCost', 'targetPrice', 'productionCost', 'prototypeCost', 'shared'].includes(apiName)) {
+              standardFields[apiName] = value;
+            } else {
+              // Custom attributes go in additionalAttributes array
+              additionalAttributes.push({
+                guid: item.attributeGuidMap?.[apiName] || apiName, // Use GUID mapping
+                value: value
+              });
+            }
+          }
+          
+          const requestBody = {
+            category: { guid: item.categoryGuid },
+            ...standardFields,
+            ...(additionalAttributes.length > 0 && { additionalAttributes })
+          };
+          
+          console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));
+          
           const createResponse = await fetch('https://api.arenasolutions.com/v1/items', {
             method: 'POST',
             headers: {
               'arena_session_id': arenaSessionId,
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-              category: { guid: item.categoryGuid },
-              ...item.attributes
-            })
+            body: JSON.stringify(requestBody)
           });
 
           const responseText = await createResponse.text();

@@ -234,11 +234,15 @@ export function TableOutput() {
       
       for (let i = 0; i < bulkCreationConfig.rowCount; i++) {
         const itemAttributes: Record<string, string> = {};
+        const attributeGuidMap: Record<string, string> = {};
         
         // Process each configured attribute
         Object.entries(bulkCreationConfig.attributes).forEach(([attrGuid, config]) => {
           const attr = categoryAttributes?.results?.find((a: any) => a.guid === attrGuid);
           if (!attr) return;
+          
+          // Map apiName to GUID for server processing
+          attributeGuidMap[attr.apiName] = attr.guid;
           
           if (config.random) {
             itemAttributes[attr.apiName] = generateRandomValue(attr, config.value);
@@ -249,7 +253,8 @@ export function TableOutput() {
         
         itemsToCreate.push({
           categoryGuid: bulkCreationConfig.selectedCategoryGuid,
-          attributes: itemAttributes
+          attributes: itemAttributes,
+          attributeGuidMap
         });
       }
       
