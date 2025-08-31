@@ -922,9 +922,14 @@ export function TableOutput() {
                             {(() => {
                               // Get Equipment Type from additional attributes
                               const equipmentTypeAttr = (item as any).additionalAttributes?.find(
-                                (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV'
+                                (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV' || attr.apiName === 'DVFY3QSGEJ0I1KZ1FONV'
                               );
-                              return equipmentTypeAttr?.value || 'N/A';
+                              const value = equipmentTypeAttr?.value;
+                              // Debug log for troubleshooting
+                              if (!value && (item as any).additionalAttributes) {
+                                console.log('Equipment Type not found for item:', item.guid, 'Available attrs:', (item as any).additionalAttributes?.map((a: any) => ({ name: a.name, guid: a.guid, value: a.value })));
+                              }
+                              return value || 'N/A';
                             })()}
                           </div>
                         ) : (
