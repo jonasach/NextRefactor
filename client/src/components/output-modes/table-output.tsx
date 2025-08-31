@@ -359,7 +359,7 @@ export function TableOutput() {
           if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
             // Use custom attribute query parameter format for Equipment Type
             const encodedEquipmentType = encodeURIComponent(selectedEquipmentType);
-            endpoint = `items?limit=400&DVFY3QSGEJ0I1KZ1FONV=${encodedEquipmentType}`;
+            endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&DVFY3QSGEJ0I1KZ1FONV=${encodedEquipmentType}`;
             console.log('TableOutput: Equipment type filter - endpoint:', endpoint);
           } else {
             // When showing all equipment types, use category criteria
@@ -373,7 +373,7 @@ export function TableOutput() {
               ]
             ]);
             const encodedCriteria = encodeURIComponent(criteria);
-            endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+            endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&criteria=${encodedCriteria}`;
             console.log('TableOutput: All equipment - criteria:', criteria);
             console.log('TableOutput: All equipment - endpoint:', endpoint);
           }
