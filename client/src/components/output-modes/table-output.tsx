@@ -282,6 +282,7 @@ export function TableOutput() {
       }
       
       console.log('Items to create:', itemsToCreate);
+      console.log('Category details with number format:', categoryDetails);
       
       // Send bulk creation request
       const response = await fetch('/api/arena/bulk-create-items', {
