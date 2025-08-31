@@ -649,115 +649,50 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
-    // Process multiple steps in sequence for each selected step
-    for (let stepIndex = 0; stepIndex < bulkEditConfig.selectedSteps.length; stepIndex++) {
-      const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
-      console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
-      
-      // For first iteration, use existing data. For subsequent iterations, refresh data
-      let currentMatchingEvents = matchingEvents;
-      
-      if (stepIndex > 0) {
-        // Refresh data to get current step states for subsequent iterations
-        await queryClient.invalidateQueries({ 
-          queryKey: ['/api/arena/qualityprocesses', templateGuid] 
-        });
+    // Process each matching quality process
+    for (const qualityProcess of matchingEvents) {
+      try {
+        console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
         
-        // Wait for Arena API to process and cache to refresh
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        
-        // Re-fetch the quality data with the template GUID
-        try {
-          const freshData = await queryClient.fetchQuery({ 
-            queryKey: ['/api/arena/qualityprocesses', templateGuid],
-            queryFn: () => fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json()),
-            staleTime: 0  // Force fresh fetch
+        // Close the current step if it matches any of the selected steps
+        if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
+          const response = await arenaPost('qualityprocesses/statuschanges', {
+            qualityProcess: {
+              guid: qualityProcess.guid,
+              step: {
+                guid: qualityProcess.currentStep.guid
+              }
+            },
+            complete: true,
+            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit.`
           });
           
-          // Re-apply the same filters to the fresh data
-          currentMatchingEvents = freshData?.results?.filter((qp: any) => {
-            // Year filter
-            if (bulkEditConfig.selectedYears.length > 0) {
-              const eventYear = new Date(qp.targetCompletionDateTime).getFullYear();
-              if (!bulkEditConfig.selectedYears.includes(eventYear)) return false;
-            }
-            
-            // Month filter
-            if (bulkEditConfig.selectedMonths.length > 0) {
-              const eventMonth = new Date(qp.targetCompletionDateTime).getMonth() + 1;
-              if (!bulkEditConfig.selectedMonths.includes(eventMonth)) return false;
-            }
-            
-            // Day filter
-            if (bulkEditConfig.selectedDays.length > 0) {
-              const eventDay = new Date(qp.targetCompletionDateTime).getDate();
-              if (!bulkEditConfig.selectedDays.includes(eventDay)) return false;
-            }
-            
-            return true;
-          }) || [];
+          console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
+          results.push({
+            eventId: qualityProcess.number,
+            step: qualityProcess.currentStep.name,
+            success: true
+          });
           
-          console.log(`After filtering fresh data: ${currentMatchingEvents.length} events remain`);
-        } catch (error) {
-          console.error('Failed to fetch fresh data, using cached data:', error);
-          // Fallback to cached data if fresh fetch fails
+          // Small delay between requests
+          await new Promise(resolve => setTimeout(resolve, 200));
+        } else {
+          console.log(`Skipping ${qualityProcess.number} - current step (${qualityProcess.currentStep?.name}) not in selected steps`);
+          results.push({
+            eventId: qualityProcess.number,
+            step: qualityProcess.currentStep?.name || 'Unknown',
+            success: false,
+            reason: 'Current step not in selection'
+          });
         }
-      }
-      
-      // Debug: Show current step names before processing
-      console.log(`Found ${currentMatchingEvents.length} events for step iteration. Current steps:`, 
-        currentMatchingEvents.map((qp: any) => `${qp.number}: ${qp.currentStep?.name}`));
-      console.log(`Looking for events currently at step: "${targetStepName}"`);
-      
-      // Process each matching quality process for this step
-      for (const qualityProcess of currentMatchingEvents) {
-        try {
-          console.log(`Processing event ${qualityProcess.number}, current step: "${qualityProcess.currentStep?.name}", target: "${targetStepName}"`);
-          
-          // Close the current step if it matches the target step
-          if (qualityProcess.currentStep && qualityProcess.currentStep.name === targetStepName) {
-            const response = await arenaPost('qualityprocesses/statuschanges', {
-              qualityProcess: {
-                guid: qualityProcess.guid,
-                step: {
-                  guid: qualityProcess.currentStep.guid
-                }
-              },
-              complete: true,
-              comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit (step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}).`
-            });
-            
-            console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
-            results.push({
-              eventId: qualityProcess.number,
-              step: qualityProcess.currentStep.name,
-              stepIteration: stepIndex + 1,
-              success: true
-            });
-            
-            // Small delay between individual requests
-            await new Promise(resolve => setTimeout(resolve, 200));
-          } else {
-            console.log(`Skipping ${qualityProcess.number} - current step (${qualityProcess.currentStep?.name}) doesn't match target step (${targetStepName})`);
-          }
-          
-        } catch (error) {
-          console.error(`Error processing event ${qualityProcess.number} for step ${targetStepName}:`, error);
-          errors.push(`Failed to process ${qualityProcess.number} at step ${targetStepName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        }
-      }
-      
-      // Pause between step iterations to allow Arena to process
-      if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
-        console.log(`Waiting 3 seconds before processing next step...`);
-        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+      } catch (error) {
+        console.error(`Error processing event ${qualityProcess.number}:`, error);
+        errors.push(`Failed to process ${qualityProcess.number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
     
-    // Refresh only the specific quality process data
-    queryClient.invalidateQueries({ 
-      queryKey: ['/api/arena/qualityprocesses', templateGuid] 
-    });
+    // Data will auto-refresh naturally, no need to force invalidation
     
     // Show results
     const successCount = results.filter(r => r.success).length;
