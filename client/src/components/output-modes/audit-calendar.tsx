@@ -564,10 +564,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       const closeStagePayload = {
         qualityProcess: {
-          guid: qualityProcess.guid
-        },
-        step: {
-          guid: qualityProcess.currentStep?.guid
+          guid: qualityProcess.guid,
+          step: {
+            guid: qualityProcess.currentStep?.guid
+          }
         },
         complete: true,
         comment: `Stage ${qualityProcess.currentStep?.name} has been completed for ${audit.id}.`
