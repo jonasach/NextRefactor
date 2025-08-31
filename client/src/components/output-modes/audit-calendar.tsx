@@ -168,6 +168,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [showContextMenu, setShowContextMenu] = useState(false);
   const [contextMenuPosition, setContextMenuPosition] = useState({ x: 0, y: 0 });
   const [contextMenuEvent, setContextMenuEvent] = useState<CalendarAudit | null>(null);
+  
+  // Day popup state
+  const [showDayPopup, setShowDayPopup] = useState(false);
+  const [selectedDayEvents, setSelectedDayEvents] = useState<CalendarAudit[]>([]);
+  const [selectedDayDate, setSelectedDayDate] = useState<Date | null>(null);
   const { arenaGet, arenaPut, arenaPost, arenaDelete, setSelectedGUID } = useArena();
   const queryClient = useQueryClient();
   
@@ -457,17 +462,34 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     setShowContextMenu(true);
   };
 
-  // Close context menu when clicking elsewhere
+  // Handle day cell click to show all events for that day
+  const handleDayClick = (date: Date, dayAudits: CalendarAudit[], event: React.MouseEvent) => {
+    // Don't show popup if clicking on an event card
+    const target = event.target as HTMLElement;
+    if (target.closest('[data-event-card]')) {
+      return;
+    }
+    
+    setSelectedDayDate(date);
+    setSelectedDayEvents(dayAudits);
+    setShowDayPopup(true);
+    
+    // Close context menu if open
+    setShowContextMenu(false);
+  };
+
+  // Close context menu and day popup when clicking elsewhere
   useEffect(() => {
     const handleClickOutside = () => {
       setShowContextMenu(false);
+      setShowDayPopup(false);
     };
     
-    if (showContextMenu) {
+    if (showContextMenu || showDayPopup) {
       document.addEventListener('click', handleClickOutside);
       return () => document.removeEventListener('click', handleClickOutside);
     }
-  }, [showContextMenu]);
+  }, [showContextMenu, showDayPopup]);
 
   // Delete quality process
   const deleteQualityProcess = async (audit: CalendarAudit) => {
@@ -1405,10 +1427,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 isCurrentMonth ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800'
               } ${isDayToday ? 'ring-2 ring-blue-500' : ''} ${
                 dropZoneDate && isSameDay(dropZoneDate, day) ? 'bg-blue-100 ring-2 ring-blue-400' : ''
-              } hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors`}
+              } hover:bg-blue-50 dark:hover:bg-gray-700 transition-colors cursor-pointer`}
               onDragOver={(e) => handleDragOver(day, e)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(day, e)}
+              onClick={(e) => handleDayClick(day, dayAudits, e)}
               onContextMenu={(e) => {
                 e.preventDefault();
                 if (templateGuid && isCurrentMonth) {
@@ -1441,7 +1464,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     } ${
                       draggedAudit?.id === audit.id ? 'opacity-50' : ''
                     }`}
-                    onClick={() => {
+                    data-event-card="true"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       console.log('Calendar item clicked:', audit.id, audit);
                       setSelectedAudit(audit);
                     }}
@@ -1818,6 +1843,87 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             </svg>
             Delete Event
           </button>
+        </div>
+      )}
+
+      {/* Day Events Popup */}
+      {showDayPopup && selectedDayDate && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowDayPopup(false);
+            }
+          }}
+        >
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+                  Events for {format(selectedDayDate, 'MMMM d, yyyy')}
+                </h3>
+                <button
+                  onClick={() => setShowDayPopup(false)}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                  data-testid="button-close-day-popup"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                {selectedDayEvents.length} event{selectedDayEvents.length !== 1 ? 's' : ''}
+              </p>
+            </div>
+            <div className="p-4 max-h-96 overflow-y-auto">
+              {selectedDayEvents.length === 0 ? (
+                <p className="text-gray-500 dark:text-gray-400 text-center py-8">No events on this day</p>
+              ) : (
+                <div className="space-y-3">
+                  {selectedDayEvents.map((audit) => (
+                    <div
+                      key={audit.id}
+                      className="p-3 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                      onClick={() => {
+                        setSelectedAudit(audit);
+                        setShowDayPopup(false);
+                      }}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        handleContextMenu(e, audit);
+                        setShowDayPopup(false);
+                      }}
+                      data-testid={`day-popup-event-${audit.id}`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {getStatusIcon(audit.status)}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-gray-900 dark:text-gray-100">{audit.id}</span>
+                            <Badge className={`text-xs ${
+                              audit.status === 'overdue' ? 'bg-red-100 text-red-700' :
+                              audit.status === 'due-soon' ? 'bg-yellow-100 text-yellow-700' :
+                              audit.status === 'completed' ? 'bg-green-100 text-green-700' :
+                              'bg-blue-100 text-blue-700'
+                            }`}>
+                              {audit.status.replace('-', ' ')}
+                            </Badge>
+                          </div>
+                          {audit.currentStep && (
+                            <div className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-1">{audit.currentStep}</div>
+                          )}
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{audit.title}</p>
+                          <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-500 mt-2">
+                            <span>Due: {format(audit.dueDate, 'MMM d, yyyy')}</span>
+                            <span>Assigned: {audit.assignedTo}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
