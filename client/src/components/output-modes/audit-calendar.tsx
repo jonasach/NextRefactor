@@ -606,6 +606,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const errors = [];
     
     console.log('Starting bulk edit with criteria:', bulkEditConfig);
+    console.log(`Will process ${bulkEditConfig.selectedSteps.length} steps in sequence:`, bulkEditConfig.selectedSteps);
     
     // Use the qualityData (events for the selected template) from navigation
     // Filter these events based on the bulk edit criteria
@@ -648,43 +649,79 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
-    // Process each matching quality process directly
-    for (const qualityProcess of matchingEvents) {
-      try {
-        console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
-        
-        // Close the current step if it matches selected steps
-        if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
-          const response = await arenaPost('qualityprocesses/statuschanges', {
-            qualityProcess: {
-              guid: qualityProcess.guid,
-              step: {
-                guid: qualityProcess.currentStep.guid
-              }
-            },
-            complete: true,
-            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit.`
-          });
-          
-          console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
-          results.push({
-            eventId: qualityProcess.number,
-            step: qualityProcess.currentStep.name,
-            success: true
-          });
-        } else {
-          console.log(`Skipping ${qualityProcess.number} - current step not in selected steps or no current step`);
-          results.push({
-            eventId: qualityProcess.number,
-            step: qualityProcess.currentStep?.name || 'Unknown',
-            success: false,
-            reason: 'Current step not in selection or no current step'
-          });
+    // Process multiple steps in sequence for each selected step
+    for (let stepIndex = 0; stepIndex < bulkEditConfig.selectedSteps.length; stepIndex++) {
+      const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
+      console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
+      
+      // Refresh data to get current step states before each iteration
+      await queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+      
+      // Wait a moment for cache invalidation
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Get fresh data for current iteration
+      const freshData = await queryClient.fetchQuery({ 
+        queryKey: ['/api/arena/qualityprocesses', templateGuid],
+        queryFn: () => fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json())
+      });
+      
+      const currentMatchingEvents = freshData?.results?.filter((qp: QualityProcess) => {
+        // Apply same filters as before
+        if (bulkEditConfig.selectedYears.length > 0) {
+          const eventYear = new Date(qp.targetCompletionDateTime).getFullYear();
+          if (!bulkEditConfig.selectedYears.includes(eventYear)) return false;
         }
-        
-      } catch (error) {
-        console.error(`Error processing event ${qualityProcess.number}:`, error);
-        errors.push(`Failed to process ${qualityProcess.number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        if (bulkEditConfig.selectedMonths.length > 0) {
+          const eventMonth = new Date(qp.targetCompletionDateTime).getMonth() + 1;
+          if (!bulkEditConfig.selectedMonths.includes(eventMonth)) return false;
+        }
+        if (bulkEditConfig.selectedDays.length > 0) {
+          const eventDay = new Date(qp.targetCompletionDateTime).getDate();
+          if (!bulkEditConfig.selectedDays.includes(eventDay)) return false;
+        }
+        return true;
+      }) || [];
+      
+      // Process each matching quality process for this step
+      for (const qualityProcess of currentMatchingEvents) {
+        try {
+          console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
+          
+          // Close the current step if it matches the target step
+          if (qualityProcess.currentStep && qualityProcess.currentStep.name === targetStepName) {
+            const response = await arenaPost('qualityprocesses/statuschanges', {
+              qualityProcess: {
+                guid: qualityProcess.guid,
+                step: {
+                  guid: qualityProcess.currentStep.guid
+                }
+              },
+              complete: true,
+              comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit (step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}).`
+            });
+            
+            console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
+            results.push({
+              eventId: qualityProcess.number,
+              step: qualityProcess.currentStep.name,
+              stepIteration: stepIndex + 1,
+              success: true
+            });
+          } else {
+            console.log(`Skipping ${qualityProcess.number} - current step (${qualityProcess.currentStep?.name}) doesn't match target step (${targetStepName})`);
+          }
+          
+        } catch (error) {
+          console.error(`Error processing event ${qualityProcess.number} for step ${targetStepName}:`, error);
+          errors.push(`Failed to process ${qualityProcess.number} at step ${targetStepName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        }
+      }
+      
+      // Pause between step iterations to allow Arena to process
+      if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
+        console.log(`Waiting 2 seconds before processing next step...`);
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
     }
     
