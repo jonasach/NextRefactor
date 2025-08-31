@@ -239,6 +239,22 @@ export function TableOutput() {
         
         // Process each configured attribute
         Object.entries(bulkCreationConfig.attributes).forEach(([attrGuid, config]) => {
+          // Handle special "number" field
+          if (attrGuid === 'number') {
+            let value = '';
+            if (config.random && config.value) {
+              value = generateRandomValue({ fieldType: 'SINGLE_LINE_TEXT' }, config.value);
+            } else if (config.value) {
+              value = config.value;
+            }
+            
+            if (value) {
+              itemAttributes.number = value;
+            }
+            return;
+          }
+          
+          // Handle regular category attributes
           const attr = categoryAttributes?.results?.find((a: any) => a.guid === attrGuid);
           if (!attr) return;
           
