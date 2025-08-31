@@ -325,6 +325,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('Item has number field:', item.attributes.number);
           }
           
+          // Extract number field if present
+          let itemNumber = null;
+          if (item.attributes.number) {
+            itemNumber = item.attributes.number;
+            delete item.attributes.number; // Remove from attributes so it doesn't go in additionalAttributes
+          }
+          
           // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
           const additionalAttributes = [];
@@ -346,7 +353,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const requestBody = {
             category: { guid: item.categoryGuid },
             ...standardFields,
-            ...(additionalAttributes.length > 0 && { additionalAttributes })
+            ...(additionalAttributes.length > 0 && { additionalAttributes }),
+            ...(itemNumber && { number: itemNumber })
           };
           
           console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));
