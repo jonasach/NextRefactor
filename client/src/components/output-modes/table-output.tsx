@@ -426,7 +426,7 @@ export function TableOutput() {
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
           // For Equipment: Try simple category parameter approach with full response view
-          endpoint = `items?limit=400&category.guid=4M6PUHJ75AT3M5HMZYH7&responseView=full`;
+          endpoint = `items?limit=400&category.guid=4M6PUHJ75AT3M5HMZYH7&responseview=full`;
           console.log('TableOutput: Fetching equipment with simple category parameter and responseView=full');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
