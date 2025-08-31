@@ -606,28 +606,23 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     console.log('Starting bulk edit with criteria:', bulkEditConfig);
     
-    // Find events that match the selection criteria
-    const matchingEvents = audits.filter(audit => {
-      // Template filter
-      if (bulkEditConfig.selectedTemplate) {
-        const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
-        if (!qualityProcess || qualityProcess.template?.guid !== bulkEditConfig.selectedTemplate) {
-          return false;
-        }
-      }
-      
+    // Use the qualityData (events for the selected template) from navigation
+    // Filter these events based on the bulk edit criteria
+    const allEventsForTemplate = qualityData?.results || [];
+    
+    const matchingEvents = allEventsForTemplate.filter((qualityProcess: QualityProcess) => {
       // Year filter
       if (bulkEditConfig.selectedYears.length > 0) {
-        const auditYear = audit.dueDate.getFullYear();
-        if (!bulkEditConfig.selectedYears.includes(auditYear)) {
+        const eventYear = new Date(qualityProcess.targetCompletionDateTime).getFullYear();
+        if (!bulkEditConfig.selectedYears.includes(eventYear)) {
           return false;
         }
       }
       
       // Day filter
       if (bulkEditConfig.selectedDays.length > 0) {
-        const auditDay = audit.dueDate.getDate();
-        if (!bulkEditConfig.selectedDays.includes(auditDay)) {
+        const eventDay = new Date(qualityProcess.targetCompletionDateTime).getDate();
+        if (!bulkEditConfig.selectedDays.includes(eventDay)) {
           return false;
         }
       }
@@ -644,17 +639,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
-    // Process each matching event
-    for (const audit of matchingEvents) {
+    // Process each matching quality process directly
+    for (const qualityProcess of matchingEvents) {
       try {
-        // Find the quality process for this event
-        const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
-        if (!qualityProcess) {
-          errors.push(`Quality process not found for event ${audit.id}`);
-          continue;
-        }
-        
-        console.log(`Processing event ${audit.id}, current step:`, qualityProcess.currentStep?.name);
+        console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
         
         // Close the current step if it matches selected steps
         if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
@@ -664,19 +652,19 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               step: qualityProcess.currentStep
             },
             complete: true,
-            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${audit.id} via bulk edit.`
+            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit.`
           });
           
-          console.log(`Successfully closed stage for ${audit.id}:`, response);
+          console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
           results.push({
-            eventId: audit.id,
+            eventId: qualityProcess.number,
             step: qualityProcess.currentStep.name,
             success: true
           });
         } else {
-          console.log(`Skipping ${audit.id} - current step not in selected steps or no current step`);
+          console.log(`Skipping ${qualityProcess.number} - current step not in selected steps or no current step`);
           results.push({
-            eventId: audit.id,
+            eventId: qualityProcess.number,
             step: qualityProcess.currentStep?.name || 'Unknown',
             success: false,
             reason: 'Current step not in selection or no current step'
@@ -684,8 +672,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
         
       } catch (error) {
-        console.error(`Error processing event ${audit.id}:`, error);
-        errors.push(`Failed to process ${audit.id}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        console.error(`Error processing event ${qualityProcess.number}:`, error);
+        errors.push(`Failed to process ${qualityProcess.number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
     
@@ -2433,28 +2421,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </p>
             </div>
             
-            {/* Form Content - EXACT copy of bulk creation */}
+            {/* Form Content - Using selected template from navigation */}
             <div className="p-6 space-y-6">
-              {/* Template Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Quality Process Template *
-                </label>
-                <Select 
-                  value={bulkEditConfig.selectedTemplate || ''} 
-                  onValueChange={(value) => setBulkEditConfig(prev => ({ ...prev, selectedTemplate: value }))}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a template" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {allTemplatesData?.results?.map((template: QualityTemplate) => (
-                      <SelectItem key={template.guid} value={template.guid}>
-                        {template.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Template Info Display */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded-md border border-blue-200 dark:border-blue-700">
+                <div className="text-sm font-medium text-blue-700 dark:text-blue-300">
+                  Editing events for template: {templateData?.name || 'Selected Template'}
+                </div>
+                <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                  {qualityData?.count || 0} events available for bulk editing
+                </div>
               </div>
 
               {/* Affected Items Section */}
