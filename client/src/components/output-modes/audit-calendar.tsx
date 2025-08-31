@@ -117,6 +117,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Supplier selection state
   const [selectedSupplier, setSelectedSupplier] = useState<string>(''); // Will be set when suppliers load
   
+  // Bulk Edit State
+  const [isBulkEditPanelOpen, setIsBulkEditPanelOpen] = useState(false);
+  const [bulkEditConfig, setBulkEditConfig] = useState({
+    startDate: null as Date | null,
+    endDate: null as Date | null,
+    selectedEvents: [] as string[],
+    selectedSteps: [] as string[],
+    eventsInRange: [] as CalendarAudit[]
+  });
+  
   // Fetch suppliers from Arena API - always available for flyout
   const { data: suppliersData, isLoading: suppliersLoading } = useQuery({
     queryKey: ['/api/arena/suppliers'],
@@ -578,6 +588,92 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     } finally {
       setShowContextMenu(false);
     }
+  };
+
+  // Handle bulk edit - close selected steps for selected events
+  const handleBulkEdit = async () => {
+    if (bulkEditConfig.selectedEvents.length === 0 || bulkEditConfig.selectedSteps.length === 0) {
+      return;
+    }
+    
+    const results = [];
+    const errors = [];
+    
+    console.log('Starting bulk edit for', bulkEditConfig.selectedEvents.length, 'events');
+    
+    // Process each selected event
+    for (const eventId of bulkEditConfig.selectedEvents) {
+      try {
+        const audit = audits.find(a => a.id === eventId);
+        if (!audit) {
+          errors.push(`Event ${eventId} not found`);
+          continue;
+        }
+        
+        // Find the quality process for this event
+        const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
+        if (!qualityProcess) {
+          errors.push(`Quality process not found for event ${eventId}`);
+          continue;
+        }
+        
+        console.log(`Processing event ${eventId}, current step:`, qualityProcess.currentStep?.name);
+        
+        // For now, we'll close the current step (like the existing close stage functionality)
+        // In a full implementation, you'd need to handle closing multiple specific steps
+        if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
+          const response = await arenaPost('qualityprocesses/statuschanges', {
+            qualityProcess: {
+              guid: qualityProcess.guid,
+              step: qualityProcess.currentStep
+            },
+            complete: true,
+            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${eventId} via bulk edit.`
+          });
+          
+          console.log(`Successfully closed stage for ${eventId}:`, response);
+          results.push({
+            eventId,
+            step: qualityProcess.currentStep.name,
+            success: true
+          });
+        } else {
+          console.log(`Skipping ${eventId} - current step not in selected steps or no current step`);
+          results.push({
+            eventId,
+            step: qualityProcess.currentStep?.name || 'Unknown',
+            success: false,
+            reason: 'Current step not in selection or no current step'
+          });
+        }
+        
+      } catch (error) {
+        console.error(`Error processing event ${eventId}:`, error);
+        errors.push(`Failed to process ${eventId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+    }
+    
+    // Refresh data
+    queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+    
+    // Show results
+    const successCount = results.filter(r => r.success).length;
+    const summary = `Bulk Edit Complete:\\n✅ ${successCount} events processed successfully\\n${errors.length > 0 ? `❌ ${errors.length} errors` : ''}`;
+    
+    console.log('Bulk edit results:', { results, errors });
+    alert(summary);
+    
+    // Close the flyout
+    setIsBulkEditPanelOpen(false);
+    
+    // Reset config
+    setBulkEditConfig({
+      startDate: null,
+      endDate: null,
+      selectedEvents: [],
+      selectedSteps: [],
+      eventsInRange: []
+    });
   };
 
   // Close/Complete current stage only
@@ -1772,6 +1868,17 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <Button
                 variant="outline"
                 size="sm"
+                onClick={() => setIsBulkEditPanelOpen(true)}
+                className="border-orange-300 text-orange-700 hover:bg-orange-50"
+                data-testid="button-bulk-edit"
+              >
+                <Settings className="h-4 w-4 md:mr-1" />
+                <span className="hidden md:inline">Bulk Edit</span>
+              </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => setCurrentDate(new Date())}
                 className="border-blue-300 text-blue-700 hover:bg-blue-50"
               >
@@ -2259,6 +2366,192 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         </>
       )}
 
+      {/* Bulk Edit Flyout Panel */}
+      {isBulkEditPanelOpen && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => setIsBulkEditPanelOpen(false)}
+          />
+          
+          {/* Flyout Panel */}
+          <div className="fixed top-0 right-0 h-full w-[600px] bg-white dark:bg-gray-900 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-orange-200 dark:border-gray-600">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-orange-100 dark:border-gray-600 bg-orange-50 dark:bg-gray-800">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-orange-800 dark:text-orange-300">Bulk Edit Events</h3>
+                <button
+                  onClick={() => setIsBulkEditPanelOpen(false)}
+                  className="p-1 hover:bg-orange-100 dark:hover:bg-gray-700 rounded transition-colors"
+                >
+                  <X className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                </button>
+              </div>
+              <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
+                Select events by date range and choose steps to close
+              </p>
+            </div>
+            
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto p-6">
+              {/* Date Range Selection */}
+              <div className="mb-6">
+                <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">Date Range</h4>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">Start Date</label>
+                    <input
+                      type="date"
+                      className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                      value={bulkEditConfig.startDate ? bulkEditConfig.startDate.toISOString().split('T')[0] : ''}
+                      onChange={(e) => {
+                        const date = e.target.value ? new Date(e.target.value) : null;
+                        setBulkEditConfig(prev => ({ ...prev, startDate: date }));
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">End Date</label>
+                    <input
+                      type="date"
+                      className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
+                      value={bulkEditConfig.endDate ? bulkEditConfig.endDate.toISOString().split('T')[0] : ''}
+                      onChange={(e) => {
+                        const date = e.target.value ? new Date(e.target.value) : null;
+                        setBulkEditConfig(prev => ({ ...prev, endDate: date }));
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+              
+              {/* Events in Range */}
+              {bulkEditConfig.startDate && bulkEditConfig.endDate && (
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+                    Events in Selected Range
+                    <span className="ml-2 text-xs text-gray-500">
+                      ({audits.filter(audit => {
+                        const auditDate = audit.dueDate;
+                        return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
+                      }).length} events)
+                    </span>
+                  </h4>
+                  <div className="max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-600 rounded-md">
+                    {audits.filter(audit => {
+                      const auditDate = audit.dueDate;
+                      return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
+                    }).map(audit => (
+                      <label
+                        key={audit.id}
+                        className="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-100 dark:border-gray-700 cursor-pointer"
+                      >
+                        <Checkbox
+                          checked={bulkEditConfig.selectedEvents.includes(audit.id)}
+                          onCheckedChange={(checked) => {
+                            setBulkEditConfig(prev => ({
+                              ...prev,
+                              selectedEvents: checked
+                                ? [...prev.selectedEvents, audit.id]
+                                : prev.selectedEvents.filter(id => id !== audit.id)
+                            }));
+                          }}
+                          className="mr-3"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-sm text-gray-900 dark:text-gray-100">{audit.id}</span>
+                            <Badge className={`text-xs ${
+                              audit.status === 'overdue' ? 'bg-red-100 text-red-700' :
+                              audit.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
+                              audit.status === 'completed' ? 'bg-green-100 text-green-700' :
+                              'bg-gray-100 text-gray-700'
+                            }`}>
+                              {audit.status.replace('-', ' ')}
+                            </Badge>
+                          </div>
+                          {audit.currentStep && (
+                            <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">{audit.currentStep}</div>
+                          )}
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            Due: {format(audit.dueDate, 'MMM d, yyyy')} • {audit.assignedTo}
+                          </div>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              {/* Step Selection */}
+              {bulkEditConfig.selectedEvents.length > 0 && (
+                <div className="mb-6">
+                  <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+                    Steps to Close
+                    <span className="ml-2 text-xs text-gray-500">
+                      (Select which steps to complete for selected events)
+                    </span>
+                  </h4>
+                  <div className="space-y-2">
+                    {/* Common process steps - these would ideally come from Arena API */}
+                    {[
+                      { name: 'Initiate', description: 'Initial step to start the process' },
+                      { name: 'Assigned', description: 'Assignment of responsible party' },
+                      { name: 'Investigation', description: 'Investigation phase' },
+                      { name: 'Review', description: 'Review and evaluation' },
+                      { name: 'Approval', description: 'Final approval step' }
+                    ].map(step => (
+                      <label
+                        key={step.name}
+                        className="flex items-start p-3 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+                      >
+                        <Checkbox
+                          checked={bulkEditConfig.selectedSteps.includes(step.name)}
+                          onCheckedChange={(checked) => {
+                            setBulkEditConfig(prev => ({
+                              ...prev,
+                              selectedSteps: checked
+                                ? [...prev.selectedSteps, step.name]
+                                : prev.selectedSteps.filter(s => s !== step.name)
+                            }));
+                          }}
+                          className="mr-3 mt-1"
+                        />
+                        <div>
+                          <div className="font-medium text-sm text-gray-900 dark:text-gray-100">{step.name}</div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">{step.description}</div>
+                        </div>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            {/* Footer */}
+            <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-600">
+              <div className="flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsBulkEditPanelOpen(false)}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleBulkEdit}
+                  disabled={bulkEditConfig.selectedEvents.length === 0 || bulkEditConfig.selectedSteps.length === 0}
+                  className="flex-1 bg-orange-600 hover:bg-orange-700"
+                >
+                  Apply Changes ({bulkEditConfig.selectedEvents.length} events)
+                </Button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+      
       {/* Bulk Event Creation Flyout Panel */}
       {isBulkCreationPanelOpen && (
         <>
