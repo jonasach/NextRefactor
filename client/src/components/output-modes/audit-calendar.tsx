@@ -311,7 +311,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       const completedDate = item.completedDateTime ? new Date(item.completedDateTime) : undefined;
       const now = new Date();
       
-      // Determine status based on Arena data and dates
+      // Determine status based on Arena data, step progress, and dates
       let calendarStatus = 'pending';
       if (item.status === 'COMPLETED') {
         calendarStatus = 'completed';
@@ -319,6 +319,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         calendarStatus = 'in-progress';
       } else if (dueDate < now && item.status !== 'COMPLETED') {
         calendarStatus = 'overdue';
+      }
+      
+      // Override status to 'in-progress' if step 1 is complete but overall process isn't complete
+      // We can detect this by checking if currentStep is not the first step (assuming it progresses sequentially)
+      if (item.status !== 'COMPLETED' && item.currentStep?.name && item.currentStep.name !== 'Initiate') {
+        calendarStatus = 'in-progress';
       }
       
       return {
