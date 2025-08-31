@@ -751,8 +751,13 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         console.log(`Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
         
         if (createdEvent?.guid && createdEvent.currentStep?.guid) {
+          console.log(`Processing step attributes...`);
+          
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
-            .filter(([_, config]) => config.value.trim() !== '' || config.random)
+            .filter(([_, config]) => {
+              console.log(`Checking attribute config:`, config, `value: "${config.value?.trim()}", random: ${config.random}`);
+              return config.value?.trim() !== '' || config.random;
+            })
             .map(([attrGuid, config]) => {
               // Find the attribute definition to get all required fields
               const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
