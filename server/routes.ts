@@ -236,6 +236,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Equipment attributes endpoint
+  app.get("/api/arena/equipment/attributes", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+
+      if (!arenaSessionId) {
+        return res.status(400).json({ message: 'Arena session ID is required' });
+      }
+
+      const remoteApiUrl = 'https://api.arenasolutions.com/v1/settings/items/categories/4M6PUHJ75AT3M5HMZYH7/attributes?includePossibleValues=true';
+      
+      console.log("Fetching equipment attributes from:", remoteApiUrl);
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      console.log("Equipment attributes response:", response.status, data);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error("Equipment attributes fetch error:", error);
+      res.status(500).json({ message: "Failed to fetch equipment attributes" });
+    }
+  });
+
   app.put("/api/arena/put", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;

@@ -119,8 +119,18 @@ export function SideNav() {
   const handleItemClick = (item: ArenaWorld) => {
     console.log('SideNav: Clicked item:', item);
     
+    // Special handling for Equipment - directly navigate to equipment items
+    if (item.id === '7' && item.label === 'Equipment') {
+      const equipmentItem = {
+        ...item,
+        arenaEndPoint: 'equipment-category',
+        selectedGUID: '4M6PUHJ75AT3M5HMZYH7'
+      };
+      console.log('SideNav: Using equipment category navigation:', equipmentItem);
+      setSelectedItemWorld(equipmentItem);
+    }
     // Special handling for Event Calendar - force correct endpoint
-    if (item.id === '8') {
+    else if (item.id === '8') {
       const correctedItem = {
         ...item,
         label: 'Event Calendar',

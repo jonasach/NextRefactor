@@ -70,11 +70,12 @@
         "parentId": null,
         "label": "Equipment",
         "icon": "FcOrgUnit",
-        "selectedPage": "arenalist",
-        "arenaEndPoint": "settings/equipment/categories",
+        "selectedPage": "arenaequipment",
+        "arenaEndPoint": "equipment-category",
         "arenaListName": "name",
         "arenaListNumber": "path",
-        "outputPage": "TableOutput"
+        "outputPage": "TableOutput",
+        "categoryGuid": "4M6PUHJ75AT3M5HMZYH7"
     },
     {
         "id": "8",

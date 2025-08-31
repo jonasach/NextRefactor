@@ -20,6 +20,7 @@ interface ArenaListItem {
   shortName?: string;
   active?: boolean;
   description?: string;
+  equipmentTypeValue?: string;
 }
 
 export function ListNav() {
@@ -29,10 +30,29 @@ export function ListNav() {
     selectedGUID, 
     setSelectedGUID,
     arenaSessionId,
-    arenaGet
+    arenaGet,
+    setSelectedEquipmentType
   } = useArena();
   
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Special handling for Equipment - fetch equipment types instead of categories
+  const { data: equipmentAttributes } = useQuery({
+    queryKey: ['equipment-attributes'],
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/arena/equipment/attributes', {
+          headers: { 'arena-session-id': arenaSessionId || '' }
+        });
+        return response.json();
+      } catch (error) {
+        console.error('Failed to fetch equipment attributes:', error);
+        return { count: 0, results: [] };
+      }
+    },
+    enabled: selectedItemWorld?.arenaEndPoint === 'equipment-category' && !!arenaSessionId,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Fetch Arena data based on selected world
   const { data: arenaData, isLoading, error } = useQuery({
@@ -41,6 +61,43 @@ export function ListNav() {
       if (!selectedItemWorld?.arenaEndPoint || !arenaSessionId) {
         console.log('ListNav: Missing endpoint or session', { endpoint: selectedItemWorld?.arenaEndPoint, hasSession: !!arenaSessionId });
         return { count: 0, results: [] };
+      }
+
+      // Special handling for equipment - return equipment types as list items
+      if (selectedItemWorld.arenaEndPoint === 'equipment-category') {
+        if (equipmentAttributes?.results) {
+          const equipmentTypeAttr = equipmentAttributes.results.find((attr: any) => attr.name === 'Equipment Type');
+          if (equipmentTypeAttr?.possibleValues) {
+            console.log('ListNav: Found Equipment Type attribute with values:', equipmentTypeAttr.possibleValues);
+            const typeItems = equipmentTypeAttr.possibleValues.map((value: any, index: number) => ({
+              guid: `equipment-type-${index}`,
+              name: value,
+              title: `Equipment Type: ${value}`,
+              description: `Filter equipment by type: ${value}`,
+              equipmentTypeValue: value
+            }));
+            return { count: typeItems.length, results: typeItems };
+          }
+        }
+        
+        // Fallback to common equipment types if API data is not available yet
+        const equipmentTypes = [
+          'All Equipment Types',
+          'Laboratory Equipment',
+          'Production Equipment',
+          'Quality Control Equipment',
+          'Safety Equipment',
+          'Maintenance Equipment'
+        ];
+        
+        const typeItems = equipmentTypes.map((type, index) => ({
+          guid: `equipment-type-${index}`,
+          name: type,
+          title: `Equipment Type: ${type}`,
+          description: `Filter equipment by type: ${type}`,
+          equipmentTypeValue: type
+        }));
+        return { count: typeItems.length, results: typeItems };
       }
 
       try {
@@ -61,6 +118,12 @@ export function ListNav() {
 
   const handleItemSelect = (item: ArenaListItem) => {
     setSelectedGUID(item.guid);
+    
+    // For equipment types, also set the selected equipment type
+    if (selectedItemWorld?.arenaEndPoint === 'equipment-category' && item.equipmentTypeValue) {
+      setSelectedEquipmentType(item.equipmentTypeValue);
+      console.log('ListNav: Selected equipment type:', item.equipmentTypeValue);
+    }
   };
   
   // Filter and sort items based on search term
@@ -85,7 +148,7 @@ export function ListNav() {
     }
     
     // Sort results alphabetically by name
-    return results.sort((a, b) => {
+    return results.sort((a: ArenaListItem, b: ArenaListItem) => {
       const nameA = a.name || '';
       const nameB = b.name || '';
       return nameA.localeCompare(nameB);
@@ -124,7 +187,8 @@ export function ListNav() {
           screenSize === 'mobile' ? "text-base" : "text-lg"
         )}>
           {selectedItemWorld.label === 'Event Calendar' ? 'Event Templates' : 
-           selectedItemWorld.label === 'Item' ? 'Item Categories' : 
+           selectedItemWorld.label === 'Item' ? 'Item Categories' :
+           selectedItemWorld.label === 'Equipment' ? 'Equipment Types' :
            selectedItemWorld.label}
         </h3>
         {arenaData && (

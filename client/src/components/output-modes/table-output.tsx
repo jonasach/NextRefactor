@@ -104,7 +104,7 @@ interface ItemDetail {
 
 export function TableOutput() {
   const screenSize = useScreenSize();
-  const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet } = useArena();
+  const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet, selectedEquipmentType } = useArena();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
@@ -123,7 +123,7 @@ export function TableOutput() {
   const isChangesMode = selectedItemWorld?.arenaEndPoint === 'settings/changes/categories';
   const isQualityMode = selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates';
   const isRequestsMode = selectedItemWorld?.arenaEndPoint === 'settings/requests/categories';
-  const isEquipmentMode = selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories';
+  const isEquipmentMode = selectedItemWorld?.arenaEndPoint === 'equipment-category';
 
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
@@ -133,7 +133,7 @@ export function TableOutput() {
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error } = useQuery({
-    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint],
+    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
         return null;
@@ -159,10 +159,29 @@ export function TableOutput() {
           // For Quality: use template parameter format
           endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
-        } else if (selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories') {
-          // For Equipment: use simple parameter format
-          endpoint = `equipment?category.guid=${selectedGUID}`;
-          console.log('TableOutput: Fetching equipment for category:', selectedGUID);
+        } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
+          // For Equipment: use items endpoint with equipment category criteria and optional type filter
+          const criteriaArray = [
+            {
+              "attribute": "category.guid",
+              "value": "4M6PUHJ75AT3M5HMZYH7",
+              "operator": "IS_EQUAL_TO"
+            }
+          ];
+          
+          // Add equipment type filter if a specific type is selected
+          if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
+            criteriaArray.push({
+              "attribute": "Equipment Type",
+              "value": selectedEquipmentType,
+              "operator": "IS_EQUAL_TO"
+            });
+          }
+          
+          const criteria = JSON.stringify([criteriaArray]);
+          const encodedCriteria = encodeURIComponent(criteria);
+          endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+          console.log('TableOutput: Fetching equipment items for category: 4M6PUHJ75AT3M5HMZYH7', selectedEquipmentType ? `filtered by type: ${selectedEquipmentType}` : '');
         } else {
           // For Items: use complex criteria format
           const criteria = JSON.stringify([
@@ -193,7 +212,7 @@ export function TableOutput() {
       selectedItemWorld?.arenaEndPoint === 'settings/requests/categories' ||
       selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories') ||
       selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates' ||
-      selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories'
+      selectedItemWorld?.arenaEndPoint === 'equipment-category'
     ),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -219,7 +238,7 @@ export function TableOutput() {
         } else if (isFilesMode) {
           endpoint = `files/${selectedItemGuid}`;
         } else if (isEquipmentMode) {
-          endpoint = `equipment/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
+          endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
         } else {
           // Default to items endpoint
           endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;

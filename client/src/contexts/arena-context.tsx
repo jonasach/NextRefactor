@@ -11,6 +11,7 @@ interface ArenaState {
   showListNav: boolean;
   showMainBody: boolean;
   externalURL: string | null;
+  selectedEquipmentType: string | null;
 }
 
 interface ArenaContextValue extends ArenaState {
@@ -22,6 +23,7 @@ interface ArenaContextValue extends ArenaState {
   setShowListNav: (show: boolean) => void;
   setShowMainBody: (show: boolean) => void;
   setExternalURL: (url: string | null) => void;
+  setSelectedEquipmentType: (type: string | null) => void;
   arenaLogin: (credentials: { email: string; password: string; workspaceId: string }) => Promise<any>;
   arenaLogout: () => Promise<void>;
   arenaGet: (endpoint: string) => Promise<any>;
@@ -59,6 +61,7 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
   const [showListNav, setShowListNav] = useState(false);
   const [showMainBody, setShowMainBody] = useState(false);
   const [externalURL, setExternalURL] = useState<string | null>(null);
+  const [selectedEquipmentType, setSelectedEquipmentType] = useState<string | null>(null);
 
   // Arena login mutation
   const arenaLoginMutation = useMutation({
@@ -226,6 +229,7 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     showListNav,
     showMainBody,
     externalURL,
+    selectedEquipmentType,
     
     // Setters
     setArenaSessionId,
@@ -236,6 +240,7 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
     setShowListNav,
     setShowMainBody,
     setExternalURL,
+    setSelectedEquipmentType,
     
     // API functions
     arenaLogin: arenaLoginMutation.mutateAsync,
