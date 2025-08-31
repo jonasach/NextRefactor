@@ -2646,7 +2646,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </Button>
                 <Button
                   onClick={handleBulkEdit}
-                  disabled={bulkEditConfig.selectedEvents.length === 0 || bulkEditConfig.selectedSteps.length === 0}
+                  disabled={bulkEditConfig.selectedSteps.length === 0}
                   className="flex-1 bg-orange-600 hover:bg-orange-700"
                 >
                   Apply Changes
