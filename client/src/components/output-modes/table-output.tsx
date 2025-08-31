@@ -160,24 +160,14 @@ export function TableOutput() {
           endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
-          // For Equipment: use items endpoint with equipment category criteria and optional type filter
+          // For Equipment: use items endpoint with custom attribute query parameter format
           if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
-            // When filtering by equipment type, use Any search to find equipment type in any field
-            const criteria = JSON.stringify([
-              [
-                {
-                  "attribute": "Any",
-                  "value": selectedEquipmentType,
-                  "operator": "CONTAINS"
-                }
-              ]
-            ]);
-            const encodedCriteria = encodeURIComponent(criteria);
-            endpoint = `items?limit=400&criteria=${encodedCriteria}`;
-            console.log('TableOutput: Equipment type filter - criteria:', criteria);
+            // Use custom attribute query parameter format for Equipment Type
+            const encodedEquipmentType = encodeURIComponent(selectedEquipmentType);
+            endpoint = `items?limit=400&DVFY3QSGEJ0I1KZ1FONV=${encodedEquipmentType}`;
             console.log('TableOutput: Equipment type filter - endpoint:', endpoint);
           } else {
-            // When showing all equipment types, only use category criteria
+            // When showing all equipment types, use category criteria
             const criteria = JSON.stringify([
               [
                 {
