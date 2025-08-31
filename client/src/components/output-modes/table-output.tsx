@@ -172,9 +172,9 @@ export function TableOutput() {
                 },
                 "AND",
                 {
-                  "attribute": "DVFY3QSGEJ0I1KZ1FONV",
+                  "attribute": "Any",
                   "value": selectedEquipmentType,
-                  "operator": "IS_EQUAL_TO"
+                  "operator": "CONTAINS"
                 }
               ]
             ]);
