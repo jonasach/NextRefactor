@@ -2540,8 +2540,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </div>
               </div>
 
-              {/* Year, Month and Day Selection */}
-              <div className="grid grid-cols-3 gap-4">
+              {/* Year and Month Selection */}
+              <div className="grid grid-cols-2 gap-4">
                 {/* Year Selection */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -2577,37 +2577,57 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   </div>
                 </div>
 
-                {/* Month Selection */}
+                {/* Month Selection - Multi-select Dropdown */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Month
                   </label>
-                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-                    {[
-                      { num: 1, name: 'Jan' }, { num: 2, name: 'Feb' }, { num: 3, name: 'Mar' },
-                      { num: 4, name: 'Apr' }, { num: 5, name: 'May' }, { num: 6, name: 'Jun' },
-                      { num: 7, name: 'Jul' }, { num: 8, name: 'Aug' }, { num: 9, name: 'Sep' },
-                      { num: 10, name: 'Oct' }, { num: 11, name: 'Nov' }, { num: 12, name: 'Dec' }
-                    ].map((month) => (
-                      <div key={month.num} className="flex items-center space-x-2">
-                        <Checkbox 
-                          id={`edit-month-${month.num}`}
-                          checked={(bulkEditConfig.selectedMonths || []).includes(month.num)}
-                          onCheckedChange={(checked) => 
-                            setBulkEditConfig(prev => ({ 
-                              ...prev, 
-                              selectedMonths: checked 
-                                ? [...(prev.selectedMonths || []), month.num]
-                                : (prev.selectedMonths || []).filter(m => m !== month.num)
-                            }))
-                          }
-                        />
-                        <label htmlFor={`edit-month-${month.num}`} className="text-sm text-gray-700 dark:text-gray-300">
-                          {month.name}
-                        </label>
+                  <Select 
+                    value={bulkEditConfig.selectedMonths.length > 0 ? bulkEditConfig.selectedMonths.join(',') : ''} 
+                    onValueChange={(value) => {
+                      const months = value ? value.split(',').map(Number) : [];
+                      setBulkEditConfig(prev => ({ ...prev, selectedMonths: months }));
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select months">
+                        {bulkEditConfig.selectedMonths.length > 0 
+                          ? `${bulkEditConfig.selectedMonths.length} months selected`
+                          : 'Select months'
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            { num: 1, name: 'Jan' }, { num: 2, name: 'Feb' }, { num: 3, name: 'Mar' },
+                            { num: 4, name: 'Apr' }, { num: 5, name: 'May' }, { num: 6, name: 'Jun' },
+                            { num: 7, name: 'Jul' }, { num: 8, name: 'Aug' }, { num: 9, name: 'Sep' },
+                            { num: 10, name: 'Oct' }, { num: 11, name: 'Nov' }, { num: 12, name: 'Dec' }
+                          ].map((month) => (
+                            <div key={month.num} className="flex items-center space-x-2">
+                              <Checkbox 
+                                id={`edit-month-select-${month.num}`}
+                                checked={(bulkEditConfig.selectedMonths || []).includes(month.num)}
+                                onCheckedChange={(checked) => 
+                                  setBulkEditConfig(prev => ({ 
+                                    ...prev, 
+                                    selectedMonths: checked 
+                                      ? [...(prev.selectedMonths || []), month.num]
+                                      : (prev.selectedMonths || []).filter(m => m !== month.num)
+                                  }))
+                                }
+                              />
+                              <label htmlFor={`edit-month-select-${month.num}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                {month.name}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Day Selection - Multi-select Dropdown */}
@@ -2657,6 +2677,54 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              {/* Days Selection */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Days of Month
+                </label>
+                <Select 
+                  value={bulkEditConfig.selectedDays.length > 0 ? bulkEditConfig.selectedDays.join(',') : ''} 
+                  onValueChange={(value) => {
+                    const days = value ? value.split(',').map(Number) : [];
+                    setBulkEditConfig(prev => ({ ...prev, selectedDays: days }));
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select days">
+                      {bulkEditConfig.selectedDays.length > 0 
+                        ? `${bulkEditConfig.selectedDays.length} days selected`
+                        : 'Select days'
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <div className="p-2">
+                      <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+                        {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                          <div key={day} className="flex items-center space-x-2">
+                            <Checkbox 
+                              id={`edit-day-select-${day}`}
+                              checked={(bulkEditConfig.selectedDays || []).includes(day)}
+                              onCheckedChange={(checked) => 
+                                setBulkEditConfig(prev => ({ 
+                                  ...prev, 
+                                  selectedDays: checked 
+                                    ? [...(prev.selectedDays || []), day]
+                                    : (prev.selectedDays || []).filter(d => d !== day)
+                                }))
+                              }
+                            />
+                            <label htmlFor={`edit-day-select-${day}`} className="text-xs text-gray-700 dark:text-gray-300">
+                              {day}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Steps to Close Section */}
