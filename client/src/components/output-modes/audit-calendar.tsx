@@ -120,11 +120,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Bulk Edit State
   const [isBulkEditPanelOpen, setIsBulkEditPanelOpen] = useState(false);
   const [bulkEditConfig, setBulkEditConfig] = useState({
-    startDate: null as Date | null,
-    endDate: null as Date | null,
-    selectedEvents: [] as string[],
+    selectedTemplate: '',
+    selectedSupplier: '',
+    selectedItemCategory: '',
+    editItemEvents: false,
+    editSupplierEvents: false,
+    selectedYears: [] as number[],
+    selectedDays: [] as number[],
     selectedSteps: [] as string[],
-    eventsInRange: [] as CalendarAudit[]
+    supplierSearchTerm: ''
   });
   
   // Fetch suppliers from Arena API - always available for flyout
@@ -590,37 +594,69 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
-  // Handle bulk edit - close selected steps for selected events
+  // Handle bulk edit - close selected steps for matching events
   const handleBulkEdit = async () => {
-    if (bulkEditConfig.selectedEvents.length === 0 || bulkEditConfig.selectedSteps.length === 0) {
+    if (bulkEditConfig.selectedSteps.length === 0) {
+      alert('Please select at least one step to close.');
       return;
     }
     
     const results = [];
     const errors = [];
     
-    console.log('Starting bulk edit for', bulkEditConfig.selectedEvents.length, 'events');
+    console.log('Starting bulk edit with criteria:', bulkEditConfig);
     
-    // Process each selected event
-    for (const eventId of bulkEditConfig.selectedEvents) {
-      try {
-        const audit = audits.find(a => a.id === eventId);
-        if (!audit) {
-          errors.push(`Event ${eventId} not found`);
-          continue;
+    // Find events that match the selection criteria
+    const matchingEvents = audits.filter(audit => {
+      // Template filter
+      if (bulkEditConfig.selectedTemplate) {
+        const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
+        if (!qualityProcess || qualityProcess.template?.guid !== bulkEditConfig.selectedTemplate) {
+          return false;
         }
-        
+      }
+      
+      // Year filter
+      if (bulkEditConfig.selectedYears.length > 0) {
+        const auditYear = audit.dueDate.getFullYear();
+        if (!bulkEditConfig.selectedYears.includes(auditYear)) {
+          return false;
+        }
+      }
+      
+      // Day filter
+      if (bulkEditConfig.selectedDays.length > 0) {
+        const auditDay = audit.dueDate.getDate();
+        if (!bulkEditConfig.selectedDays.includes(auditDay)) {
+          return false;
+        }
+      }
+      
+      // TODO: Add item and supplier filtering logic when needed
+      
+      return true;
+    });
+    
+    console.log(`Found ${matchingEvents.length} events matching criteria`);
+    
+    if (matchingEvents.length === 0) {
+      alert('No events match the selected criteria.');
+      return;
+    }
+    
+    // Process each matching event
+    for (const audit of matchingEvents) {
+      try {
         // Find the quality process for this event
         const qualityProcess = qualityData?.results?.find((item: QualityProcess) => item.number === audit.id);
         if (!qualityProcess) {
-          errors.push(`Quality process not found for event ${eventId}`);
+          errors.push(`Quality process not found for event ${audit.id}`);
           continue;
         }
         
-        console.log(`Processing event ${eventId}, current step:`, qualityProcess.currentStep?.name);
+        console.log(`Processing event ${audit.id}, current step:`, qualityProcess.currentStep?.name);
         
-        // For now, we'll close the current step (like the existing close stage functionality)
-        // In a full implementation, you'd need to handle closing multiple specific steps
+        // Close the current step if it matches selected steps
         if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
           const response = await arenaPost('qualityprocesses/statuschanges', {
             qualityProcess: {
@@ -628,19 +664,19 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               step: qualityProcess.currentStep
             },
             complete: true,
-            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${eventId} via bulk edit.`
+            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${audit.id} via bulk edit.`
           });
           
-          console.log(`Successfully closed stage for ${eventId}:`, response);
+          console.log(`Successfully closed stage for ${audit.id}:`, response);
           results.push({
-            eventId,
+            eventId: audit.id,
             step: qualityProcess.currentStep.name,
             success: true
           });
         } else {
-          console.log(`Skipping ${eventId} - current step not in selected steps or no current step`);
+          console.log(`Skipping ${audit.id} - current step not in selected steps or no current step`);
           results.push({
-            eventId,
+            eventId: audit.id,
             step: qualityProcess.currentStep?.name || 'Unknown',
             success: false,
             reason: 'Current step not in selection or no current step'
@@ -648,8 +684,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
         
       } catch (error) {
-        console.error(`Error processing event ${eventId}:`, error);
-        errors.push(`Failed to process ${eventId}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        console.error(`Error processing event ${audit.id}:`, error);
+        errors.push(`Failed to process ${audit.id}: ${error instanceof Error ? error.message : 'Unknown error'}`);
       }
     }
     
@@ -658,7 +694,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Show results
     const successCount = results.filter(r => r.success).length;
-    const summary = `Bulk Edit Complete:\\n✅ ${successCount} events processed successfully\\n${errors.length > 0 ? `❌ ${errors.length} errors` : ''}`;
+    const summary = `Bulk Edit Complete:\\n✅ ${successCount} events processed successfully\\n❌ ${results.filter(r => !r.success).length} skipped (wrong step)\\n${errors.length > 0 ? `💥 ${errors.length} errors` : ''}`;
     
     console.log('Bulk edit results:', { results, errors });
     alert(summary);
@@ -668,11 +704,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     // Reset config
     setBulkEditConfig({
-      startDate: null,
-      endDate: null,
-      selectedEvents: [],
+      selectedTemplate: '',
+      selectedSupplier: '',
+      selectedItemCategory: '',
+      editItemEvents: false,
+      editSupplierEvents: false,
+      selectedYears: [],
+      selectedDays: [],
       selectedSteps: [],
-      eventsInRange: []
+      supplierSearchTerm: ''
     });
   };
 
@@ -2393,127 +2433,229 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </p>
             </div>
             
-            {/* Form Content - Matching bulk creation spacing */}
+            {/* Form Content - EXACT copy of bulk creation */}
             <div className="p-6 space-y-6">
-              {/* Date Range Selection */}
+              {/* Template Selection */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Date Range
+                  Quality Process Template *
                 </label>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">Start Date</label>
-                    <input
-                      type="date"
-                      className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-                      value={bulkEditConfig.startDate ? bulkEditConfig.startDate.toISOString().split('T')[0] : ''}
-                      onChange={(e) => {
-                        const date = e.target.value ? new Date(e.target.value) : null;
-                        setBulkEditConfig(prev => ({ ...prev, startDate: date }));
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">End Date</label>
-                    <input
-                      type="date"
-                      className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
-                      value={bulkEditConfig.endDate ? bulkEditConfig.endDate.toISOString().split('T')[0] : ''}
-                      onChange={(e) => {
-                        const date = e.target.value ? new Date(e.target.value) : null;
-                        setBulkEditConfig(prev => ({ ...prev, endDate: date }));
-                      }}
-                    />
+                <Select 
+                  value={bulkEditConfig.selectedTemplate || ''} 
+                  onValueChange={(value) => setBulkEditConfig(prev => ({ ...prev, selectedTemplate: value }))}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a template" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {allTemplatesData?.results?.map((template: QualityTemplate) => (
+                      <SelectItem key={template.guid} value={template.guid}>
+                        {template.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Affected Items Section */}
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="editItemEvents"
+                    checked={bulkEditConfig.editItemEvents || false}
+                    onCheckedChange={(checked) => 
+                      setBulkEditConfig(prev => ({ ...prev, editItemEvents: !!checked }))
+                    }
+                  />
+                  <label htmlFor="editItemEvents" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Edit Item-Related Events
+                  </label>
+                </div>
+                
+                <div>
+                  <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Select Item Category
+                  </label>
+                  <div className="space-y-2">
+                    <Select 
+                      value={bulkEditConfig.selectedItemCategory || ''} 
+                      onValueChange={(value) => setBulkEditConfig(prev => ({ ...prev, selectedItemCategory: value }))}
+                      disabled={!bulkEditConfig.editItemEvents}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a category" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableCategories.map((category: any) => (
+                          <SelectItem key={category.guid} value={category.guid}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {bulkEditConfig.selectedItemCategory && (
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        {availableItems.length} items available in this category
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
-              
-              {/* Events Selection Section */}
-              {bulkEditConfig.startDate && bulkEditConfig.endDate && (
+
+              {/* Affected Suppliers Section */}
+              <div className="space-y-3">
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="editSupplierEvents"
+                    checked={bulkEditConfig.editSupplierEvents || false}
+                    onCheckedChange={(checked) => 
+                      setBulkEditConfig(prev => ({ ...prev, editSupplierEvents: !!checked }))
+                    }
+                  />
+                  <label htmlFor="editSupplierEvents" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Edit Supplier-Related Events
+                  </label>
+                </div>
+                
+                <div>
+                  <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Select Supplier
+                  </label>
+                  <div className="space-y-2">
+                    <Input
+                      placeholder="Type to search suppliers..."
+                      value={bulkEditConfig.supplierSearchTerm || ''}
+                      onChange={(e) => setBulkEditConfig(prev => ({ ...prev, supplierSearchTerm: e.target.value }))}
+                      disabled={!bulkEditConfig.editSupplierEvents}
+                      className="text-sm"
+                    />
+                    <Select 
+                      value={bulkEditConfig.selectedSupplier || ''} 
+                      onValueChange={(value) => setBulkEditConfig(prev => ({ ...prev, selectedSupplier: value }))}
+                      disabled={!bulkEditConfig.editSupplierEvents}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a supplier" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {suppliers
+                          .filter(supplier => 
+                            (bulkEditConfig.supplierSearchTerm || '') === '' || 
+                            supplier.name.toLowerCase().includes((bulkEditConfig.supplierSearchTerm || '').toLowerCase())
+                          )
+                          .map((supplier) => (
+                            <SelectItem key={supplier.guid} value={supplier.guid}>
+                              {supplier.name}
+                            </SelectItem>
+                          ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Year and Day Selection */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Year Selection */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Select Events to Edit
+                    Year
                   </label>
-                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    {audits.filter(audit => {
-                      const auditDate = audit.dueDate;
-                      return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
-                    }).length} events found in date range
+                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+                    {(() => {
+                      const currentYear = new Date().getFullYear();
+                      const years = [];
+                      for (let i = currentYear - 2; i <= currentYear + 3; i++) {
+                        years.push(i);
+                      }
+                      return years.map((year) => (
+                        <div key={year} className="flex items-center space-x-2">
+                          <Checkbox 
+                            id={`edit-year-${year}`}
+                            checked={(bulkEditConfig.selectedYears || []).includes(year)}
+                            onCheckedChange={(checked) => 
+                              setBulkEditConfig(prev => ({ 
+                                ...prev, 
+                                selectedYears: checked 
+                                  ? [...(prev.selectedYears || []), year]
+                                  : (prev.selectedYears || []).filter(y => y !== year)
+                              }))
+                            }
+                          />
+                          <label htmlFor={`edit-year-${year}`} className="text-sm text-gray-700 dark:text-gray-300">
+                            {year}
+                          </label>
+                        </div>
+                      ));
+                    })()}
                   </div>
-                  <div className="max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-600 rounded-md">
-                    {audits.filter(audit => {
-                      const auditDate = audit.dueDate;
-                      return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
-                    }).map(audit => (
-                      <div
-                        key={audit.id}
-                        className="flex items-center space-x-2 p-3 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
-                      >
-                        <Checkbox
-                          id={`event-${audit.id}`}
-                          checked={bulkEditConfig.selectedEvents.includes(audit.id)}
-                          onCheckedChange={(checked) => {
-                            setBulkEditConfig(prev => ({
-                              ...prev,
-                              selectedEvents: checked
-                                ? [...prev.selectedEvents, audit.id]
-                                : prev.selectedEvents.filter(id => id !== audit.id)
-                            }));
-                          }}
+                </div>
+
+                {/* Day Selection */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Days of Month (1-28)
+                  </label>
+                  <div className="grid grid-cols-4 gap-2 max-h-32 overflow-y-auto">
+                    {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                      <div key={day} className="flex items-center space-x-2">
+                        <Checkbox 
+                          id={`edit-day-${day}`}
+                          checked={(bulkEditConfig.selectedDays || []).includes(day)}
+                          onCheckedChange={(checked) => 
+                            setBulkEditConfig(prev => ({ 
+                              ...prev, 
+                              selectedDays: checked 
+                                ? [...(prev.selectedDays || []), day]
+                                : (prev.selectedDays || []).filter(d => d !== day)
+                            }))
+                          }
                         />
-                        <label htmlFor={`event-${audit.id}`} className="flex-1 text-sm cursor-pointer">
-                          <div className="font-medium text-gray-900 dark:text-gray-100">{audit.id}</div>
-                          {audit.currentStep && (
-                            <div className="text-xs text-blue-600 dark:text-blue-400">{audit.currentStep}</div>
-                          )}
-                          <div className="text-xs text-gray-500 dark:text-gray-400">
-                            {format(audit.dueDate, 'MMM d')} • {audit.assignedTo}
-                          </div>
+                        <label htmlFor={`edit-day-${day}`} className="text-sm text-gray-700 dark:text-gray-300">
+                          {day}
                         </label>
                       </div>
                     ))}
                   </div>
                 </div>
-              )}
-              
+              </div>
+
               {/* Steps to Close Section */}
-              {bulkEditConfig.selectedEvents.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Steps to Close
-                  </label>
-                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Select which steps to complete for the selected events
-                  </div>
-                  <div className="space-y-3">
-                    {[
-                      { name: 'Initiate', description: 'Initial step to start the process' },
-                      { name: 'Assigned', description: 'Assignment of responsible party' },
-                      { name: 'Investigation', description: 'Investigation phase' },
-                      { name: 'Review', description: 'Review and evaluation' },
-                      { name: 'Approval', description: 'Final approval step' }
-                    ].map(step => (
-                      <div key={step.name} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`step-${step.name}`}
-                          checked={bulkEditConfig.selectedSteps.includes(step.name)}
-                          onCheckedChange={(checked) => {
-                            setBulkEditConfig(prev => ({
-                              ...prev,
-                              selectedSteps: checked
-                                ? [...prev.selectedSteps, step.name]
-                                : prev.selectedSteps.filter(s => s !== step.name)
-                            }));
-                          }}
-                        />
-                        <label htmlFor={`step-${step.name}`} className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
-                          {step.name}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Steps to Close
+                </label>
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                  Select which steps to complete for matching events
                 </div>
-              )}
+                <div className="space-y-3">
+                  {[
+                    { name: 'Initiate', description: 'Initial step to start the process' },
+                    { name: 'Assigned', description: 'Assignment of responsible party' },
+                    { name: 'Investigation', description: 'Investigation phase' },
+                    { name: 'Review', description: 'Review and evaluation' },
+                    { name: 'Approval', description: 'Final approval step' }
+                  ].map(step => (
+                    <div key={step.name} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={`edit-step-${step.name}`}
+                        checked={(bulkEditConfig.selectedSteps || []).includes(step.name)}
+                        onCheckedChange={(checked) => {
+                          setBulkEditConfig(prev => ({
+                            ...prev,
+                            selectedSteps: checked
+                              ? [...(prev.selectedSteps || []), step.name]
+                              : (prev.selectedSteps || []).filter(s => s !== step.name)
+                          }));
+                        }}
+                      />
+                      <label htmlFor={`edit-step-${step.name}`} className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                        {step.name}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
             
             {/* Footer Actions - Matching bulk creation exactly */}
