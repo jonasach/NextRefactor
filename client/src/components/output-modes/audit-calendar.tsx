@@ -680,10 +680,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         return true;
       }) || [];
       
+      // Debug: Show current step names before processing
+      console.log(`Found ${currentMatchingEvents.length} events for step iteration. Current steps:`, 
+        currentMatchingEvents.map(qp => `${qp.number}: ${qp.currentStep?.name}`));
+      console.log(`Looking for events currently at step: "${targetStepName}"`);
+      
       // Process each matching quality process for this step
       for (const qualityProcess of currentMatchingEvents) {
         try {
-          console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
+          console.log(`Processing event ${qualityProcess.number}, current step: "${qualityProcess.currentStep?.name}", target: "${targetStepName}"`);
           
           // Close the current step if it matches the target step
           if (qualityProcess.currentStep && qualityProcess.currentStep.name === targetStepName) {
