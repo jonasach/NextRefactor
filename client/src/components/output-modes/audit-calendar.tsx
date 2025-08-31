@@ -2375,8 +2375,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             onClick={() => setIsBulkEditPanelOpen(false)}
           />
           
-          {/* Flyout Panel */}
-          <div className="fixed top-0 right-0 h-full w-[600px] bg-white dark:bg-gray-900 shadow-2xl z-50 transform transition-transform duration-300 ease-in-out flex flex-col border-l border-orange-200 dark:border-gray-600">
+          {/* Flyout Panel - Matching bulk creation exactly */}
+          <div className="fixed top-0 right-0 h-full w-96 bg-white dark:bg-gray-900 shadow-2xl z-50 border-l border-orange-200 dark:border-gray-600 overflow-y-auto">
             {/* Header */}
             <div className="px-6 py-4 border-b border-orange-100 dark:border-gray-600 bg-orange-50 dark:bg-gray-800">
               <div className="flex items-center justify-between">
@@ -2385,7 +2385,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   onClick={() => setIsBulkEditPanelOpen(false)}
                   className="p-1 hover:bg-orange-100 dark:hover:bg-gray-700 rounded transition-colors"
                 >
-                  <X className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <X className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                 </button>
               </div>
               <p className="text-sm text-orange-600 dark:text-orange-400 mt-1">
@@ -2393,14 +2393,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </p>
             </div>
             
-            {/* Content */}
-            <div className="flex-1 overflow-y-auto p-6">
+            {/* Form Content - Matching bulk creation spacing */}
+            <div className="p-6 space-y-6">
               {/* Date Range Selection */}
-              <div className="mb-6">
-                <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">Date Range</h4>
-                <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Date Range
+                </label>
+                <div className="space-y-3">
                   <div>
-                    <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">Start Date</label>
+                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">Start Date</label>
                     <input
                       type="date"
                       className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
@@ -2412,7 +2414,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-600 dark:text-gray-400 mb-1 block">End Date</label>
+                    <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">End Date</label>
                     <input
                       type="date"
                       className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
@@ -2426,28 +2428,29 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </div>
               </div>
               
-              {/* Events in Range */}
+              {/* Events Selection Section */}
               {bulkEditConfig.startDate && bulkEditConfig.endDate && (
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
-                    Events in Selected Range
-                    <span className="ml-2 text-xs text-gray-500">
-                      ({audits.filter(audit => {
-                        const auditDate = audit.dueDate;
-                        return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
-                      }).length} events)
-                    </span>
-                  </h4>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Select Events to Edit
+                  </label>
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    {audits.filter(audit => {
+                      const auditDate = audit.dueDate;
+                      return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
+                    }).length} events found in date range
+                  </div>
                   <div className="max-h-48 overflow-y-auto border border-gray-200 dark:border-gray-600 rounded-md">
                     {audits.filter(audit => {
                       const auditDate = audit.dueDate;
                       return auditDate >= bulkEditConfig.startDate! && auditDate <= bulkEditConfig.endDate!;
                     }).map(audit => (
-                      <label
+                      <div
                         key={audit.id}
-                        className="flex items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-800 border-b border-gray-100 dark:border-gray-700 cursor-pointer"
+                        className="flex items-center space-x-2 p-3 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800"
                       >
                         <Checkbox
+                          id={`event-${audit.id}`}
                           checked={bulkEditConfig.selectedEvents.includes(audit.id)}
                           onCheckedChange={(checked) => {
                             setBulkEditConfig(prev => ({
@@ -2457,44 +2460,32 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                 : prev.selectedEvents.filter(id => id !== audit.id)
                             }));
                           }}
-                          className="mr-3"
                         />
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium text-sm text-gray-900 dark:text-gray-100">{audit.id}</span>
-                            <Badge className={`text-xs ${
-                              audit.status === 'overdue' ? 'bg-red-100 text-red-700' :
-                              audit.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-                              audit.status === 'completed' ? 'bg-green-100 text-green-700' :
-                              'bg-gray-100 text-gray-700'
-                            }`}>
-                              {audit.status.replace('-', ' ')}
-                            </Badge>
-                          </div>
+                        <label htmlFor={`event-${audit.id}`} className="flex-1 text-sm cursor-pointer">
+                          <div className="font-medium text-gray-900 dark:text-gray-100">{audit.id}</div>
                           {audit.currentStep && (
-                            <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">{audit.currentStep}</div>
+                            <div className="text-xs text-blue-600 dark:text-blue-400">{audit.currentStep}</div>
                           )}
                           <div className="text-xs text-gray-500 dark:text-gray-400">
-                            Due: {format(audit.dueDate, 'MMM d, yyyy')} • {audit.assignedTo}
+                            {format(audit.dueDate, 'MMM d')} • {audit.assignedTo}
                           </div>
-                        </div>
-                      </label>
+                        </label>
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
               
-              {/* Step Selection */}
+              {/* Steps to Close Section */}
               {bulkEditConfig.selectedEvents.length > 0 && (
-                <div className="mb-6">
-                  <h4 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Steps to Close
-                    <span className="ml-2 text-xs text-gray-500">
-                      (Select which steps to complete for selected events)
-                    </span>
-                  </h4>
-                  <div className="space-y-2">
-                    {/* Common process steps - these would ideally come from Arena API */}
+                  </label>
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
+                    Select which steps to complete for the selected events
+                  </div>
+                  <div className="space-y-3">
                     {[
                       { name: 'Initiate', description: 'Initial step to start the process' },
                       { name: 'Assigned', description: 'Assignment of responsible party' },
@@ -2502,11 +2493,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       { name: 'Review', description: 'Review and evaluation' },
                       { name: 'Approval', description: 'Final approval step' }
                     ].map(step => (
-                      <label
-                        key={step.name}
-                        className="flex items-start p-3 border border-gray-200 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
-                      >
+                      <div key={step.name} className="flex items-center space-x-2">
                         <Checkbox
+                          id={`step-${step.name}`}
                           checked={bulkEditConfig.selectedSteps.includes(step.name)}
                           onCheckedChange={(checked) => {
                             setBulkEditConfig(prev => ({
@@ -2516,20 +2505,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                 : prev.selectedSteps.filter(s => s !== step.name)
                             }));
                           }}
-                          className="mr-3 mt-1"
                         />
-                        <div>
-                          <div className="font-medium text-sm text-gray-900 dark:text-gray-100">{step.name}</div>
-                          <div className="text-xs text-gray-500 dark:text-gray-400">{step.description}</div>
-                        </div>
-                      </label>
+                        <label htmlFor={`step-${step.name}`} className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">
+                          {step.name}
+                        </label>
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
             </div>
             
-            {/* Footer */}
+            {/* Footer Actions - Matching bulk creation exactly */}
             <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-600">
               <div className="flex gap-3">
                 <Button
@@ -2544,7 +2531,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   disabled={bulkEditConfig.selectedEvents.length === 0 || bulkEditConfig.selectedSteps.length === 0}
                   className="flex-1 bg-orange-600 hover:bg-orange-700"
                 >
-                  Apply Changes ({bulkEditConfig.selectedEvents.length} events)
+                  Apply Changes
                 </Button>
               </div>
             </div>
