@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText, Settings } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
@@ -746,9 +747,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         // Update Step 1 attributes if any are configured
         if (createdEvent?.guid && createdEvent.currentStep?.guid) {
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
-            .filter(([_, config]) => config.value.trim() !== '')
+            .filter(([_, config]) => config.value.trim() !== '' || config.random)
             .reduce((acc, [attrGuid, config]) => {
-              acc[attrGuid] = config.value;
+              // Use random value if checkbox is checked, otherwise use the entered value
+              if (config.random) {
+                const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
+                acc[attrGuid] = generateRandomStepValue(attribute);
+              } else {
+                acc[attrGuid] = config.value;
+              }
               return acc;
             }, {} as Record<string, string>);
           
@@ -1080,9 +1087,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         // Update Step 1 attributes if any are configured
         if (createdEvent?.guid && createdEvent.currentStep?.guid) {
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
-            .filter(([_, config]) => config.value.trim() !== '')
+            .filter(([_, config]) => config.value.trim() !== '' || config.random)
             .reduce((acc, [attrGuid, config]) => {
-              acc[attrGuid] = config.value;
+              // Use random value if checkbox is checked, otherwise use the entered value
+              if (config.random) {
+                const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
+                acc[attrGuid] = generateRandomStepValue(attribute);
+              } else {
+                acc[attrGuid] = config.value;
+              }
               return acc;
             }, {} as Record<string, string>);
           
@@ -2230,68 +2243,78 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                     Step 1 Attributes
                   </label>
-                  <div className="space-y-3">
+                  <div className="space-y-4">
                     {stepAttributes.map((attr: any) => (
-                      <div key={attr.guid} className="flex items-center space-x-2">
-                        <div className="flex-1">
-                          <label className="block text-sm text-gray-600 dark:text-gray-400 mb-1">
-                            {attr.name}
-                          </label>
-                          {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
-                            <Select 
-                              value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''} 
-                              onValueChange={(value) => setBulkCreationConfig(prev => ({ 
-                                ...prev, 
-                                stepAttributeValues: { 
-                                  ...prev.stepAttributeValues, 
-                                  [attr.guid]: { value, random: false } 
-                                } 
-                              }))}
-                            >
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder={`Select ${attr.name.toLowerCase()}`} />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {attr.possibleValues?.map((option: string) => (
-                                  <SelectItem key={option} value={option}>
-                                    {option}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          ) : (
-                            <Input
-                              placeholder={`Enter ${attr.name.toLowerCase()}`}
-                              value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''}
-                              onChange={(e) => setBulkCreationConfig(prev => ({ 
-                                ...prev, 
-                                stepAttributeValues: { 
-                                  ...prev.stepAttributeValues, 
-                                  [attr.guid]: { value: e.target.value, random: false } 
-                                } 
-                              }))}
-                              className="text-sm"
-                            />
+                      <div key={attr.guid}>
+                        <div className="flex items-center justify-between mb-2">
+                          <Label className="text-xs font-medium text-gray-600">{attr.name}</Label>
+                          {attr.fieldType !== 'BOOLEAN' && (
+                            <div className="flex items-center space-x-2">
+                              <Checkbox
+                                id={`random-${attr.guid}`}
+                                checked={bulkCreationConfig.stepAttributeValues[attr.guid]?.random || false}
+                                onCheckedChange={(checked) => 
+                                  setBulkCreationConfig(prev => ({
+                                    ...prev,
+                                    stepAttributeValues: {
+                                      ...prev.stepAttributeValues,
+                                      [attr.guid]: {
+                                        ...prev.stepAttributeValues[attr.guid],
+                                        random: !!checked
+                                      }
+                                    }
+                                  }))
+                                }
+                              />
+                              <Label htmlFor={`random-${attr.guid}`} className="text-xs text-gray-500">Random</Label>
+                            </div>
                           )}
                         </div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            const randomValue = generateRandomStepValue(attr);
-                            setBulkCreationConfig(prev => ({ 
+                        
+                        {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
+                          <Select 
+                            value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''} 
+                            onValueChange={(value) => setBulkCreationConfig(prev => ({ 
                               ...prev, 
                               stepAttributeValues: { 
                                 ...prev.stepAttributeValues, 
-                                [attr.guid]: { value: randomValue, random: true } 
+                                [attr.guid]: { 
+                                  ...prev.stepAttributeValues[attr.guid],
+                                  value, 
+                                  random: false 
+                                } 
                               } 
-                            }));
-                          }}
-                          className="text-xs"
-                        >
-                          Random
-                        </Button>
+                            }))}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder={`Select ${attr.name.toLowerCase()}`} />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {attr.possibleValues?.map((option: string) => (
+                                <SelectItem key={option} value={option}>
+                                  {option}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <Input
+                            placeholder={`Enter ${attr.name.toLowerCase()}`}
+                            value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''}
+                            onChange={(e) => setBulkCreationConfig(prev => ({ 
+                              ...prev, 
+                              stepAttributeValues: { 
+                                ...prev.stepAttributeValues, 
+                                [attr.guid]: { 
+                                  ...prev.stepAttributeValues[attr.guid],
+                                  value: e.target.value, 
+                                  random: false 
+                                } 
+                              } 
+                            }))}
+                            className="text-sm"
+                          />
+                        )}
                       </div>
                     ))}
                   </div>
