@@ -88,7 +88,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const [bulkCreationConfig, setBulkCreationConfig] = useState({
     selectedTemplate: '',
     selectedSupplier: '',
-    selectedItem: '',
+    selectedItemCategory: '',
     createSupplierEvents: false,
     createItemEvents: false,
     dayOfMonth: 15, // Default to mid-month
@@ -108,8 +108,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       december: false
     },
     // Type-ahead search states
-    supplierSearchTerm: '',
-    itemSearchTerm: ''
+    supplierSearchTerm: ''
   });
   
   // Supplier selection state
@@ -214,19 +213,33 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: !!templateGuid, // Only fetch when Event Calendar is selected
   });
 
-  // Fetch items list for affected items - always available for flyout
-  const { data: itemsData } = useQuery({
-    queryKey: ['/api/arena/items'],
-    queryFn: () => arenaGet('items?limit=200&criteria=%5B%20%5B%20%7B%22attribute%22%3A%20%22number%22%2C%22value%22%3A%20%22PN%22%2C%22operator%22%3A%20%22STARTS_WITH%22%7D%20%5D%20%5D'),
+  // Fetch item categories for bulk creation dropdown
+  const { data: itemCategoriesData } = useQuery({
+    queryKey: ['/api/arena/item-categories'],
+    queryFn: () => arenaGet('settings/items/categories'),
     staleTime: 10 * 60 * 1000, // 10 minutes
     enabled: true, // Always fetch for flyout dropdown
+  });
+
+  // Fetch items from selected category
+  const { data: categoryItemsData } = useQuery({
+    queryKey: ['/api/arena/category-items', bulkCreationConfig.selectedItemCategory],
+    queryFn: () => {
+      if (!bulkCreationConfig.selectedItemCategory) return null;
+      return arenaGet(`items?limit=400&category.guid=${bulkCreationConfig.selectedItemCategory}&responseview=full`);
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!bulkCreationConfig.selectedItemCategory,
   });
 
   // Get array of valid user GUIDs for random assignment
   const availableOwners = usersData?.results?.map((user: any) => user.guid) || [];
   
-  // Get array of available items for affected items
-  const availableItems = itemsData?.results || [];
+  // Get array of available items from selected category
+  const availableItems = categoryItemsData?.results || [];
+  
+  // Get array of available item categories
+  const availableCategories = itemCategoriesData?.results || [];
 
   // Fetch steps data for the selected quality process
   const selectedQualityProcess = getSelectedQualityProcess();
@@ -536,13 +549,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         let eventDescription = '';
         let affectedEntity = null;
         
-        // Priority: If items are selected, create item event
-        if (bulkCreationConfig.createItemEvents && bulkCreationConfig.selectedItem) {
-          const selectedItem = availableItems.find((item: any) => item.guid === bulkCreationConfig.selectedItem);
-          if (selectedItem) {
-            eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${selectedItem.name}`;
-            eventDescription = `Quality process for item ${selectedItem.number} (${selectedItem.name}) scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`;
-            affectedEntity = { affectedItem: selectedItem };
+        // Priority: If items are selected, create item event by randomly selecting from category
+        if (bulkCreationConfig.createItemEvents && bulkCreationConfig.selectedItemCategory && availableItems.length > 0) {
+          // Randomly select an item from the category
+          const randomItem = availableItems[Math.floor(Math.random() * availableItems.length)];
+          if (randomItem) {
+            eventName = `${selectedTemplate.name}:${bulkCreationConfig.selectedYear}:${monthKey}:${bulkCreationConfig.dayOfMonth} of ${randomItem.name}`;
+            eventDescription = `Quality process for item ${randomItem.number} (${randomItem.name}) scheduled for ${format(eventDate, 'MMMM d, yyyy')}.`;
+            affectedEntity = { affectedItem: randomItem };
           }
         }
         // Otherwise, if suppliers are selected, create supplier event
@@ -609,7 +623,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           const stepGuid = createdEvent.currentStep?.guid;
           if (stepGuid) {
             // Add affected item if this is an item event
-            if (event.affectedItem) {
+            if ('affectedItem' in event && event.affectedItem) {
               const itemPayloads = [
                 // Try 1: Based on API error message structure
                 { 
@@ -647,7 +661,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             }
             
             // Add affected supplier if this is a supplier event
-            if (event.affectedSupplier) {
+            if ('affectedSupplier' in event && event.affectedSupplier) {
               const supplierPayloads = [
                 // Try 1: Based on API error message structure
                 { 
@@ -1993,38 +2007,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 
                 <div>
                   <label className="block text-sm text-gray-600 dark:text-gray-400 mb-2">
-                    Select Item
+                    Select Item Category
                   </label>
                   <div className="space-y-2">
-                    <Input
-                      placeholder="Type to search items..."
-                      value={bulkCreationConfig.itemSearchTerm}
-                      onChange={(e) => setBulkCreationConfig(prev => ({ ...prev, itemSearchTerm: e.target.value }))}
-                      disabled={!bulkCreationConfig.createItemEvents}
-                      className="text-sm"
-                    />
                     <Select 
-                      value={bulkCreationConfig.selectedItem} 
-                      onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedItem: value }))}
+                      value={bulkCreationConfig.selectedItemCategory} 
+                      onValueChange={(value) => setBulkCreationConfig(prev => ({ ...prev, selectedItemCategory: value }))}
                       disabled={!bulkCreationConfig.createItemEvents}
                     >
                       <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select an item" />
+                        <SelectValue placeholder="Select a category" />
                       </SelectTrigger>
                       <SelectContent>
-                        {availableItems
-                          .filter((item: any) => 
-                            bulkCreationConfig.itemSearchTerm === '' || 
-                            item.number.toLowerCase().includes(bulkCreationConfig.itemSearchTerm.toLowerCase()) ||
-                            item.name.toLowerCase().includes(bulkCreationConfig.itemSearchTerm.toLowerCase())
-                          )
-                          .map((item: any) => (
-                            <SelectItem key={item.guid} value={item.guid}>
-                              {item.number} - {item.name}
-                            </SelectItem>
-                          ))}
+                        {availableCategories.map((category: any) => (
+                          <SelectItem key={category.guid} value={category.guid}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
+                    {bulkCreationConfig.selectedItemCategory && (
+                      <div className="text-xs text-gray-500 dark:text-gray-400">
+                        {availableItems.length} items available in this category
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
