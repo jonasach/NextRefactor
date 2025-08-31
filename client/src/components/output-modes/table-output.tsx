@@ -425,19 +425,9 @@ export function TableOutput() {
           endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
-          // For Equipment: Always fetch with attributes, then filter on frontend if needed
-          const criteria = JSON.stringify([
-            [
-              {
-                "attribute": "category.guid",
-                "value": "4M6PUHJ75AT3M5HMZYH7",
-                "operator": "IS_EQUAL_TO"
-              }
-            ]
-          ]);
-          const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&criteria=${encodedCriteria}`;
-          console.log('TableOutput: Fetching all equipment with attributes - endpoint:', endpoint);
+          // For Equipment: Fetch ALL equipment items with attributes (no criteria)
+          endpoint = `items?limit=400&includeEmptyAdditionalAttributes=true&category.guid=4M6PUHJ75AT3M5HMZYH7`;
+          console.log('TableOutput: Fetching ALL equipment with attributes - simplified endpoint:', endpoint);
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
           // For Items: use complex criteria format
