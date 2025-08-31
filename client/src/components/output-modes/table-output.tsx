@@ -765,7 +765,7 @@ export function TableOutput() {
                         className="flex items-center gap-1 hover:text-blue-600 transition-colors"
                         data-testid="sort-format"
                       >
-                        Type
+                        {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' ? 'Equipment Type' : 'Type'}
                         {getSortIcon('name')}
                       </button>
                     </TableHead>
@@ -844,9 +844,21 @@ export function TableOutput() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                          {(item as any).format?.toUpperCase() || 'FILE'}
-                        </div>
+                        {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' ? (
+                          <div className="text-sm text-muted-foreground max-w-[150px] truncate">
+                            {(() => {
+                              // Get Equipment Type from additional attributes
+                              const equipmentTypeAttr = (item as any).additionalAttributes?.find(
+                                (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV'
+                              );
+                              return equipmentTypeAttr?.value || 'N/A';
+                            })()}
+                          </div>
+                        ) : (
+                          <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            {(item as any).format?.toUpperCase() || 'FILE'}
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
                         <div className="text-sm text-muted-foreground max-w-[200px] truncate">
