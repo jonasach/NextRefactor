@@ -150,17 +150,6 @@ export function TableOutput() {
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch category details to get number format
-  const { data: categoryDetails } = useQuery({
-    queryKey: ['arena-category-details', bulkCreationConfig.selectedCategoryGuid],
-    queryFn: async () => {
-      if (!bulkCreationConfig.selectedCategoryGuid) return null;
-      const response = await arenaGet(`settings/items/categories/${bulkCreationConfig.selectedCategoryGuid}`);
-      return response;
-    },
-    enabled: !!arenaSessionId && !!bulkCreationConfig.selectedCategoryGuid,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
 
   // Random value generation functions
   const generateRandomValue = (attr: any, exampleValue?: string): string => {
@@ -277,12 +266,10 @@ export function TableOutput() {
           categoryGuid: bulkCreationConfig.selectedCategoryGuid,
           attributes: itemAttributes,
           attributeGuidMap,
-          numberFormat: categoryDetails?.numberFormat || null
         });
       }
       
       console.log('Items to create:', itemsToCreate);
-      console.log('Category details with number format:', categoryDetails);
       
       // Send bulk creation request
       const response = await fetch('/api/arena/bulk-create-items', {

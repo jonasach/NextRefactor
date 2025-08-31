@@ -319,7 +319,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const item = items[i];
         try {
           console.log(`Creating item ${i + 1}/${items.length}:`, item);
-          console.log('Number format being sent:', JSON.stringify(item.numberFormat, null, 2));
           
           // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
@@ -342,9 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const requestBody = {
             category: { guid: item.categoryGuid },
             ...standardFields,
-            ...(additionalAttributes.length > 0 && { additionalAttributes }),
-            // Add number format if provided
-            ...(item.numberFormat && { numberFormat: item.numberFormat })
+            ...(additionalAttributes.length > 0 && { additionalAttributes })
           };
           
           console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));
