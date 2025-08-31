@@ -1723,7 +1723,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 <div className="text-xs">{format(day, 'EEE')}</div>
                 <div className="text-lg font-semibold">{format(day, 'd')}</div>
               </div>
-              <div className="p-2 min-h-[300px] lg:min-h-[400px] xl:min-h-[500px] space-y-1">
+              <div className="p-2 h-[300px] lg:h-[400px] xl:h-[500px] space-y-1 overflow-hidden">
                 {dayAudits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-2">
                     {dayAudits.map(audit => (
