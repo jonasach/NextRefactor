@@ -129,6 +129,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     selectedMonths: [] as number[],
     selectedDays: [] as number[],
     selectedSteps: [] as string[],
+    closeEvent: false,
     supplierSearchTerm: ''
   });
   
@@ -597,8 +598,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Handle bulk edit - close selected steps for matching events
   const handleBulkEdit = async () => {
-    if (bulkEditConfig.selectedSteps.length === 0) {
-      alert('Please select at least one step to close.');
+    if (bulkEditConfig.selectedSteps.length === 0 && !bulkEditConfig.closeEvent) {
+      alert('Please select at least one step to close or choose "Close Event".');
       return;
     }
     
@@ -649,47 +650,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
-    // Process multiple steps sequentially - advance events through all selected steps
-    const allEvents = [...matchingEvents]; // Work with a copy
-    
-    for (let stepIndex = 0; stepIndex < bulkEditConfig.selectedSteps.length; stepIndex++) {
-      const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
-      console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
+    // Handle Close Event option (complete entire process)
+    if (bulkEditConfig.closeEvent) {
+      console.log(`\n--- Closing ${matchingEvents.length} events entirely ---`);
       
-      // Find events currently at this step
-      const eventsAtCurrentStep = allEvents.filter(qp => 
-        qp.currentStep && qp.currentStep.name === targetStepName
-      );
-      
-      console.log(`Found ${eventsAtCurrentStep.length} events currently at step "${targetStepName}"`);
-      
-      // Process each event at this step
-      for (const qualityProcess of eventsAtCurrentStep) {
+      for (const qualityProcess of matchingEvents) {
         try {
-          console.log(`Processing event ${qualityProcess.number} at step "${targetStepName}"`);
+          console.log(`Closing entire event ${qualityProcess.number}`);
           
           const response = await arenaPost('qualityprocesses/statuschanges', {
             qualityProcess: {
-              guid: qualityProcess.guid,
-              step: {
-                guid: qualityProcess.currentStep.guid
-              }
+              guid: qualityProcess.guid
             },
             complete: true,
-            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit (step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}).`
+            comment: `${qualityProcess.number} has been resolved via bulk close.`
           });
           
-          console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
-          
-          // Update the event's current step in our local copy for next iteration
-          if (response.qualityProcess && response.qualityProcess.currentStep) {
-            qualityProcess.currentStep = response.qualityProcess.currentStep;
-          }
+          console.log(`Successfully closed entire event ${qualityProcess.number}:`, response);
           
           results.push({
             eventId: qualityProcess.number,
-            step: targetStepName,
-            stepIteration: stepIndex + 1,
+            step: 'Complete Event',
+            stepIteration: 1,
             success: true
           });
           
@@ -697,15 +679,69 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           await new Promise(resolve => setTimeout(resolve, 200));
           
         } catch (error) {
-          console.error(`Error processing event ${qualityProcess.number} for step ${targetStepName}:`, error);
-          errors.push(`Failed to process ${qualityProcess.number} at step ${targetStepName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          console.error(`Error closing event ${qualityProcess.number}:`, error);
+          errors.push(`Failed to close ${qualityProcess.number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
       }
+    } else {
+      // Process multiple steps sequentially - advance events through all selected steps
+      const allEvents = [...matchingEvents]; // Work with a copy
       
-      // Pause between step iterations to allow Arena to process
-      if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
-        console.log(`Waiting 2 seconds before processing next step...`);
-        await new Promise(resolve => setTimeout(resolve, 2000));
+      for (let stepIndex = 0; stepIndex < bulkEditConfig.selectedSteps.length; stepIndex++) {
+        const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
+        console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
+        
+        // Find events currently at this step
+        const eventsAtCurrentStep = allEvents.filter(qp => 
+          qp.currentStep && qp.currentStep.name === targetStepName
+        );
+        
+        console.log(`Found ${eventsAtCurrentStep.length} events currently at step "${targetStepName}"`);
+        
+        // Process each event at this step
+        for (const qualityProcess of eventsAtCurrentStep) {
+          try {
+            console.log(`Processing event ${qualityProcess.number} at step "${targetStepName}"`);
+            
+            const response = await arenaPost('qualityprocesses/statuschanges', {
+              qualityProcess: {
+                guid: qualityProcess.guid,
+                step: {
+                  guid: qualityProcess.currentStep.guid
+                }
+              },
+              complete: true,
+              comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit (step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}).`
+            });
+            
+            console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
+            
+            // Update the event's current step in our local copy for next iteration
+            if (response.qualityProcess && response.qualityProcess.currentStep) {
+              qualityProcess.currentStep = response.qualityProcess.currentStep;
+            }
+            
+            results.push({
+              eventId: qualityProcess.number,
+              step: targetStepName,
+              stepIteration: stepIndex + 1,
+              success: true
+            });
+            
+            // Small delay between requests
+            await new Promise(resolve => setTimeout(resolve, 200));
+            
+          } catch (error) {
+            console.error(`Error processing event ${qualityProcess.number} for step ${targetStepName}:`, error);
+            errors.push(`Failed to process ${qualityProcess.number} at step ${targetStepName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+          }
+        }
+        
+        // Pause between step iterations to allow Arena to process
+        if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
+          console.log(`Waiting 2 seconds before processing next step...`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
       }
     }
     
@@ -732,6 +768,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       selectedMonths: [],
       selectedDays: [],
       selectedSteps: [],
+      closeEvent: false,
       supplierSearchTerm: ''
     });
   };
@@ -2787,6 +2824,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       </label>
                     </div>
                   ))}
+                </div>
+                
+                {/* Close Event Option */}
+                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="close-event"
+                      checked={bulkEditConfig.closeEvent}
+                      onCheckedChange={(checked) => {
+                        setBulkEditConfig(prev => ({
+                          ...prev,
+                          closeEvent: !!checked
+                        }));
+                      }}
+                    />
+                    <label htmlFor="close-event" className="text-sm font-medium text-red-700 dark:text-red-400 cursor-pointer">
+                      Close Event (Complete entire process)
+                    </label>
+                  </div>
+                  <div className="text-xs text-red-600 dark:text-red-400 mt-1 ml-6">
+                    This will fully close and complete the entire event
+                  </div>
                 </div>
               </div>
             </div>
