@@ -123,6 +123,7 @@ export function TableOutput() {
   const isChangesMode = selectedItemWorld?.arenaEndPoint === 'settings/changes/categories';
   const isQualityMode = selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates';
   const isRequestsMode = selectedItemWorld?.arenaEndPoint === 'settings/requests/categories';
+  const isEquipmentMode = selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories';
 
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
@@ -158,6 +159,10 @@ export function TableOutput() {
           // For Quality: use template parameter format
           endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
+        } else if (selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories') {
+          // For Equipment: use simple parameter format
+          endpoint = `equipment?category.guid=${selectedGUID}`;
+          console.log('TableOutput: Fetching equipment for category:', selectedGUID);
         } else {
           // For Items: use complex criteria format
           const criteria = JSON.stringify([
@@ -187,7 +192,8 @@ export function TableOutput() {
       selectedItemWorld?.arenaEndPoint === 'settings/changes/categories' ||
       selectedItemWorld?.arenaEndPoint === 'settings/requests/categories' ||
       selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories') ||
-      selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates'
+      selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates' ||
+      selectedItemWorld?.arenaEndPoint === 'settings/equipment/categories'
     ),
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -212,6 +218,8 @@ export function TableOutput() {
           endpoint = `requests/${selectedItemGuid}`;
         } else if (isFilesMode) {
           endpoint = `files/${selectedItemGuid}`;
+        } else if (isEquipmentMode) {
+          endpoint = `equipment/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;
         } else {
           // Default to items endpoint
           endpoint = `items/${selectedItemGuid}?includeEmptyAdditionalAttributes=true`;

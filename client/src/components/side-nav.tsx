@@ -13,7 +13,8 @@ import {
   FaGlobe,
   FaFolder,
   FaBoxes,
-  FaCalendarAlt
+  FaCalendarAlt,
+  FaCogs
 } from 'react-icons/fa';
 import { 
   MdInventory, 
@@ -68,7 +69,7 @@ const getIconWithColor = (iconName: string) => {
     'FcWorkflow': { icon: MdAccountTree, color: 'text-teal-600', bgColor: 'bg-teal-100' },
     'FcViewDetails': { icon: MdViewList, color: 'text-cyan-600', bgColor: 'bg-cyan-100' },
     'FcBusinessman': { icon: MdBusiness, color: 'text-green-600', bgColor: 'bg-green-100' },
-    'FcOrgUnit': { icon: MdSettings, color: 'text-gray-600', bgColor: 'bg-gray-100' },
+    'FcOrgUnit': { icon: FaCogs, color: 'text-blue-600', bgColor: 'bg-blue-100' },
     'FcSurvey': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
   };
   
@@ -119,7 +120,7 @@ export function SideNav() {
     console.log('SideNav: Clicked item:', item);
     
     // Special handling for Event Calendar - force correct endpoint
-    if (item.id === '7') {
+    if (item.id === '8') {
       const correctedItem = {
         ...item,
         label: 'Event Calendar',
@@ -233,7 +234,7 @@ export function SideNav() {
             </CollapsibleTrigger>
             <CollapsibleContent className="space-y-1">
               {item.children?.map(childId => {
-                const child = menuItems.find(menuItem => menuItem.id === childId);
+                const child = menuItems.find(menuItem => menuItem.id === String(childId));
                 return child ? renderMenuItem(child, level + 1) : null;
               })}
             </CollapsibleContent>

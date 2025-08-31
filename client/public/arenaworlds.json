@@ -68,6 +68,17 @@
     {
         "id": "7",
         "parentId": null,
+        "label": "Equipment",
+        "icon": "FcOrgUnit",
+        "selectedPage": "arenalist",
+        "arenaEndPoint": "settings/equipment/categories",
+        "arenaListName": "name",
+        "arenaListNumber": "path",
+        "outputPage": "TableOutput"
+    },
+    {
+        "id": "8",
+        "parentId": null,
         "label": "Event Calendar",
         "icon": "FcPlanner",
         "selectedPage": "arenalist",
