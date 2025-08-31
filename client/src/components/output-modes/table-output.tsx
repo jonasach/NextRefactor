@@ -172,7 +172,7 @@ export function TableOutput() {
                 },
                 "AND",
                 {
-                  "attribute": "Equipment Type",
+                  "attribute": "DVFY3QSGEJ0I1KZ1FONV",
                   "value": selectedEquipmentType,
                   "operator": "IS_EQUAL_TO"
                 }
