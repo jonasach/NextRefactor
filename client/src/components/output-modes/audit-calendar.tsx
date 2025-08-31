@@ -126,6 +126,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     editItemEvents: false,
     editSupplierEvents: false,
     selectedYears: [] as number[],
+    selectedMonths: [] as number[],
     selectedDays: [] as number[],
     selectedSteps: [] as string[],
     supplierSearchTerm: ''
@@ -619,6 +620,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
       }
       
+      // Month filter
+      if (bulkEditConfig.selectedMonths.length > 0) {
+        const eventMonth = new Date(qualityProcess.targetCompletionDateTime).getMonth() + 1; // getMonth() is 0-based
+        if (!bulkEditConfig.selectedMonths.includes(eventMonth)) {
+          return false;
+        }
+      }
+      
       // Day filter
       if (bulkEditConfig.selectedDays.length > 0) {
         const eventDay = new Date(qualityProcess.targetCompletionDateTime).getDate();
@@ -698,6 +707,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       editItemEvents: false,
       editSupplierEvents: false,
       selectedYears: [],
+      selectedMonths: [],
       selectedDays: [],
       selectedSteps: [],
       supplierSearchTerm: ''
@@ -2530,8 +2540,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </div>
               </div>
 
-              {/* Year and Day Selection */}
-              <div className="grid grid-cols-2 gap-4">
+              {/* Year, Month and Day Selection */}
+              <div className="grid grid-cols-3 gap-4">
                 {/* Year Selection */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -2567,32 +2577,85 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   </div>
                 </div>
 
-                {/* Day Selection */}
+                {/* Month Selection */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Days of Month (1-28)
+                    Month
                   </label>
-                  <div className="grid grid-cols-4 gap-2 max-h-32 overflow-y-auto">
-                    {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                      <div key={day} className="flex items-center space-x-2">
+                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+                    {[
+                      { num: 1, name: 'Jan' }, { num: 2, name: 'Feb' }, { num: 3, name: 'Mar' },
+                      { num: 4, name: 'Apr' }, { num: 5, name: 'May' }, { num: 6, name: 'Jun' },
+                      { num: 7, name: 'Jul' }, { num: 8, name: 'Aug' }, { num: 9, name: 'Sep' },
+                      { num: 10, name: 'Oct' }, { num: 11, name: 'Nov' }, { num: 12, name: 'Dec' }
+                    ].map((month) => (
+                      <div key={month.num} className="flex items-center space-x-2">
                         <Checkbox 
-                          id={`edit-day-${day}`}
-                          checked={(bulkEditConfig.selectedDays || []).includes(day)}
+                          id={`edit-month-${month.num}`}
+                          checked={(bulkEditConfig.selectedMonths || []).includes(month.num)}
                           onCheckedChange={(checked) => 
                             setBulkEditConfig(prev => ({ 
                               ...prev, 
-                              selectedDays: checked 
-                                ? [...(prev.selectedDays || []), day]
-                                : (prev.selectedDays || []).filter(d => d !== day)
+                              selectedMonths: checked 
+                                ? [...(prev.selectedMonths || []), month.num]
+                                : (prev.selectedMonths || []).filter(m => m !== month.num)
                             }))
                           }
                         />
-                        <label htmlFor={`edit-day-${day}`} className="text-sm text-gray-700 dark:text-gray-300">
-                          {day}
+                        <label htmlFor={`edit-month-${month.num}`} className="text-sm text-gray-700 dark:text-gray-300">
+                          {month.name}
                         </label>
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Day Selection - Multi-select Dropdown */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Days of Month
+                  </label>
+                  <Select 
+                    value={bulkEditConfig.selectedDays.length > 0 ? bulkEditConfig.selectedDays.join(',') : ''} 
+                    onValueChange={(value) => {
+                      const days = value ? value.split(',').map(Number) : [];
+                      setBulkEditConfig(prev => ({ ...prev, selectedDays: days }));
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select days">
+                        {bulkEditConfig.selectedDays.length > 0 
+                          ? `${bulkEditConfig.selectedDays.length} days selected`
+                          : 'Select days'
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2">
+                        <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+                          {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                            <div key={day} className="flex items-center space-x-2">
+                              <Checkbox 
+                                id={`edit-day-select-${day}`}
+                                checked={(bulkEditConfig.selectedDays || []).includes(day)}
+                                onCheckedChange={(checked) => 
+                                  setBulkEditConfig(prev => ({ 
+                                    ...prev, 
+                                    selectedDays: checked 
+                                      ? [...(prev.selectedDays || []), day]
+                                      : (prev.selectedDays || []).filter(d => d !== day)
+                                  }))
+                                }
+                              />
+                              <label htmlFor={`edit-day-select-${day}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                {day}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -2842,32 +2905,52 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   </div>
                 </div>
 
-                {/* Day Selection */}
+                {/* Day Selection - Multi-select Dropdown */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Days of Month (1-28)
+                    Days of Month
                   </label>
-                  <div className="grid grid-cols-4 gap-2 max-h-32 overflow-y-auto">
-                    {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                      <div key={day} className="flex items-center space-x-2">
-                        <Checkbox 
-                          id={`day-${day}`}
-                          checked={bulkCreationConfig.selectedDays.includes(day)}
-                          onCheckedChange={(checked) => 
-                            setBulkCreationConfig(prev => ({ 
-                              ...prev, 
-                              selectedDays: checked 
-                                ? [...prev.selectedDays, day]
-                                : prev.selectedDays.filter(d => d !== day)
-                            }))
-                          }
-                        />
-                        <label htmlFor={`day-${day}`} className="text-sm text-gray-700 dark:text-gray-300">
-                          {day}
-                        </label>
+                  <Select 
+                    value={bulkCreationConfig.selectedDays.length > 0 ? bulkCreationConfig.selectedDays.join(',') : ''} 
+                    onValueChange={(value) => {
+                      const days = value ? value.split(',').map(Number) : [];
+                      setBulkCreationConfig(prev => ({ ...prev, selectedDays: days }));
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select days">
+                        {bulkCreationConfig.selectedDays.length > 0 
+                          ? `${bulkCreationConfig.selectedDays.length} days selected`
+                          : 'Select days'
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2">
+                        <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+                          {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                            <div key={day} className="flex items-center space-x-2">
+                              <Checkbox 
+                                id={`create-day-select-${day}`}
+                                checked={bulkCreationConfig.selectedDays.includes(day)}
+                                onCheckedChange={(checked) => 
+                                  setBulkCreationConfig(prev => ({ 
+                                    ...prev, 
+                                    selectedDays: checked 
+                                      ? [...prev.selectedDays, day]
+                                      : prev.selectedDays.filter(d => d !== day)
+                                  }))
+                                }
+                              />
+                              <label htmlFor={`create-day-select-${day}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                {day}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    ))}
-                  </div>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
