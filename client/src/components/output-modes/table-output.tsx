@@ -161,29 +161,42 @@ export function TableOutput() {
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
           // For Equipment: use items endpoint with equipment category criteria and optional type filter
-          const criteriaArray = [
-            {
-              "attribute": "category.guid",
-              "value": "4M6PUHJ75AT3M5HMZYH7",
-              "operator": "IS_EQUAL_TO"
-            }
-          ];
-          
-          // Add equipment type filter if a specific type is selected
           if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
-            criteriaArray.push({
-              "attribute": "DVFY3QSGEJ0I1KZ1FONV",
-              "value": selectedEquipmentType,
-              "operator": "IS_EQUAL_TO"
-            });
+            // When filtering by equipment type, use both category and type criteria
+            const criteria = JSON.stringify([
+              [
+                {
+                  "attribute": "category.guid",
+                  "value": "4M6PUHJ75AT3M5HMZYH7",
+                  "operator": "IS_EQUAL_TO"
+                },
+                {
+                  "attribute": "Equipment Type",
+                  "value": selectedEquipmentType,
+                  "operator": "IS_EQUAL_TO"
+                }
+              ]
+            ]);
+            const encodedCriteria = encodeURIComponent(criteria);
+            endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+            console.log('TableOutput: Equipment type filter - criteria:', criteria);
+            console.log('TableOutput: Equipment type filter - endpoint:', endpoint);
+          } else {
+            // When showing all equipment types, only use category criteria
+            const criteria = JSON.stringify([
+              [
+                {
+                  "attribute": "category.guid",
+                  "value": "4M6PUHJ75AT3M5HMZYH7",
+                  "operator": "IS_EQUAL_TO"
+                }
+              ]
+            ]);
+            const encodedCriteria = encodeURIComponent(criteria);
+            endpoint = `items?limit=400&criteria=${encodedCriteria}`;
+            console.log('TableOutput: All equipment - criteria:', criteria);
+            console.log('TableOutput: All equipment - endpoint:', endpoint);
           }
-          
-          const criteria = JSON.stringify([criteriaArray]);
-          const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `items?limit=400&criteria=${encodedCriteria}`;
-          console.log('TableOutput: Equipment criteria array:', criteriaArray);
-          console.log('TableOutput: Equipment criteria JSON:', criteria);
-          console.log('TableOutput: Equipment endpoint:', endpoint);
           console.log('TableOutput: Fetching equipment items for category: 4M6PUHJ75AT3M5HMZYH7', selectedEquipmentType ? `filtered by type: ${selectedEquipmentType}` : '');
         } else {
           // For Items: use complex criteria format
