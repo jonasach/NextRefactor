@@ -265,6 +265,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Arena category attributes endpoint for bulk creation
+  app.get("/api/arena/category/:categoryGuid/attributes", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const categoryGuid = req.params.categoryGuid;
+
+      if (!arenaSessionId || !categoryGuid) {
+        return res.status(400).json({ message: 'Session ID and category GUID are required' });
+      }
+
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/settings/items/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      
+      console.log('Fetching category attributes from:', remoteApiUrl);
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      console.log('Category attributes response:', response.status, data);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error('Category attributes fetch error:', error);
+      res.status(500).json({ message: "Failed to fetch category attributes" });
+    }
+  });
+
   app.put("/api/arena/put", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;

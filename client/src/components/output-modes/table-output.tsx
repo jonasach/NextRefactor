@@ -8,8 +8,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings } from 'lucide-react';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
@@ -116,6 +119,36 @@ export function TableOutput() {
   }>({ key: null, direction: 'asc' });
   const [currentSingleIndex, setCurrentSingleIndex] = useState(0);
   const itemsPerPage = 50;
+  
+  // Bulk creation state
+  const [isBulkCreationOpen, setIsBulkCreationOpen] = useState(false);
+  const [bulkCreationConfig, setBulkCreationConfig] = useState({
+    selectedCategoryGuid: '',
+    rowCount: 1,
+    attributes: {} as Record<string, { value: string; random: boolean }>
+  });
+
+  // Fetch item categories for bulk creation dropdown
+  const { data: itemCategories } = useQuery({
+    queryKey: ['arena-item-categories'],
+    queryFn: () => arenaGet('settings/items/categories'),
+    enabled: !!arenaSessionId && isBulkCreationOpen,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  // Fetch attributes for the selected category
+  const { data: categoryAttributes } = useQuery({
+    queryKey: ['arena-category-attributes', bulkCreationConfig.selectedCategoryGuid],
+    queryFn: async () => {
+      if (!bulkCreationConfig.selectedCategoryGuid) return null;
+      const response = await fetch(`/api/arena/category/${bulkCreationConfig.selectedCategoryGuid}/attributes`, {
+        headers: { 'arena-session-id': arenaSessionId || '' }
+      });
+      return response.json();
+    },
+    enabled: !!arenaSessionId && !!bulkCreationConfig.selectedCategoryGuid,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Check the current mode based on endpoint
   const isFilesMode = selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories');
@@ -452,8 +485,22 @@ export function TableOutput() {
             </div>
           </div>
           
-          {/* View Toggle */}
-          <div className="flex items-center gap-1 bg-white border rounded-lg p-1">
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2">
+            {/* Bulk Creation Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsBulkCreationOpen(true)}
+              className="border-green-300 text-green-700 hover:bg-green-50"
+              data-testid="button-bulk-creation"
+            >
+              <Plus className="h-4 w-4 md:mr-1" />
+              <span className="hidden md:inline">Bulk Create</span>
+            </Button>
+            
+            {/* View Toggle */}
+            <div className="flex items-center gap-1 bg-white border rounded-lg p-1">
             <Button
               variant={viewMode === 'table' ? 'default' : 'ghost'}
               size="sm"
@@ -484,6 +531,7 @@ export function TableOutput() {
               <SingleIcon className="h-4 w-4 mr-1" />
               {screenSize !== 'mobile' && 'Single'}
             </Button>
+          </div>
           </div>
         </div>
 
@@ -1159,6 +1207,198 @@ export function TableOutput() {
           </ScrollArea>
         </SheetContent>
       </Sheet>
+
+      {/* Bulk Creation Flyout */}
+      {isBulkCreationOpen && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => setIsBulkCreationOpen(false)}
+          />
+          
+          {/* Flyout Panel */}
+          <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white dark:bg-gray-900 border-l border-gray-200 dark:border-gray-700 shadow-xl z-50 transform transition-transform duration-300">
+            <div className="px-6 py-4 border-b border-green-100 dark:border-gray-600 bg-green-50 dark:bg-gray-800">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold text-green-800 dark:text-green-300">Bulk Item Creation</h3>
+                <button
+                  onClick={() => setIsBulkCreationOpen(false)}
+                  className="p-1 hover:bg-green-100 dark:hover:bg-gray-700 rounded transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+            
+            <div className="p-6 overflow-y-auto h-full">
+              <div className="space-y-6">
+                {/* Row Count */}
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Number of Items to Create</Label>
+                  <Input
+                    type="number"
+                    min="1"
+                    max="100"
+                    value={bulkCreationConfig.rowCount}
+                    onChange={(e) => setBulkCreationConfig(prev => ({ 
+                      ...prev, 
+                      rowCount: Math.max(1, Math.min(100, parseInt(e.target.value) || 1))
+                    }))}
+                    className="mt-1"
+                    data-testid="input-bulk-row-count"
+                  />
+                </div>
+
+                {/* Item Category Selection */}
+                <div>
+                  <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Item Category</Label>
+                  <Select 
+                    value={bulkCreationConfig.selectedCategoryGuid} 
+                    onValueChange={(value) => setBulkCreationConfig(prev => ({ 
+                      ...prev, 
+                      selectedCategoryGuid: value,
+                      attributes: {} // Reset attributes when category changes
+                    }))}
+                  >
+                    <SelectTrigger className="w-full mt-1">
+                      <SelectValue placeholder="Select an item category..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {itemCategories?.results?.map((category: any) => (
+                        <SelectItem key={category.guid} value={category.guid}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Attributes Section */}
+                {bulkCreationConfig.selectedCategoryGuid && categoryAttributes?.results && (
+                  <div>
+                    <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Attributes</Label>
+                    <div className="mt-2 space-y-4 max-h-96 overflow-y-auto">
+                      {categoryAttributes.results
+                        .filter((attr: any) => attr.creatable && attr.editable)
+                        .map((attr: any) => (
+                        <div key={attr.guid} className="border rounded-lg p-3 space-y-2">
+                          <div className="flex items-center justify-between">
+                            <Label className="text-xs font-medium text-gray-600">{attr.name}</Label>
+                            {attr.fieldType !== 'BOOLEAN' && (
+                              <div className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`random-${attr.guid}`}
+                                  checked={bulkCreationConfig.attributes[attr.guid]?.random || false}
+                                  onCheckedChange={(checked) => 
+                                    setBulkCreationConfig(prev => ({
+                                      ...prev,
+                                      attributes: {
+                                        ...prev.attributes,
+                                        [attr.guid]: {
+                                          ...prev.attributes[attr.guid],
+                                          random: !!checked
+                                        }
+                                      }
+                                    }))
+                                  }
+                                />
+                                <Label htmlFor={`random-${attr.guid}`} className="text-xs text-gray-500">Random</Label>
+                              </div>
+                            )}
+                          </div>
+                          
+                          {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
+                            <Select 
+                              value={bulkCreationConfig.attributes[attr.guid]?.value || ''}
+                              onValueChange={(value) => setBulkCreationConfig(prev => ({
+                                ...prev,
+                                attributes: {
+                                  ...prev.attributes,
+                                  [attr.guid]: {
+                                    ...prev.attributes[attr.guid],
+                                    value
+                                  }
+                                }
+                              }))}
+                              disabled={bulkCreationConfig.attributes[attr.guid]?.random}
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder={`Select ${attr.name}...`} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {attr.possibleValues?.map((value: string) => (
+                                  <SelectItem key={value} value={value}>
+                                    {value}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : attr.fieldType === 'BOOLEAN' ? (
+                            <Checkbox
+                              checked={bulkCreationConfig.attributes[attr.guid]?.value === 'true'}
+                              onCheckedChange={(checked) => setBulkCreationConfig(prev => ({
+                                ...prev,
+                                attributes: {
+                                  ...prev.attributes,
+                                  [attr.guid]: {
+                                    ...prev.attributes[attr.guid],
+                                    value: checked ? 'true' : 'false'
+                                  }
+                                }
+                              }))}
+                            />
+                          ) : (
+                            <Input
+                              type="text"
+                              placeholder={attr.required ? `${attr.name} (required)` : `Enter ${attr.name}...`}
+                              value={bulkCreationConfig.attributes[attr.guid]?.value || ''}
+                              onChange={(e) => setBulkCreationConfig(prev => ({
+                                ...prev,
+                                attributes: {
+                                  ...prev.attributes,
+                                  [attr.guid]: {
+                                    ...prev.attributes[attr.guid],
+                                    value: e.target.value
+                                  }
+                                }
+                              }))}
+                              disabled={bulkCreationConfig.attributes[attr.guid]?.random}
+                              className={attr.required ? 'border-orange-300' : ''}
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsBulkCreationOpen(false)}
+                    className="flex-1"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      // TODO: Implement bulk creation logic
+                      console.log('Bulk creation config:', bulkCreationConfig);
+                      setIsBulkCreationOpen(false);
+                    }}
+                    disabled={!bulkCreationConfig.selectedCategoryGuid}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    Create {bulkCreationConfig.rowCount} Items
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
