@@ -654,37 +654,57 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
       console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
       
-      // Refresh data to get current step states before each iteration
-      await queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+      // For first iteration, use existing data. For subsequent iterations, refresh data
+      let currentMatchingEvents = matchingEvents;
       
-      // Wait longer for Arena API to process and cache to refresh
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Get fresh data for current iteration with cache bypass
-      const freshData = await fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json());
-      
-      const currentMatchingEvents = freshData?.results?.filter((qp: any) => {
-        // Apply same filters as before
-        if (bulkEditConfig.selectedYears.length > 0) {
-          const eventYear = new Date(qp.targetCompletionDateTime).getFullYear();
-          if (!bulkEditConfig.selectedYears.includes(eventYear)) return false;
+      if (stepIndex > 0) {
+        // Refresh data to get current step states for subsequent iterations
+        await queryClient.invalidateQueries({ queryKey: ['/api/arena/get'] });
+        
+        // Wait for Arena API to process and cache to refresh
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        
+        // Re-fetch the quality data with the template GUID
+        try {
+          const freshData = await queryClient.fetchQuery({ 
+            queryKey: ['/api/arena/qualityprocesses', templateGuid],
+            queryFn: () => fetch(`/api/arena/get?endpoint=qualityprocesses&guid=${templateGuid}&responseview=full`).then(res => res.json()),
+            staleTime: 0  // Force fresh fetch
+          });
+          
+          // Re-apply the same filters to the fresh data
+          currentMatchingEvents = freshData?.results?.filter((qp: any) => {
+            // Year filter
+            if (bulkEditConfig.selectedYears.length > 0) {
+              const eventYear = new Date(qp.targetCompletionDateTime).getFullYear();
+              if (!bulkEditConfig.selectedYears.includes(eventYear)) return false;
+            }
+            
+            // Month filter
+            if (bulkEditConfig.selectedMonths.length > 0) {
+              const eventMonth = new Date(qp.targetCompletionDateTime).getMonth() + 1;
+              if (!bulkEditConfig.selectedMonths.includes(eventMonth)) return false;
+            }
+            
+            // Day filter
+            if (bulkEditConfig.selectedDays.length > 0) {
+              const eventDay = new Date(qp.targetCompletionDateTime).getDate();
+              if (!bulkEditConfig.selectedDays.includes(eventDay)) return false;
+            }
+            
+            return true;
+          }) || [];
+          
+          console.log(`After filtering fresh data: ${currentMatchingEvents.length} events remain`);
+        } catch (error) {
+          console.error('Failed to fetch fresh data, using cached data:', error);
+          // Fallback to cached data if fresh fetch fails
         }
-        if (bulkEditConfig.selectedMonths.length > 0) {
-          const eventMonth = new Date(qp.targetCompletionDateTime).getMonth() + 1;
-          if (!bulkEditConfig.selectedMonths.includes(eventMonth)) return false;
-        }
-        if (bulkEditConfig.selectedDays.length > 0) {
-          const eventDay = new Date(qp.targetCompletionDateTime).getDate();
-          if (!bulkEditConfig.selectedDays.includes(eventDay)) return false;
-        }
-        return true;
-      }) || [];
-      
-      console.log(`After filtering: ${currentMatchingEvents.length} events remain`);
+      }
       
       // Debug: Show current step names before processing
       console.log(`Found ${currentMatchingEvents.length} events for step iteration. Current steps:`, 
-        currentMatchingEvents.map(qp => `${qp.number}: ${qp.currentStep?.name}`));
+        currentMatchingEvents.map((qp: any) => `${qp.number}: ${qp.currentStep?.name}`));
       console.log(`Looking for events currently at step: "${targetStepName}"`);
       
       // Process each matching quality process for this step
@@ -712,6 +732,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               stepIteration: stepIndex + 1,
               success: true
             });
+            
+            // Small delay between individual requests
+            await new Promise(resolve => setTimeout(resolve, 200));
           } else {
             console.log(`Skipping ${qualityProcess.number} - current step (${qualityProcess.currentStep?.name}) doesn't match target step (${targetStepName})`);
           }
@@ -724,8 +747,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       // Pause between step iterations to allow Arena to process
       if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
-        console.log(`Waiting 2 seconds before processing next step...`);
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        console.log(`Waiting 3 seconds before processing next step...`);
+        await new Promise(resolve => setTimeout(resolve, 3000));
       }
     }
     
