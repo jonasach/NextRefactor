@@ -150,6 +150,140 @@ export function TableOutput() {
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
+  // Random value generation functions
+  const generateRandomValue = (attr: any, exampleValue?: string): string => {
+    if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
+      if (attr.possibleValues && attr.possibleValues.length > 0) {
+        const randomIndex = Math.floor(Math.random() * attr.possibleValues.length);
+        return attr.possibleValues[randomIndex];
+      }
+    }
+    
+    if (attr.fieldType === 'DATE' || attr.fieldType === 'DATETIME') {
+      const currentYear = new Date().getFullYear();
+      const startOfYear = new Date(currentYear, 0, 1);
+      const endOfYear = new Date(currentYear, 11, 31);
+      const randomTime = startOfYear.getTime() + Math.random() * (endOfYear.getTime() - startOfYear.getTime());
+      const randomDate = new Date(randomTime);
+      
+      if (attr.fieldType === 'DATE') {
+        return randomDate.toISOString().split('T')[0]; // YYYY-MM-DD
+      } else {
+        return randomDate.toISOString(); // Full datetime
+      }
+    }
+    
+    if (attr.fieldType === 'BOOLEAN') {
+      return Math.random() > 0.5 ? 'true' : 'false';
+    }
+    
+    if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
+      const min = attr.allowNegatives === false ? 0 : -1000;
+      const max = attr.maxValue || 1000;
+      const randomNum = Math.floor(Math.random() * (max - min + 1)) + min;
+      return randomNum.toString();
+    }
+    
+    // Text fields - use pattern matching or generate realistic values
+    if (exampleValue && exampleValue.trim()) {
+      // Pattern matching: extract letters and numbers separately
+      const letterPart = exampleValue.replace(/[0-9]/g, '');
+      const numberPart = exampleValue.replace(/[^0-9]/g, '');
+      
+      if (letterPart && numberPart) {
+        // Generate new number part with similar length
+        const randomNumber = Math.floor(Math.random() * Math.pow(10, numberPart.length));
+        const paddedNumber = randomNumber.toString().padStart(numberPart.length, '0');
+        return letterPart + paddedNumber;
+      } else if (numberPart) {
+        // Just numbers - generate similar length number
+        const randomNumber = Math.floor(Math.random() * Math.pow(10, numberPart.length));
+        return randomNumber.toString().padStart(numberPart.length, '0');
+      } else {
+        // Just letters - generate variation
+        return letterPart + Math.floor(Math.random() * 1000);
+      }
+    } else {
+      // No example - generate realistic values based on field name
+      const fieldName = attr.name.toLowerCase();
+      if (fieldName.includes('name') || fieldName.includes('title')) {
+        const names = ['Alpha', 'Beta', 'Gamma', 'Delta', 'Epsilon', 'Zeta', 'Eta', 'Theta'];
+        return names[Math.floor(Math.random() * names.length)] + ' ' + Math.floor(Math.random() * 1000);
+      } else if (fieldName.includes('description')) {
+        const descriptions = ['High-quality component', 'Standard specification', 'Advanced design', 'Premium material'];
+        return descriptions[Math.floor(Math.random() * descriptions.length)];
+      } else if (fieldName.includes('model') || fieldName.includes('part')) {
+        return 'MDL-' + Math.floor(Math.random() * 100000);
+      } else if (fieldName.includes('serial') || fieldName.includes('asset')) {
+        return 'SN' + Math.floor(Math.random() * 1000000);
+      } else {
+        return 'Value-' + Math.floor(Math.random() * 10000);
+      }
+    }
+  };
+
+  // Bulk creation handler
+  const handleBulkCreate = async () => {
+    if (!arenaSessionId || !bulkCreationConfig.selectedCategoryGuid) return;
+    
+    try {
+      console.log('Starting bulk creation with config:', bulkCreationConfig);
+      
+      // Generate items with attribute values
+      const itemsToCreate = [];
+      
+      for (let i = 0; i < bulkCreationConfig.rowCount; i++) {
+        const itemAttributes: Record<string, string> = {};
+        
+        // Process each configured attribute
+        Object.entries(bulkCreationConfig.attributes).forEach(([attrGuid, config]) => {
+          const attr = categoryAttributes?.results?.find((a: any) => a.guid === attrGuid);
+          if (!attr) return;
+          
+          if (config.random) {
+            itemAttributes[attr.apiName] = generateRandomValue(attr, config.value);
+          } else if (config.value) {
+            itemAttributes[attr.apiName] = config.value;
+          }
+        });
+        
+        itemsToCreate.push({
+          categoryGuid: bulkCreationConfig.selectedCategoryGuid,
+          attributes: itemAttributes
+        });
+      }
+      
+      console.log('Items to create:', itemsToCreate);
+      
+      // Send bulk creation request
+      const response = await fetch('/api/arena/bulk-create-items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena-session-id': arenaSessionId
+        },
+        body: JSON.stringify({ items: itemsToCreate })
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok) {
+        console.log('Bulk creation successful:', result);
+        // Refresh the data
+        refetch();
+        setIsBulkCreationOpen(false);
+        // Show success message
+        alert(`Successfully created ${bulkCreationConfig.rowCount} items!`);
+      } else {
+        console.error('Bulk creation failed:', result);
+        alert('Failed to create items: ' + (result.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Bulk creation error:', error);
+      alert('Failed to create items: Network error');
+    }
+  };
+
   // Check the current mode based on endpoint
   const isFilesMode = selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories');
   const isItemsMode = selectedItemWorld?.arenaEndPoint === 'settings/items/categories';
@@ -165,7 +299,7 @@ export function TableOutput() {
   const navigateToNext = (totalItems: number) => setCurrentSingleIndex(prev => Math.min(totalItems - 1, prev + 1));
 
   // Fetch items for the selected category
-  const { data: itemsData, isLoading, error } = useQuery({
+  const { data: itemsData, isLoading, error, refetch } = useQuery({
     queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
@@ -1383,11 +1517,7 @@ export function TableOutput() {
                     Cancel
                   </Button>
                   <Button
-                    onClick={() => {
-                      // TODO: Implement bulk creation logic
-                      console.log('Bulk creation config:', bulkCreationConfig);
-                      setIsBulkCreationOpen(false);
-                    }}
+                    onClick={handleBulkCreate}
                     disabled={!bulkCreationConfig.selectedCategoryGuid}
                     className="flex-1 bg-green-600 hover:bg-green-700"
                   >

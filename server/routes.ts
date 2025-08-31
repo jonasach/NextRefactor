@@ -295,6 +295,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk item creation endpoint
+  app.post("/api/arena/bulk-create-items", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const { items } = req.body;
+
+      if (!arenaSessionId) {
+        return res.status(400).json({ message: 'Arena session ID is required' });
+      }
+
+      if (!items || !Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ message: 'Items array is required' });
+      }
+
+      console.log('Bulk creating items:', items.length);
+      
+      const createdItems = [];
+      const errors = [];
+
+      // Create each item sequentially to avoid overwhelming Arena API
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        try {
+          console.log(`Creating item ${i + 1}/${items.length}:`, item);
+          
+          const createResponse = await fetch('https://api.arenasolutions.com/v1/items', {
+            method: 'POST',
+            headers: {
+              'arena_session_id': arenaSessionId,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              category: { guid: item.categoryGuid },
+              ...item.attributes
+            })
+          });
+
+          const responseText = await createResponse.text();
+          
+          if (createResponse.ok) {
+            const createdItem = JSON.parse(responseText);
+            createdItems.push(createdItem);
+            console.log(`Successfully created item ${i + 1}:`, createdItem.number);
+          } else {
+            const errorData = JSON.parse(responseText);
+            errors.push({ index: i + 1, error: errorData });
+            console.error(`Failed to create item ${i + 1}:`, errorData);
+          }
+          
+          // Small delay between requests to avoid rate limiting
+          if (i < items.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+        } catch (error) {
+          errors.push({ index: i + 1, error: (error as Error).message });
+          console.error(`Error creating item ${i + 1}:`, error);
+        }
+      }
+
+      const response = {
+        success: createdItems.length,
+        failed: errors.length,
+        createdItems,
+        errors
+      };
+
+      console.log('Bulk creation completed:', response);
+      
+      if (errors.length === 0) {
+        res.json(response);
+      } else if (createdItems.length === 0) {
+        res.status(400).json(response);
+      } else {
+        res.status(207).json(response); // Multi-status for partial success
+      }
+    } catch (error) {
+      console.error('Bulk creation error:', error);
+      res.status(500).json({ message: "Bulk creation request failed" });
+    }
+  });
+
   app.put("/api/arena/put", async (req: Request, res: Response) => {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;
