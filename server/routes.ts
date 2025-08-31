@@ -320,20 +320,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         try {
           console.log(`Creating item ${i + 1}/${items.length}:`, item);
           
-          // Separate custom attributes from standard fields
+          // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
           const additionalAttributes = [];
           
           for (const [apiName, value] of Object.entries(item.attributes)) {
-            // Standard fields that go directly in the request body
-            if (['name', 'description', 'owner', 'uom', 'revisionNumber', 'standardCost', 'targetCost', 'targetPrice', 'productionCost', 'prototypeCost', 'shared'].includes(apiName)) {
-              standardFields[apiName] = value;
-            } else {
-              // Custom attributes go in additionalAttributes array
+            // Check if this attribute has a GUID mapping (meaning it's custom)
+            if (item.attributeGuidMap && item.attributeGuidMap[apiName]) {
+              // Custom attribute - use additionalAttributes format
               additionalAttributes.push({
-                guid: item.attributeGuidMap?.[apiName] || apiName, // Use GUID mapping
+                guid: item.attributeGuidMap[apiName],
                 value: value
               });
+            } else {
+              // Standard field - add directly to request body
+              standardFields[apiName] = value;
             }
           }
           
