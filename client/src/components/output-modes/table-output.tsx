@@ -798,7 +798,7 @@ export function TableOutput() {
         ) : viewMode === 'table' ? (
           // Table View
           <div className="h-full">
-            <ScrollArea className="h-[600px] w-full border rounded-md">
+            <ScrollArea className="h-[750px] w-full border rounded-md">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -1005,7 +1005,7 @@ export function TableOutput() {
                     key={item.guid}
                     className={cn(
                       "cursor-pointer transition-all duration-200 bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 hover:border-blue-300 hover:shadow-lg touch-manipulation",
-                      screenSize === 'mobile' ? "p-4 min-h-[120px]" : "p-4 min-h-[140px]"
+                      screenSize === 'mobile' ? "p-4 min-h-[140px]" : "p-4 min-h-[160px]"
                     )}
                     onClick={() => handleItemClick(item)}
                     data-testid={`card-item-${item.number || item.guid}`}

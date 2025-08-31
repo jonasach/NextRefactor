@@ -261,7 +261,7 @@ export function ListNav() {
                   key={item.guid}
                   className={cn(
                     "cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:border-blue-300 hover:shadow-md touch-manipulation",
-                    screenSize === 'mobile' ? "p-4 min-h-[80px]" : "p-3",
+                    screenSize === 'mobile' ? "p-4 min-h-[100px]" : "p-3 min-h-[60px]",
                     selectedGUID === item.guid && "border-blue-500 bg-blue-50 shadow-md"
                   )}
                   onClick={() => handleItemSelect(item)}
