@@ -210,8 +210,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
-    ? `qualityprocesses?limit=400&template.guid=${templateGuid}&currentStep.name=Initiate&responseview=full`
-    : 'qualityprocesses?limit=400&currentStep.name=Initiate&responseview=full';
+    ? `qualityprocesses?limit=400&template.guid=${templateGuid}&responseview=full`
+    : 'qualityprocesses?limit=400&responseview=full';
     
   const { data: qualityData, isLoading, error } = useQuery({
     queryKey: ['/api/arena/qualityprocesses', templateGuid],
@@ -317,11 +317,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: !!selectedQualityProcess?.guid,
   });
 
-  // Transform Arena data to calendar audit format
+  // Transform Arena data to calendar audit format - filter for Initiate status only
   const transformQualityData = (data: any): CalendarAudit[] => {
     if (!data?.results) return [];
     
-    return data.results.map((item: QualityProcess) => {
+    // Filter to only show events at "Initiate" step
+    const initiateEvents = data.results.filter((item: QualityProcess) => 
+      item.currentStep?.name === 'Initiate'
+    );
+    
+    return initiateEvents.map((item: QualityProcess) => {
       const dueDate = new Date(item.targetCompletionDateTime);
       const completedDate = item.completedDateTime ? new Date(item.completedDateTime) : undefined;
       const now = new Date();
