@@ -2780,7 +2780,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     { name: 'Assigned', description: 'Assignment of responsible party' },
                     { name: 'Investigation', description: 'Investigation phase' },
                     { name: 'Review', description: 'Review and evaluation' },
-                    { name: 'Approval', description: 'Final approval step' }
+                    { name: 'Approval', description: 'Final approval step' },
+                    { name: 'Financial Approval', description: 'Financial approval for process' },
+                    { name: 'Closed', description: 'Process completed and closed' },
+                    { name: 'Cancelled', description: 'Process cancelled' }
                   ].map(step => (
                     <div key={step.name} className="flex items-center space-x-2">
                       <Checkbox
