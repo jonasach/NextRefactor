@@ -470,12 +470,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Handle day cell click to show all events for that day
   const handleDayClick = (date: Date, dayAudits: CalendarAudit[], event: React.MouseEvent) => {
-    console.log('Day clicked:', format(date, 'MMM d, yyyy'), 'Events:', dayAudits.length);
-    
     // Don't show popup if clicking on an event card
     const target = event.target as HTMLElement;
     if (target.closest('[data-event-card]')) {
-      console.log('Clicked on event card, not showing day popup');
       return;
     }
     
@@ -483,7 +480,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     event.preventDefault();
     event.stopPropagation();
     
-    console.log('Showing day popup for:', format(date, 'MMM d, yyyy'));
     setSelectedDayDate(date);
     setSelectedDayEvents(dayAudits);
     setShowDayPopup(true);
