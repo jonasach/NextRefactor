@@ -649,13 +649,25 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       return;
     }
     
-    // Process each matching quality process
-    for (const qualityProcess of matchingEvents) {
-      try {
-        console.log(`Processing event ${qualityProcess.number}, current step:`, qualityProcess.currentStep?.name);
-        
-        // Close the current step if it matches any of the selected steps
-        if (qualityProcess.currentStep && bulkEditConfig.selectedSteps.includes(qualityProcess.currentStep.name)) {
+    // Process multiple steps sequentially - advance events through all selected steps
+    const allEvents = [...matchingEvents]; // Work with a copy
+    
+    for (let stepIndex = 0; stepIndex < bulkEditConfig.selectedSteps.length; stepIndex++) {
+      const targetStepName = bulkEditConfig.selectedSteps[stepIndex];
+      console.log(`\n--- Processing step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}: ${targetStepName} ---`);
+      
+      // Find events currently at this step
+      const eventsAtCurrentStep = allEvents.filter(qp => 
+        qp.currentStep && qp.currentStep.name === targetStepName
+      );
+      
+      console.log(`Found ${eventsAtCurrentStep.length} events currently at step "${targetStepName}"`);
+      
+      // Process each event at this step
+      for (const qualityProcess of eventsAtCurrentStep) {
+        try {
+          console.log(`Processing event ${qualityProcess.number} at step "${targetStepName}"`);
+          
           const response = await arenaPost('qualityprocesses/statuschanges', {
             qualityProcess: {
               guid: qualityProcess.guid,
@@ -664,31 +676,36 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               }
             },
             complete: true,
-            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit.`
+            comment: `Stage ${qualityProcess.currentStep.name} has been completed for ${qualityProcess.number} via bulk edit (step ${stepIndex + 1}/${bulkEditConfig.selectedSteps.length}).`
           });
           
           console.log(`Successfully closed stage for ${qualityProcess.number}:`, response);
+          
+          // Update the event's current step in our local copy for next iteration
+          if (response.qualityProcess && response.qualityProcess.currentStep) {
+            qualityProcess.currentStep = response.qualityProcess.currentStep;
+          }
+          
           results.push({
             eventId: qualityProcess.number,
-            step: qualityProcess.currentStep.name,
+            step: targetStepName,
+            stepIteration: stepIndex + 1,
             success: true
           });
           
           // Small delay between requests
           await new Promise(resolve => setTimeout(resolve, 200));
-        } else {
-          console.log(`Skipping ${qualityProcess.number} - current step (${qualityProcess.currentStep?.name}) not in selected steps`);
-          results.push({
-            eventId: qualityProcess.number,
-            step: qualityProcess.currentStep?.name || 'Unknown',
-            success: false,
-            reason: 'Current step not in selection'
-          });
+          
+        } catch (error) {
+          console.error(`Error processing event ${qualityProcess.number} for step ${targetStepName}:`, error);
+          errors.push(`Failed to process ${qualityProcess.number} at step ${targetStepName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
         }
-        
-      } catch (error) {
-        console.error(`Error processing event ${qualityProcess.number}:`, error);
-        errors.push(`Failed to process ${qualityProcess.number}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+      
+      // Pause between step iterations to allow Arena to process
+      if (stepIndex < bulkEditConfig.selectedSteps.length - 1) {
+        console.log(`Waiting 2 seconds before processing next step...`);
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
     }
     
