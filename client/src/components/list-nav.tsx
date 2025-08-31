@@ -56,7 +56,7 @@ export function ListNav() {
 
   // Fetch Arena data based on selected world
   const { data: arenaData, isLoading, error } = useQuery({
-    queryKey: ['arena-data', selectedItemWorld?.id, selectedItemWorld?.arenaEndPoint],
+    queryKey: ['arena-data', selectedItemWorld?.id, selectedItemWorld?.arenaEndPoint, equipmentAttributes],
     queryFn: async () => {
       if (!selectedItemWorld?.arenaEndPoint || !arenaSessionId) {
         console.log('ListNav: Missing endpoint or session', { endpoint: selectedItemWorld?.arenaEndPoint, hasSession: !!arenaSessionId });
@@ -65,10 +65,16 @@ export function ListNav() {
 
       // Special handling for equipment - return equipment types as list items
       if (selectedItemWorld.arenaEndPoint === 'equipment-category') {
+        console.log('ListNav: Equipment attributes data:', equipmentAttributes);
+        
         if (equipmentAttributes?.results) {
+          console.log('ListNav: Equipment attributes results length:', equipmentAttributes.results.length);
           const equipmentTypeAttr = equipmentAttributes.results.find((attr: any) => attr.name === 'Equipment Type');
-          if (equipmentTypeAttr?.possibleValues) {
-            console.log('ListNav: Found Equipment Type attribute with values:', equipmentTypeAttr.possibleValues);
+          console.log('ListNav: Equipment Type attribute found:', equipmentTypeAttr);
+          
+          if (equipmentTypeAttr?.possibleValues && Array.isArray(equipmentTypeAttr.possibleValues)) {
+            console.log('ListNav: Equipment Type possible values count:', equipmentTypeAttr.possibleValues.length);
+            console.log('ListNav: Equipment Type possible values:', equipmentTypeAttr.possibleValues);
             
             // Add "All Equipment Types" as first option, then the real values
             const allTypes = ['All Equipment Types', ...equipmentTypeAttr.possibleValues];
@@ -79,10 +85,16 @@ export function ListNav() {
               description: index === 0 ? `Show all equipment items` : `Filter equipment by type: ${value}`,
               equipmentTypeValue: value
             }));
+            console.log('ListNav: Returning equipment type items count:', typeItems.length);
             return { count: typeItems.length, results: typeItems };
+          } else {
+            console.log('ListNav: No possibleValues found for Equipment Type attribute');
           }
+        } else {
+          console.log('ListNav: No equipment attributes results');
         }
         
+        console.log('ListNav: Using fallback equipment types');
         // Fallback to "All Equipment Types" only if API data is not available yet
         const equipmentTypes = ['All Equipment Types'];
         const typeItems = equipmentTypes.map((type, index) => ({

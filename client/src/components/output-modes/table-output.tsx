@@ -172,7 +172,7 @@ export function TableOutput() {
           // Add equipment type filter if a specific type is selected
           if (selectedEquipmentType && selectedEquipmentType !== 'All Equipment Types') {
             criteriaArray.push({
-              "attribute": "Equipment Type",
+              "attribute": "DVFY3QSGEJ0I1KZ1FONV",
               "value": selectedEquipmentType,
               "operator": "IS_EQUAL_TO"
             });
