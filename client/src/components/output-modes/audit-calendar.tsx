@@ -745,6 +745,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
         
         // Update Step 1 attributes if any are configured
+        console.log(`Checking Step 1 attributes for event ${event.name}:`);
+        console.log(`Created event GUID:`, createdEvent?.guid);
+        console.log(`Current step GUID:`, createdEvent?.currentStep?.guid);
+        console.log(`Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
+        
         if (createdEvent?.guid && createdEvent.currentStep?.guid) {
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
             .filter(([_, config]) => config.value.trim() !== '' || config.random)
@@ -1102,6 +1107,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         }
         
         // Update Step 1 attributes if any are configured
+        console.log(`Checking Step 1 attributes for event ${event.name}:`);
+        console.log(`Created event GUID:`, createdEvent?.guid);
+        console.log(`Current step GUID:`, createdEvent?.currentStep?.guid);
+        console.log(`Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
+        
         if (createdEvent?.guid && createdEvent.currentStep?.guid) {
           const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
             .filter(([_, config]) => config.value.trim() !== '' || config.random)
