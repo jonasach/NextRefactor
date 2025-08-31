@@ -926,8 +926,11 @@ export function TableOutput() {
                               );
                               const value = equipmentTypeAttr?.value;
                               // Debug log for troubleshooting
-                              if (!value && (item as any).additionalAttributes) {
-                                console.log('Equipment Type not found for item:', item.guid, 'Available attrs:', (item as any).additionalAttributes?.map((a: any) => ({ name: a.name, guid: a.guid, value: a.value })));
+                              if (!value) {
+                                console.log('Equipment Type DEBUG - Item:', item.guid, 'Has additionalAttributes:', !!(item as any).additionalAttributes, 'Count:', (item as any).additionalAttributes?.length || 0);
+                                if ((item as any).additionalAttributes?.length > 0) {
+                                  console.log('Available attrs:', (item as any).additionalAttributes?.map((a: any) => ({ name: a.name, guid: a.guid, value: a.value })));
+                                }
                               }
                               return value || 'N/A';
                             })()}
