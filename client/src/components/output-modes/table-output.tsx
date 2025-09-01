@@ -133,8 +133,8 @@ export function TableOutput() {
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   
-  // Check if there are any unsaved changes
-  const hasUnsavedChanges = Object.keys(editedAttributes).length > 0;
+  // Check if there are any unsaved changes on selected items
+  const hasUnsavedChanges = Object.keys(editedAttributes).some(itemGuid => selectedItems.has(itemGuid));
   
   // Helper functions for item selection
   const handleSelectItem = (itemGuid: string, checked: boolean) => {
