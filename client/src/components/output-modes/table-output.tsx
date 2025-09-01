@@ -894,10 +894,10 @@ export function TableOutput() {
                         });
                       });
                       
-                      // Get top 5 most common attributes for better coverage
+                      // Get all common attributes (no arbitrary limit)
                       const topAttributes = Object.entries(attributeFrequency)
+                        .filter(([name, count]) => count > 0) // Only show attributes that exist
                         .sort(([,a], [,b]) => b - a)
-                        .slice(0, 5)
                         .map(([name]) => name);
                       
                       return topAttributes.map((attrName) => (
@@ -1005,10 +1005,10 @@ export function TableOutput() {
                           });
                         });
                         
-                        // Get top 5 most common attributes for better coverage
+                        // Get all common attributes (no arbitrary limit)
                         const topAttributes = Object.entries(attributeFrequency)
+                          .filter(([name, count]) => count > 0) // Only show attributes that exist
                           .sort(([,a], [,b]) => b - a)
-                          .slice(0, 5)
                           .map(([name]) => name);
                         
                         return topAttributes.map((attrName) => {
