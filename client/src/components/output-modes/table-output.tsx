@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component } from 'lucide-react';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
@@ -804,6 +804,11 @@ export function TableOutput() {
                   <TableRow>
                     <TableHead className="w-[60px]">
                       <div className="flex justify-center">
+                        <Component className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </TableHead>
+                    <TableHead className="w-[60px]">
+                      <div className="flex justify-center">
                         <Boxes className="h-4 w-4 text-muted-foreground" />
                       </div>
                     </TableHead>
@@ -927,6 +932,13 @@ export function TableOutput() {
                       onClick={() => handleItemClick(item)}
                       data-testid={`row-item-${item.number || item.guid}`}
                     >
+                      <TableCell className="text-center">
+                        <div className="flex justify-center">
+                          {item.inAssembly && (
+                            <Component className="h-4 w-4 text-orange-600" />
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="text-center">
                         <div className="flex justify-center">
                           {(item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' && (
