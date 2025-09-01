@@ -113,18 +113,19 @@ export default function SingleItemView({
   
   // Fetch category attributes for dropdowns when editing
   const { data: categoryAttributes } = useQuery({
-    queryKey: ['arena-category-attributes', typeof item.category === 'object' ? item.category?.guid : null],
+    queryKey: ['arena-category-attributes', detail.category?.guid],
     queryFn: async () => {
-      if (!arenaSessionId || typeof item.category !== 'object' || !item.category?.guid) return null;
+      if (!arenaSessionId || !detail.category?.guid) return null;
       try {
-        const result = await arenaGet(`category/${item.category.guid}/attributes`);
+        const result = await arenaGet(`category/${detail.category.guid}/attributes`);
         return result;
       } catch (error) {
         console.error('Failed to fetch category attributes:', error);
-        return null;
+        // Return a fallback structure with empty possibleValues
+        return { results: [] };
       }
     },
-    enabled: !!item.guid && !!arenaSessionId && typeof item.category === 'object' && !!item.category?.guid && isEditMode,
+    enabled: !!item.guid && !!arenaSessionId && !!detail.category?.guid && isEditMode,
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
   
@@ -211,7 +212,10 @@ export default function SingleItemView({
   // Render editable field
   const renderEditableField = (attr: any) => {
     const currentValue = getCurrentValue(attr);
-    const categoryAttr = categoryAttributes?.results?.find((ca: any) => ca.guid === attr.guid);
+    
+    // For dropdowns, use the possibleValues from the attribute itself if available
+    const possibleValues = attr.possibleValues || 
+      categoryAttributes?.results?.find((ca: any) => ca.guid === attr.guid)?.possibleValues || [];
     
     switch (attr.fieldType) {
       case 'MULTI_LINE_TEXT':
@@ -243,27 +247,30 @@ export default function SingleItemView({
             
           return (
             <div className="space-y-2">
-              {categoryAttr?.possibleValues?.map((option: any) => {
-                const isChecked = selectedValues.includes(option.value);
-                return (
-                  <div key={option.value} className="flex items-center space-x-2">
-                    <Checkbox
-                      checked={isChecked}
-                      onCheckedChange={(checked) => {
-                        let newValues;
-                        if (checked) {
-                          newValues = [...selectedValues, option.value];
-                        } else {
-                          newValues = selectedValues.filter((v: string) => v !== option.value);
-                        }
-                        handleAttributeChange(attr.guid, newValues);
-                      }}
-                    />
-                    <span className="text-sm">{option.value}</span>
-                  </div>
-                );
-              }) || (
-                <div className="text-sm text-muted-foreground">Loading options...</div>
+              {possibleValues.length > 0 ? (
+                possibleValues.map((option: any) => {
+                  const optionValue = typeof option === 'string' ? option : option.value;
+                  const isChecked = selectedValues.includes(optionValue);
+                  return (
+                    <div key={optionValue} className="flex items-center space-x-2">
+                      <Checkbox
+                        checked={isChecked}
+                        onCheckedChange={(checked) => {
+                          let newValues;
+                          if (checked) {
+                            newValues = [...selectedValues, optionValue];
+                          } else {
+                            newValues = selectedValues.filter((v: string) => v !== optionValue);
+                          }
+                          handleAttributeChange(attr.guid, newValues);
+                        }}
+                      />
+                      <span className="text-sm">{optionValue}</span>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-sm text-muted-foreground">No options available</div>
               )}
             </div>
           );
@@ -277,12 +284,17 @@ export default function SingleItemView({
                 <SelectValue placeholder="Select option..." />
               </SelectTrigger>
               <SelectContent>
-                {categoryAttr?.possibleValues?.map((option: any) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.value}
-                  </SelectItem>
-                )) || (
-                  <SelectItem value="loading" disabled>Loading options...</SelectItem>
+                {possibleValues.length > 0 ? (
+                  possibleValues.map((option: any) => {
+                    const optionValue = typeof option === 'string' ? option : option.value;
+                    return (
+                      <SelectItem key={optionValue} value={optionValue}>
+                        {optionValue}
+                      </SelectItem>
+                    );
+                  })
+                ) : (
+                  <SelectItem value="none" disabled>No options available</SelectItem>
                 )}
               </SelectContent>
             </Select>
@@ -498,45 +510,16 @@ export default function SingleItemView({
                         <div className="flex items-center gap-2">
                           <div className="w-2 h-2 bg-purple-500 rounded-full" />
                           Custom Attributes ({detail.additionalAttributes.length})
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {!isEditMode ? (
+                          {hasChanges && (
                             <Button
-                              variant="outline"
                               size="sm"
-                              onClick={() => setIsEditMode(true)}
-                              className="text-xs h-8"
+                              onClick={() => saveMutation.mutate()}
+                              disabled={saveMutation.isPending}
+                              className="text-xs h-7 bg-green-600 hover:bg-green-700 ml-4"
                             >
-                              <Edit3 className="h-3 w-3 mr-1" />
-                              Edit
+                              <Save className="h-3 w-3 mr-1" />
+                              {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
                             </Button>
-                          ) : (
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setIsEditMode(false);
-                                  setEditedAttributes({});
-                                  setHasChanges(false);
-                                }}
-                                className="text-xs h-8"
-                              >
-                                <X className="h-3 w-3 mr-1" />
-                                Cancel
-                              </Button>
-                              {hasChanges && (
-                                <Button
-                                  size="sm"
-                                  onClick={() => saveMutation.mutate()}
-                                  disabled={saveMutation.isPending}
-                                  className="text-xs h-8 bg-green-600 hover:bg-green-700"
-                                >
-                                  <Save className="h-3 w-3 mr-1" />
-                                  {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
-                                </Button>
-                              )}
-                            </div>
                           )}
                         </div>
                       </CardTitle>
