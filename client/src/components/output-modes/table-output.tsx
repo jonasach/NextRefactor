@@ -1007,11 +1007,6 @@ export function TableOutput() {
                         )}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
-                        {item.status && (
-                          <Badge variant="secondary" className="text-xs">
-                            {item.status}
-                          </Badge>
-                        )}
                         {item.lifecyclePhase && (
                           <Badge 
                             variant="outline" 
