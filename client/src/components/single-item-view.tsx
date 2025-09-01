@@ -469,51 +469,24 @@ export default function SingleItemView({
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Main Header with Thumbnail */}
-            <div className="flex items-start gap-6 mb-6">
-              {/* Thumbnail - Top Left */}
-              <div className="flex-shrink-0">
-                {isImageLoading ? (
-                  <div className="w-[200px] h-[200px] bg-gray-200 rounded-lg animate-pulse"></div>
-                ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
-                  <img 
-                    src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
-                    alt={item.name || 'Item image'}
-                    className="w-[200px] h-[200px] object-cover rounded-lg border"
-                    onError={(e) => {
-                      console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="w-[200px] h-[200px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <Package className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-                      <div className="text-xs text-gray-500">No image available</div>
-                    </div>
+            {/* Main Header */}
+            <div className="mb-6">
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3">
+                  <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
+                    <Package className="h-6 w-6 text-blue-600" />
                   </div>
-                )}
-              </div>
-              
-              {/* Header Info */}
-              <div className="flex-1">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-start gap-3">
-                    <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
-                      <Package className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div className="flex-1">
-                      <h1 className="text-xl font-bold text-blue-600">
-                        {item.name || item.title || 'Unnamed Item'}
-                      </h1>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                      </p>
-                    </div>
+                  <div className="flex-1">
+                    <h1 className="text-xl font-bold text-blue-600">
+                      {item.name || item.title || 'Unnamed Item'}
+                    </h1>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                    </p>
                   </div>
-                  <div className="text-right">
-                    <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
-                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
                 </div>
               </div>
             </div>
