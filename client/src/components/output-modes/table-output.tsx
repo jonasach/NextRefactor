@@ -20,6 +20,7 @@ import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
 import { QualityFlyout } from '@/components/quality-flyout';
+import { ItemFlyout } from '@/components/item-flyout';
 import { FileOutput } from './file-output';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
@@ -1680,9 +1681,22 @@ export function TableOutput() {
                         });
                       })()}
                       <TableCell>
-                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent side="right" className="p-0 border-0 bg-transparent shadow-none">
+                            <ItemFlyout 
+                              item={item}
+                              arenaSessionId={arenaSessionId || ''}
+                              arenaGet={arenaGet}
+                              formatDate={formatDate}
+                              objectType={isItemsMode ? 'items' : isChangesMode ? 'changes' : isRequestsMode ? 'requests' : 'items'}
+                            />
+                          </PopoverContent>
+                        </Popover>
                       </TableCell>
                     </TableRow>
                   ))}
