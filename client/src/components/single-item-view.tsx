@@ -465,8 +465,19 @@ export default function SingleItemView({
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-right flex flex-col items-end gap-2">
                     <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
+                    {isEditMode && hasChanges && (
+                      <Button
+                        size="sm"
+                        onClick={() => saveMutation.mutate()}
+                        disabled={saveMutation.isPending}
+                        className="h-8 bg-green-600 hover:bg-green-700 text-white"
+                      >
+                        <Save className="h-4 w-4 mr-1" />
+                        {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
+                      </Button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -568,22 +579,9 @@ export default function SingleItemView({
                 {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
                   <Card className="bg-purple-50 border-purple-200 h-full flex flex-col">
                     <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200 flex-shrink-0">
-                      <CardTitle className="text-base text-purple-800 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                          Custom Attributes ({detail.additionalAttributes.length})
-                          {hasChanges && (
-                            <Button
-                              size="sm"
-                              onClick={() => saveMutation.mutate()}
-                              disabled={saveMutation.isPending}
-                              className="text-xs h-7 bg-green-600 hover:bg-green-700 ml-4"
-                            >
-                              <Save className="h-3 w-3 mr-1" />
-                              {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
-                            </Button>
-                          )}
-                        </div>
+                      <CardTitle className="text-base text-purple-800 flex items-center gap-2">
+                        <div className="w-2 h-2 bg-purple-500 rounded-full" />
+                        Custom Attributes ({detail.additionalAttributes.length})
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-2 flex-1 overflow-hidden">
