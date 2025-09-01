@@ -271,8 +271,16 @@ export function TableOutput() {
   });
   
   const handleSaveAll = async () => {
-    // Only save items that are both selected and have changes
-    const itemsToSave = Object.keys(editedAttributes).filter(itemGuid => selectedItems.has(itemGuid));
+    let itemsToSave: string[];
+    
+    if (viewMode === 'single') {
+      // In single view mode, save all items that have changes
+      itemsToSave = Object.keys(editedAttributes);
+    } else {
+      // In table/cards mode, only save items that are both selected and have changes
+      itemsToSave = Object.keys(editedAttributes).filter(itemGuid => selectedItems.has(itemGuid));
+    }
+    
     for (const itemGuid of itemsToSave) {
       await saveMutation.mutateAsync(itemGuid);
     }
@@ -1698,18 +1706,13 @@ export function TableOutput() {
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
                       onAttributeChange={(itemGuid, attrGuid, value) => {
-                        console.log('TableOutput: onAttributeChange callback triggered:', { itemGuid, attrGuid, value });
-                        setEditedAttributes(prev => {
-                          const newState = {
-                            ...prev,
-                            [itemGuid]: {
-                              ...prev[itemGuid],
-                              [attrGuid]: value
-                            }
-                          };
-                          console.log('TableOutput: Updated editedAttributes:', newState);
-                          return newState;
-                        });
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
                       }}
                     />
                   ) : isChangesMode ? (
@@ -1723,18 +1726,13 @@ export function TableOutput() {
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
                       onAttributeChange={(itemGuid, attrGuid, value) => {
-                        console.log('TableOutput: onAttributeChange callback triggered:', { itemGuid, attrGuid, value });
-                        setEditedAttributes(prev => {
-                          const newState = {
-                            ...prev,
-                            [itemGuid]: {
-                              ...prev[itemGuid],
-                              [attrGuid]: value
-                            }
-                          };
-                          console.log('TableOutput: Updated editedAttributes:', newState);
-                          return newState;
-                        });
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
                       }}
                     />
                   ) : isQualityMode ? (
@@ -1757,18 +1755,13 @@ export function TableOutput() {
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
                       onAttributeChange={(itemGuid, attrGuid, value) => {
-                        console.log('TableOutput: onAttributeChange callback triggered:', { itemGuid, attrGuid, value });
-                        setEditedAttributes(prev => {
-                          const newState = {
-                            ...prev,
-                            [itemGuid]: {
-                              ...prev[itemGuid],
-                              [attrGuid]: value
-                            }
-                          };
-                          console.log('TableOutput: Updated editedAttributes:', newState);
-                          return newState;
-                        });
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
                       }}
                     />
                   ) : (
@@ -1782,18 +1775,13 @@ export function TableOutput() {
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
                       onAttributeChange={(itemGuid, attrGuid, value) => {
-                        console.log('TableOutput: onAttributeChange callback triggered:', { itemGuid, attrGuid, value });
-                        setEditedAttributes(prev => {
-                          const newState = {
-                            ...prev,
-                            [itemGuid]: {
-                              ...prev[itemGuid],
-                              [attrGuid]: value
-                            }
-                          };
-                          console.log('TableOutput: Updated editedAttributes:', newState);
-                          return newState;
-                        });
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
                       }}
                     />
                   )}

@@ -145,14 +145,11 @@ export default function SingleItemView({
   
   // Handle attribute changes
   const handleAttributeChange = (attrGuid: string, newValue: any) => {
-    console.log('SingleItemView: handleAttributeChange called:', { itemGuid: item.guid, attrGuid, newValue });
     if (onAttributeChange) {
       // Use parent's change tracking when available
-      console.log('SingleItemView: Using parent change tracking');
       onAttributeChange(item.guid, attrGuid, newValue);
     } else {
       // Fall back to local state when no parent callback
-      console.log('SingleItemView: Using local change tracking');
       setLocalEditedAttributes(prev => ({
         ...prev,
         [attrGuid]: newValue
