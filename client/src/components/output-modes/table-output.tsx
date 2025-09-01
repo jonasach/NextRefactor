@@ -799,7 +799,8 @@ export function TableOutput() {
           // Table View
           <div className="h-full">
             <ScrollArea className="h-[750px] w-full border rounded-md">
-              <Table>
+              <ScrollBar orientation="horizontal" />
+              <Table className="min-w-max">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[120px]">
