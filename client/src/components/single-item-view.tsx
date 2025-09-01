@@ -216,29 +216,40 @@ export default function SingleItemView({
   const renderEditableField = (attr: any) => {
     const currentValue = getCurrentValue(attr);
     
-    // Debug: log the attribute structure to understand what data we have
-    console.log('Rendering field for:', attr.name, 'type:', attr.fieldType, 'multiSelect:', attr.multiSelect, 'attr:', attr);
-    
-    // For dropdowns, try multiple sources for possible values
+    // For dropdowns, get all possible values from category attributes
     let possibleValues = [];
     
-    // First try: attribute's own possibleValues
-    if (attr.possibleValues && Array.isArray(attr.possibleValues)) {
-      possibleValues = attr.possibleValues;
-    }
-    // Second try: from category attributes
-    else if (categoryAttributes?.results) {
+    if (categoryAttributes?.results) {
       const categoryAttr = categoryAttributes.results.find((ca: any) => ca.guid === attr.guid);
       if (categoryAttr?.possibleValues && Array.isArray(categoryAttr.possibleValues)) {
         possibleValues = categoryAttr.possibleValues;
       }
     }
-    // Third try: for multi-select, derive from current value if it's an array
-    else if (attr.multiSelect && Array.isArray(attr.value)) {
-      possibleValues = attr.value.map((val: string) => ({ value: val }));
-    }
     
-    console.log('Possible values for', attr.name, ':', possibleValues);
+    // If no category attributes available, create a comprehensive list from current values plus common options
+    if (possibleValues.length === 0 && attr.fieldType === 'FIXED_DROP_DOWN') {
+      // For multi-select fields, we need to ensure all current values are available as options
+      if (attr.multiSelect && Array.isArray(attr.value)) {
+        possibleValues = attr.value.map((val: string) => ({ value: val }));
+        
+        // Add common values for known fields based on the logs
+        if (attr.name === 'Commodity Code') {
+          const allOptions = ['PHARMACY', 'WATER', 'CHEMICAL', 'VIAL'];
+          allOptions.forEach(option => {
+            if (!possibleValues.find(p => p.value === option)) {
+              possibleValues.push({ value: option });
+            }
+          });
+        } else if (attr.name === 'Secondary Divisions') {
+          const allOptions = ['MIBR', 'PETNET INDIA', 'PETNET SPECT', 'PSF'];
+          allOptions.forEach(option => {
+            if (!possibleValues.find(p => p.value === option)) {
+              possibleValues.push({ value: option });
+            }
+          });
+        }
+      }
+    }
     
     switch (attr.fieldType) {
       case 'MULTI_LINE_TEXT':
@@ -294,28 +305,7 @@ export default function SingleItemView({
                 })
               ) : (
                 <div className="text-sm text-muted-foreground">
-                  {/* For multi-select with current values, show them as editable checkboxes */}
-                  {Array.isArray(attr.value) && attr.value.length > 0 ? (
-                    attr.value.map((val: string, idx: number) => (
-                      <div key={idx} className="flex items-center space-x-2">
-                        <Checkbox
-                          checked={selectedValues.includes(val)}
-                          onCheckedChange={(checked) => {
-                            let newValues;
-                            if (checked) {
-                              newValues = [...selectedValues, val];
-                            } else {
-                              newValues = selectedValues.filter((v: string) => v !== val);
-                            }
-                            handleAttributeChange(attr.guid, newValues);
-                          }}
-                        />
-                        <span className="text-sm">{val}</span>
-                      </div>
-                    ))
-                  ) : (
-                    <div>No options available</div>
-                  )}
+                  No dropdown options available - this is a free-form multi-select field
                 </div>
               )}
             </div>
@@ -584,12 +574,6 @@ export default function SingleItemView({
                                   <div className="flex items-center gap-1">
                                     <div className="w-2 h-2 bg-orange-500 rounded-full" />
                                     <span className="text-xs text-orange-600">Modified</span>
-                                  </div>
-                                )}
-                                {item.revisionStatus && item.revisionStatus !== 'WORKING' && (
-                                  <div className="flex items-center gap-1">
-                                    <AlertTriangle className="h-3 w-3 text-amber-500" />
-                                    <span className="text-xs text-amber-600">Non-working revision</span>
                                   </div>
                                 )}
                               </div>
