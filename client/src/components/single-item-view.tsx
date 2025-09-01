@@ -484,8 +484,8 @@ export default function SingleItemView({
             </div>
 
             {/* Two Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left Column - Basic Information with Status */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-[calc(100vh-300px)]">
+              {/* Left Column - Basic Information with Status & Where Used */}
               <div className="space-y-4">
                 <Card className="bg-blue-50 border-blue-200">
                   <CardHeader className="pb-3 bg-blue-100 border-b border-blue-200">
@@ -558,14 +558,27 @@ export default function SingleItemView({
                     </div>
                   </CardContent>
                 </Card>
+
+                {/* Where Used Section */}
+                <Card className="bg-orange-50 border-orange-200 flex-1">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base text-orange-700 flex items-center gap-2">
+                      <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                      Where Used
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-4 space-y-2">
+                    <WhereUsedSection itemGuid={item.guid} />
+                  </CardContent>
+                </Card>
               </div>
 
-              {/* Right Column - Custom Attributes & Where Used */}
-              <div className="space-y-4">
+              {/* Right Column - Custom Attributes */}
+              <div className="space-y-4 h-full">
                 {/* Custom Attributes Section */}
                 {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
-                  <Card className="bg-purple-50 border-purple-200">
-                    <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200">
+                  <Card className="bg-purple-50 border-purple-200 h-full flex flex-col">
+                    <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200 flex-shrink-0">
                       <CardTitle className="text-base text-purple-800 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <div className="w-2 h-2 bg-purple-500 rounded-full" />
@@ -584,8 +597,8 @@ export default function SingleItemView({
                         </div>
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="pt-4">
-                      <div className="grid grid-cols-1 gap-3 max-h-80 overflow-y-auto">
+                    <CardContent className="pt-4 flex-1 overflow-hidden">
+                      <div className="grid grid-cols-1 gap-3 h-full overflow-y-auto">
                         {detail.additionalAttributes.map((attr: any, index: number) => {
                           const hasEdit = editedAttributes[attr.guid] !== undefined;
                           return (
@@ -611,19 +624,6 @@ export default function SingleItemView({
                     </CardContent>
                   </Card>
                 )}
-
-                {/* Where Used Section */}
-                <Card className="bg-orange-50 border-orange-200">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base text-orange-700 flex items-center gap-2">
-                      <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                      Where Used
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-4 space-y-2">
-                    <WhereUsedSection itemGuid={item.guid} />
-                  </CardContent>
-                </Card>
               </div>
             </div>
           </div>
