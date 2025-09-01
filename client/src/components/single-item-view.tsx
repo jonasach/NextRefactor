@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
+import { Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Package, Info, FileText, Edit3, Save, X, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -278,37 +281,69 @@ export default function SingleItemView({
           const selectedValues = Array.isArray(currentValue) ? currentValue : 
             (typeof currentValue === 'string' && currentValue !== '(blank)' && currentValue) ? 
             currentValue.split(';') : [];
-            
+          
           return (
-            <div className="space-y-2">
-              {possibleValues.length > 0 ? (
-                possibleValues.map((option: any) => {
-                  const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
-                  const isChecked = selectedValues.includes(optionValue);
-                  return (
-                    <div key={optionValue} className="flex items-center space-x-2">
-                      <Checkbox
-                        checked={isChecked}
-                        onCheckedChange={(checked) => {
-                          let newValues;
-                          if (checked) {
-                            newValues = [...selectedValues, optionValue];
-                          } else {
-                            newValues = selectedValues.filter((v: string) => v !== optionValue);
-                          }
-                          handleAttributeChange(attr.guid, newValues);
-                        }}
-                      />
-                      <span className="text-sm">{optionValue}</span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  className="w-full justify-between text-left font-normal"
+                >
+                  {selectedValues.length > 0 ? (
+                    <div className="flex flex-wrap gap-1 max-w-[200px]">
+                      {selectedValues.slice(0, 2).map((value: string) => (
+                        <Badge key={value} variant="secondary" className="text-xs">
+                          {value}
+                        </Badge>
+                      ))}
+                      {selectedValues.length > 2 && (
+                        <Badge variant="secondary" className="text-xs">
+                          +{selectedValues.length - 2} more
+                        </Badge>
+                      )}
                     </div>
-                  );
-                })
-              ) : (
-                <div className="text-sm text-muted-foreground">
-                  No dropdown options available - this is a free-form multi-select field
-                </div>
-              )}
-            </div>
+                  ) : (
+                    "Select options..."
+                  )}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[300px] p-0">
+                <Command>
+                  <CommandInput placeholder="Search options..." />
+                  <CommandEmpty>No options found.</CommandEmpty>
+                  <CommandGroup className="max-h-[200px] overflow-auto">
+                    {possibleValues.map((option: any) => {
+                      const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
+                      const isSelected = selectedValues.includes(optionValue);
+                      return (
+                        <CommandItem
+                          key={optionValue}
+                          onSelect={() => {
+                            let newValues;
+                            if (isSelected) {
+                              newValues = selectedValues.filter((v: string) => v !== optionValue);
+                            } else {
+                              newValues = [...selectedValues, optionValue];
+                            }
+                            handleAttributeChange(attr.guid, newValues);
+                          }}
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              isSelected ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {optionValue}
+                        </CommandItem>
+                      );
+                    })}
+                  </CommandGroup>
+                </Command>
+              </PopoverContent>
+            </Popover>
           );
         } else {
           return (
