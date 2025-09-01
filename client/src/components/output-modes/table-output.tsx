@@ -130,10 +130,39 @@ export function TableOutput() {
   // Edit mode state
   const [isEditMode, setIsEditMode] = useState(false);
   const [editedAttributes, setEditedAttributes] = useState<Record<string, Record<string, any>>>({});
+  const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const { toast } = useToast();
   
   // Check if there are any unsaved changes
   const hasUnsavedChanges = Object.keys(editedAttributes).length > 0;
+  
+  // Helper functions for item selection
+  const handleSelectItem = (itemGuid: string, checked: boolean) => {
+    setSelectedItems(prev => {
+      const newSelected = new Set(prev);
+      if (checked) {
+        newSelected.add(itemGuid);
+      } else {
+        newSelected.delete(itemGuid);
+        // Remove from edited attributes if unchecked
+        setEditedAttributes(prevEdited => {
+          const newEdited = { ...prevEdited };
+          delete newEdited[itemGuid];
+          return newEdited;
+        });
+      }
+      return newSelected;
+    });
+  };
+  
+  const handleSelectAll = (checked: boolean, currentItems: ArenaItem[]) => {
+    if (checked) {
+      setSelectedItems(new Set(currentItems.map((item: ArenaItem) => item.guid)));
+    } else {
+      setSelectedItems(new Set());
+      setEditedAttributes({});
+    }
+  };
   
   // Save mutation
   const saveMutation = useMutation({
@@ -185,6 +214,12 @@ export function TableOutput() {
         delete newState[itemGuid];
         return newState;
       });
+      // Remove from selected items
+      setSelectedItems(prev => {
+        const newSelected = new Set(prev);
+        newSelected.delete(itemGuid);
+        return newSelected;
+      });
       // Invalidate the items query to refetch with new data
       queryClient.invalidateQueries({ queryKey: ['arena-category-items', selectedGUID] });
     },
@@ -198,7 +233,9 @@ export function TableOutput() {
   });
   
   const handleSaveAll = async () => {
-    for (const itemGuid of Object.keys(editedAttributes)) {
+    // Only save items that are both selected and have changes
+    const itemsToSave = Object.keys(editedAttributes).filter(itemGuid => selectedItems.has(itemGuid));
+    for (const itemGuid of itemsToSave) {
       await saveMutation.mutateAsync(itemGuid);
     }
   };
@@ -832,9 +869,10 @@ export function TableOutput() {
               size="sm"
               onClick={() => {
                 setIsEditMode(!isEditMode);
-                if (isEditMode && hasUnsavedChanges) {
-                  // Clear unsaved changes when exiting edit mode
+                if (isEditMode) {
+                  // Clear unsaved changes and selections when exiting edit mode
                   setEditedAttributes({});
+                  setSelectedItems(new Set());
                 }
               }}
               className={isEditMode ? "bg-orange-600 hover:bg-orange-700 text-white" : "border-orange-300 text-orange-700 hover:bg-orange-50"}
@@ -936,8 +974,8 @@ export function TableOutput() {
                   <TableRow>
                     <TableHead className="w-[50px]">
                       <Checkbox 
-                        // checked={allSelected}
-                        // onCheckedChange={handleSelectAll}
+                        checked={items.length > 0 && items.every((item: ArenaItem) => selectedItems.has(item.guid))}
+                        onCheckedChange={(checked) => handleSelectAll(!!checked, items)}
                         data-testid="checkbox-select-all"
                         onClick={(e) => e.stopPropagation()}
                       />
@@ -1084,8 +1122,8 @@ export function TableOutput() {
                     >
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Checkbox 
-                          // checked={selectedItems.includes(item.guid)}
-                          // onCheckedChange={(checked) => handleSelectItem(item.guid, checked)}
+                          checked={selectedItems.has(item.guid)}
+                          onCheckedChange={(checked) => handleSelectItem(item.guid, !!checked)}
                           data-testid={`checkbox-item-${item.guid}`}
                         />
                       </TableCell>
@@ -1205,7 +1243,7 @@ export function TableOutput() {
                           
                           return (
                             <TableCell key={attrName} className="hidden xl:table-cell">
-                              {isEditMode ? (
+                              {isEditMode && selectedItems.has(item.guid) ? (
                                 <div onClick={(e) => e.stopPropagation()}>
                                   {attr?.fieldType === 'DATE' || attr?.fieldType === 'DATETIME' ? (
                                     <Input
