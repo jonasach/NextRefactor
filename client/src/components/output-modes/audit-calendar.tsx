@@ -1699,7 +1699,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <div className="min-w-0 flex-1">
                         <span className="font-medium block">{audit.id}</span>
                         {audit.currentStep && (
-                          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium block">{audit.currentStep}</span>
+                          <div className="text-xs text-blue-600 dark:text-blue-400 font-medium block flex items-center gap-1">
+                            {audit.currentStep}
+                            {(() => {
+                              const qualityProcess = getQualityProcessByAuditId(audit.id);
+                              const stepStatus = qualityProcess?.currentStep?.status;
+                              return stepStatus ? (
+                                <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
+                                  {stepStatus}
+                                </Badge>
+                              ) : null;
+                            })()}
+                          </div>
                         )}
                         <span className="text-xs opacity-90 block break-words">{audit.name}</span>
                       </div>
