@@ -1,0 +1,61 @@
+{
+    "count": 3,
+    "results": [
+        {
+            "change": null,
+            "guid": "TBVEJ68WUZIQ9ML7WH7D",
+            "lifecyclePhase": {
+                "guid": "BTDW1OQECHZ2L4N6JO85",
+                "name": "Production"
+            },
+            "notes": null,
+            "number": null,
+            "revisionStatus": "WORKING",
+            "status": 0,
+            "supersededDateTime": null,
+            "url": {
+                "api": "https://api.arenasolutions.com/v1/items/TBVEJ68WUZIQ9ML7WH7D",
+                "app": "https://app.bom.com/TBVEJ68WUZIQ9ML7WH7D"
+            }
+        },
+        {
+            "change": {
+                "deviated": false,
+                "effectiveDateTime": "2025-08-18T18:23:06Z",
+                "guid": "VDXGL8AYW1KN6O3BVWUE",
+                "number": "C00020308"
+            },
+            "guid": "P7RAF24SQVEM5IIOMF12",
+            "lifecyclePhase": {
+                "guid": "BTDW1OQECHZ2L4N6JO85",
+                "name": "Production"
+            },
+            "notes": null,
+            "number": "D",
+            "revisionStatus": "EFFECTIVE",
+            "status": 1,
+            "supersededDateTime": null,
+            "url": {
+                "api": "https://api.arenasolutions.com/v1/items/P7RAF24SQVEM5IIOMF12",
+                "app": "https://app.bom.com/P7RAF24SQVEM5IIOMF12"
+            }
+        },
+        {
+            "change": null,
+            "guid": "0I2LQDF316PXGTU4XYRE",
+            "lifecyclePhase": {
+                "guid": "CUEX2PRFDI03M5O7KP94",
+                "name": "In Design"
+            },
+            "notes": "This Item was released indirectly as a result of releasing Item PN0004216 to In Design.",
+            "number": "D",
+            "revisionStatus": "SUPERSEDED",
+            "status": 2,
+            "supersededDateTime": "2025-08-18T18:23:06Z",
+            "url": {
+                "api": "https://api.arenasolutions.com/v1/items/0I2LQDF316PXGTU4XYRE",
+                "app": "https://app.bom.com/0I2LQDF316PXGTU4XYRE"
+            }
+        }
+    ]
+}

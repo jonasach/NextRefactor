@@ -170,6 +170,35 @@ export function TableOutput() {
       const changes = editedAttributes[itemGuid];
       if (!changes) return;
       
+      // Find the item to check its revision status
+      const item = items?.find((item: any) => item.guid === itemGuid);
+      let workingRevisionGuid = itemGuid;
+      
+      // If not already WORKING revision, find the working revision GUID
+      if (item?.revisionStatus !== "WORKING") {
+        console.log(`Item ${itemGuid} is ${item?.revisionStatus}, finding working revision...`);
+        
+        const revisionsRes = await fetch(`/api/arena/get?endpoint=items/${itemGuid}/revisions`, {
+          headers: {
+            'arena-session-id': arenaSessionId || '',
+          }
+        });
+        
+        if (!revisionsRes.ok) {
+          throw new Error(`Failed to fetch revisions: ${revisionsRes.status}`);
+        }
+        
+        const revisionsData = await revisionsRes.json();
+        const workingRevision = revisionsData.results?.find((rev: any) => rev.revisionStatus === "WORKING");
+        
+        if (!workingRevision) {
+          throw new Error(`No working revision found for item ${itemGuid}. You may need to create one first.`);
+        }
+        
+        workingRevisionGuid = workingRevision.guid;
+        console.log(`Found working revision GUID: ${workingRevisionGuid}`);
+      }
+      
       // Convert changes to Arena API format with full attribute structure
       const additionalAttributes = Object.entries(changes).map(([guid, value]) => {
         // Find the attribute definition to get additional properties
@@ -193,8 +222,8 @@ export function TableOutput() {
         };
       });
       
-      // Use fetch directly since we need custom headers
-      const res = await fetch(`/api/arena/items/${itemGuid}`, {
+      // Use the working revision GUID for the update
+      const res = await fetch(`/api/arena/items/${workingRevisionGuid}`, {
         method: 'PUT',
         headers: {
           'arena-session-id': arenaSessionId || '',
