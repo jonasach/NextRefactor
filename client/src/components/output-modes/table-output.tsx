@@ -410,19 +410,19 @@ export function TableOutput() {
         // Handle different category types
         if (selectedItemWorld?.arenaEndPoint === 'settings/changes/categories') {
           // For Changes: use simple parameter format
-          endpoint = `changes?category.guid=${selectedGUID}`;
+          endpoint = `changes?category.guid=${selectedGUID}&responseview=full`;
           console.log('TableOutput: Fetching changes for category:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'settings/requests/categories') {
           // For Requests: use simple parameter format
-          endpoint = `requests?category.guid=${selectedGUID}`;
+          endpoint = `requests?category.guid=${selectedGUID}&responseview=full`;
           console.log('TableOutput: Fetching requests for category:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint?.includes('settings/files/categories')) {
           // For Files: use simple parameter format
-          endpoint = `files?category.guid=${selectedGUID}`;
+          endpoint = `files?category.guid=${selectedGUID}&responseview=full`;
           console.log('TableOutput: Fetching files for category:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'settings/qualityprocesses/templates') {
           // For Quality: use template parameter format
-          endpoint = `qualityprocesses?template.guid=${selectedGUID}`;
+          endpoint = `qualityprocesses?template.guid=${selectedGUID}&responseview=full`;
           console.log('TableOutput: Fetching quality processes for template:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'equipment-category') {
           // For Equipment: Try simple category parameter approach with full response view
@@ -430,7 +430,7 @@ export function TableOutput() {
           console.log('TableOutput: Fetching equipment with simple category parameter and responseView=full');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
-          // For Items: use complex criteria format
+          // For Items: use complex criteria format with full response view
           const criteria = JSON.stringify([
             [
               {
@@ -441,8 +441,8 @@ export function TableOutput() {
             ]
           ]);
           const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `items?limit=400&criteria=${encodedCriteria}`;
-          console.log('TableOutput: Fetching items for category:', selectedGUID);
+          endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
+          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID);
         }
         
         const response = await arenaGet(endpoint);
