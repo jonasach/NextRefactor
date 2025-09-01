@@ -1052,21 +1052,25 @@ export function TableOutput() {
                         onClick={(e) => e.stopPropagation()}
                       />
                     </TableHead>
-                    <TableHead className="w-[60px]">
-                      <div className="flex justify-center">
-                        <Component className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="w-[60px]">
-                      <div className="flex justify-center">
-                        <Boxes className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    </TableHead>
-                    <TableHead className="w-[50px]">
-                      <div className="flex justify-center">
-                        <Triangle className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                    </TableHead>
+                    {isItemsMode && (
+                      <>
+                        <TableHead className="w-[60px]">
+                          <div className="flex justify-center">
+                            <Component className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        </TableHead>
+                        <TableHead className="w-[60px]">
+                          <div className="flex justify-center">
+                            <Boxes className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        </TableHead>
+                        <TableHead className="w-[50px]">
+                          <div className="flex justify-center">
+                            <Triangle className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        </TableHead>
+                      </>
+                    )}
                     <TableHead className="w-[160px]">
                       <button
                         onClick={() => handleSort('number')}
@@ -1204,29 +1208,33 @@ export function TableOutput() {
                           data-testid={`checkbox-item-${item.guid}`}
                         />
                       </TableCell>
-                      <TableCell className="text-center">
-                        <div className="flex justify-center">
-                          {item.inAssembly && (
-                            <Component className="h-4 w-4 text-orange-600" />
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <div className="flex justify-center">
-                          {((item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' || (item as any).assemblyType === 'SUB_ASSEMBLY') && (
-                            <Boxes className="h-4 w-4 text-blue-600" />
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <div className="flex justify-center">
-                          {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
-                            <div title="Working revision has modifications">
-                              <Triangle className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                      {isItemsMode && (
+                        <>
+                          <TableCell className="text-center">
+                            <div className="flex justify-center">
+                              {item.inAssembly && (
+                                <Component className="h-4 w-4 text-orange-600" />
+                              )}
                             </div>
-                          )}
-                        </div>
-                      </TableCell>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <div className="flex justify-center">
+                              {((item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' || (item as any).assemblyType === 'SUB_ASSEMBLY') && (
+                                <Boxes className="h-4 w-4 text-blue-600" />
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-center">
+                            <div className="flex justify-center">
+                              {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
+                                <div title="Working revision has modifications">
+                                  <Triangle className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
                       <TableCell className="font-medium">
                         <div className="text-sm font-semibold text-blue-800">
                           {item.number && item.url?.app ? (
