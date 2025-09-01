@@ -59,6 +59,11 @@ interface ArenaItem {
   lifecyclePhase?: {
     name: string;
   };
+  assemblyType?: string;
+  inAssembly?: boolean;
+  url?: {
+    app?: string;
+  };
 }
 
 interface AdditionalAttribute {
@@ -1140,7 +1145,7 @@ export function TableOutput() {
                                       </Select>
                                     );
                                   })()
-                                  ) : attr?.fieldType === 'BOOLEAN' ? (
+                                  : attr?.fieldType === 'BOOLEAN' ? (
                                     <Select defaultValue={value === true || value === 'true' ? 'true' : 'false'}>
                                       <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
                                         <SelectValue />
