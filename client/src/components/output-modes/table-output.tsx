@@ -1005,7 +1005,6 @@ export function TableOutput() {
           // Table View
           <div className="h-full">
             <div className="h-[750px] w-full border rounded-md overflow-auto">
-              <TooltipProvider delayDuration={800}>
                 <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
@@ -1491,7 +1490,7 @@ export function TableOutput() {
                                   )}
                                 </div>
                               ) : (
-                                <Tooltip>
+                                <Tooltip delayDuration={800}>
                                   <TooltipTrigger asChild>
                                     <div className="text-sm text-muted-foreground max-w-[120px] truncate cursor-pointer" title="">
                                       {Array.isArray(value) ? (
@@ -1543,7 +1542,6 @@ export function TableOutput() {
                   ))}
                 </TableBody>
                 </Table>
-              </TooltipProvider>
             </div>
           </div>
         ) : viewMode === 'cards' ? (
