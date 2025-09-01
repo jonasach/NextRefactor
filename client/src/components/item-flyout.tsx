@@ -248,7 +248,7 @@ export function ItemFlyout({
               </label>
               <ScrollArea className="h-24">
                 <div className="space-y-1">
-                  {allAdditionalAttributes.slice(0, 5).map((attr: any, index: number) => (
+                  {allAdditionalAttributes.map((attr: any, index: number) => (
                     <div key={attr.guid || index} className="flex justify-between items-start text-xs">
                       <span className="font-medium text-gray-600 truncate w-1/2">{attr.name}:</span>
                       <span className="text-gray-800 truncate w-1/2 text-right">
@@ -256,11 +256,6 @@ export function ItemFlyout({
                       </span>
                     </div>
                   ))}
-                  {allAdditionalAttributes.length > 5 && (
-                    <div className="text-xs text-gray-500 text-center pt-1">
-                      +{allAdditionalAttributes.length - 5} more...
-                    </div>
-                  )}
                 </div>
               </ScrollArea>
             </div>
