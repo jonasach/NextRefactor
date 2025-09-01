@@ -1694,6 +1694,16 @@ export function TableOutput() {
                       arenaGet={arenaGet}
                       formatDate={formatDate}
                       isEditMode={isEditMode}
+                      editedAttributes={editedAttributes}
+                      onAttributeChange={(itemGuid, attrGuid, value) => {
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
+                      }}
                     />
                   ) : isChangesMode ? (
                     // Changes: Use SingleItemView but could be specialized later
@@ -1704,6 +1714,16 @@ export function TableOutput() {
                       arenaGet={arenaGet}
                       formatDate={formatDate}
                       isEditMode={isEditMode}
+                      editedAttributes={editedAttributes}
+                      onAttributeChange={(itemGuid, attrGuid, value) => {
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
+                      }}
                     />
                   ) : isQualityMode ? (
                     // Quality: Use specialized QualitySingleView for step editing
@@ -1723,6 +1743,16 @@ export function TableOutput() {
                       arenaGet={arenaGet}
                       formatDate={formatDate}
                       isEditMode={isEditMode}
+                      editedAttributes={editedAttributes}
+                      onAttributeChange={(itemGuid, attrGuid, value) => {
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
+                      }}
                     />
                   ) : (
                     // Default: Use SingleItemView for other types
@@ -1733,6 +1763,16 @@ export function TableOutput() {
                       arenaGet={arenaGet}
                       formatDate={formatDate}
                       isEditMode={isEditMode}
+                      editedAttributes={editedAttributes}
+                      onAttributeChange={(itemGuid, attrGuid, value) => {
+                        setEditedAttributes(prev => ({
+                          ...prev,
+                          [itemGuid]: {
+                            ...prev[itemGuid],
+                            [attrGuid]: value
+                          }
+                        }));
+                      }}
                     />
                   )}
                 </>

@@ -50,6 +50,8 @@ interface SingleItemViewProps {
   arenaGet: (endpoint: string) => Promise<any>;
   formatDate: (date: string | undefined) => string;
   isEditMode?: boolean;
+  editedAttributes?: {[key: string]: any};
+  onAttributeChange?: (itemGuid: string, attributeGuid: string, value: any) => void;
 }
 
 export default function SingleItemView({ 
@@ -58,7 +60,9 @@ export default function SingleItemView({
   arenaSessionId: propSessionId, 
   arenaGet, 
   formatDate,
-  isEditMode: propIsEditMode = false
+  isEditMode: propIsEditMode = false,
+  editedAttributes: parentEditedAttributes,
+  onAttributeChange
 }: SingleItemViewProps) {
   const { toast } = useToast();
   
@@ -79,8 +83,13 @@ export default function SingleItemView({
   // Edit state management
   const [localEditMode, setLocalEditMode] = useState(false);
   const isEditMode = propIsEditMode || localEditMode;
-  const [editedAttributes, setEditedAttributes] = useState<{[key: string]: any}>({});
-  const [hasChanges, setHasChanges] = useState(false);
+  
+  // Use parent's change tracking if available, otherwise fall back to local state
+  const [localEditedAttributes, setLocalEditedAttributes] = useState<{[key: string]: any}>({});
+  const [localHasChanges, setLocalHasChanges] = useState(false);
+  
+  const editedAttributes = parentEditedAttributes || localEditedAttributes;
+  const itemEditedAttributes = editedAttributes[item.guid] || {};
   
   // Fetch detailed item information
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
@@ -136,11 +145,17 @@ export default function SingleItemView({
   
   // Handle attribute changes
   const handleAttributeChange = (attrGuid: string, newValue: any) => {
-    setEditedAttributes(prev => ({
-      ...prev,
-      [attrGuid]: newValue
-    }));
-    setHasChanges(true);
+    if (onAttributeChange) {
+      // Use parent's change tracking when available
+      onAttributeChange(item.guid, attrGuid, newValue);
+    } else {
+      // Fall back to local state when no parent callback
+      setLocalEditedAttributes(prev => ({
+        ...prev,
+        [attrGuid]: newValue
+      }));
+      setLocalHasChanges(true);
+    }
   };
   
   // Save mutation
@@ -208,8 +223,8 @@ export default function SingleItemView({
   
   // Get current value for an attribute (edited or original)
   const getCurrentValue = (attr: any) => {
-    if (editedAttributes[attr.guid] !== undefined) {
-      return editedAttributes[attr.guid];
+    if (itemEditedAttributes[attr.guid] !== undefined) {
+      return itemEditedAttributes[attr.guid];
     }
     return attr.value;
   };
@@ -576,7 +591,7 @@ export default function SingleItemView({
                     <CardContent className="pt-2 flex-1 overflow-hidden">
                       <div className="space-y-0 h-full overflow-y-auto">
                         {detail.additionalAttributes.map((attr: any, index: number) => {
-                          const hasEdit = editedAttributes[attr.guid] !== undefined;
+                          const hasEdit = itemEditedAttributes[attr.guid] !== undefined;
                           return (
                             <div key={attr.guid || index} className="border-b border-purple-100 py-0.5 last:border-b-0">
                               <div className="flex items-center justify-between mb-0">
