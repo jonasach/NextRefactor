@@ -123,27 +123,58 @@ export default function SingleItemView({
           </div>
         ) : (
           <div className="space-y-4">
-            {/* Main Header */}
-            <div className="flex items-start gap-3 mb-6">
-              <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
-                <Package className="h-6 w-6 text-blue-600" />
+            {/* Main Header with Thumbnail */}
+            <div className="flex items-start gap-6 mb-6">
+              {/* Thumbnail - Top Left */}
+              <div className="flex-shrink-0">
+                {isImageLoading ? (
+                  <div className="w-[200px] h-[200px] bg-gray-200 rounded-lg animate-pulse"></div>
+                ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
+                  <img 
+                    src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
+                    alt={item.name || 'Item image'}
+                    className="w-[200px] h-[200px] object-cover rounded-lg border"
+                    onError={(e) => {
+                      console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <div className="w-[200px] h-[200px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <Package className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                      <div className="text-xs text-gray-500">No image available</div>
+                    </div>
+                  </div>
+                )}
               </div>
+              
+              {/* Header Info */}
               <div className="flex-1">
-                <h1 className="text-xl font-bold text-blue-600">
-                  {item.name || item.title || 'Unnamed Item'}
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                </p>
-              </div>
-              <div className="text-right">
-                <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3">
+                    <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center flex-shrink-0">
+                      <Package className="h-6 w-6 text-blue-600" />
+                    </div>
+                    <div className="flex-1">
+                      <h1 className="text-xl font-bold text-blue-600">
+                        {item.name || item.title || 'Unnamed Item'}
+                      </h1>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Two Column Layout */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Left Column - Basic Information */}
+              {/* Left Column - Basic Information with Status */}
               <div className="space-y-4">
                 <Card className="bg-blue-50 border-blue-200">
                   <CardHeader className="pb-3 bg-blue-100 border-b border-blue-200">
@@ -171,92 +202,55 @@ export default function SingleItemView({
                       <label className="text-xs font-semibold text-blue-700">Category:</label>
                       <p className="text-sm">{typeof item.category === 'object' ? item.category?.name : item.category || 'N/A'}</p>
                     </div>
-                  </CardContent>
-                </Card>
-
-                {/* Item Image Section */}
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base text-orange-700 flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Item Image
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-4">
-                    {isImageLoading ? (
-                      <div className="w-[250px] h-[250px] bg-gray-200 rounded-lg animate-pulse mx-auto"></div>
-                    ) : (itemImage || detail.imageUrl || detail.image || detail.thumbnail) ? (
-                      <img 
-                        src={itemImage || detail.imageUrl || detail.image || detail.thumbnail} 
-                        alt={item.name || 'Item image'}
-                        className="w-[250px] h-[250px] object-cover rounded-lg border mx-auto"
-                        onError={(e) => {
-                          console.log('Image failed to load:', itemImage || detail.imageUrl || detail.image || detail.thumbnail);
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-[250px] h-[250px] bg-gray-50 border-2 border-dashed border-gray-200 rounded-lg flex items-center justify-center mx-auto">
-                        <Package className="h-8 w-8 text-gray-400" />
-                        <div className="ml-2 text-xs text-gray-500">No image available</div>
+                    <div className="border-t border-blue-200 pt-4 mt-4">
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-xs font-semibold text-blue-700">Status:</label>
+                          <div className="mt-1">
+                            {item.revisionStatus && (
+                              <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
+                                {item.revisionStatus}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs font-semibold text-blue-700">Lifecycle Phase:</label>
+                          <div className="mt-1">
+                            {item.lifecyclePhase && (
+                              <Badge 
+                                variant="outline" 
+                                className={cn(
+                                  "text-xs",
+                                  (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                                   item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
+                                  item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                                  (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                                   item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                                   item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                                )}
+                              >
+                                {item.lifecyclePhase.name}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs font-semibold text-blue-700">Owner:</label>
+                          <p className="text-sm">{item.creator?.fullName || 'N/A'}</p>
+                        </div>
+                        <div>
+                          <label className="text-xs font-semibold text-blue-700">Created:</label>
+                          <p className="text-sm">{formatDate(item.creationDateTime)}</p>
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
 
-              {/* Right Column - Status & Additional Info */}
+              {/* Right Column - Custom Attributes & Where Used */}
               <div className="space-y-4">
-                <Card className="bg-green-50 border-green-200">
-                  <CardHeader className="pb-3 bg-green-100 border-b border-green-200">
-                    <CardTitle className="text-base text-green-800 flex items-center gap-2">
-                      <div className="w-2 h-2 bg-green-500 rounded-full" />
-                      Status & Lifecycle
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-4 space-y-4">
-                    <div>
-                      <label className="text-xs font-semibold text-green-700">Status:</label>
-                      <div className="mt-1">
-                        {item.revisionStatus && (
-                          <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
-                            {item.revisionStatus}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-green-700">Lifecycle Phase:</label>
-                      <div className="mt-1">
-                        {item.lifecyclePhase && (
-                          <Badge 
-                            variant="outline" 
-                            className={cn(
-                              "text-xs",
-                              (item.lifecyclePhase.name.toLowerCase().includes('production') || 
-                               item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
-                              item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
-                              (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
-                               item.lifecyclePhase.name.toLowerCase().includes('pending') ||
-                               item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
-                            )}
-                          >
-                            {item.lifecyclePhase.name}
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-green-700">Owner:</label>
-                      <p className="text-sm">{item.creator?.fullName || 'N/A'}</p>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-green-700">Created:</label>
-                      <p className="text-sm">{formatDate(item.creationDateTime)}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-
                 {/* Custom Attributes Section */}
                 {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
                   <Card className="bg-purple-50 border-purple-200">
