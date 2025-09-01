@@ -1287,15 +1287,21 @@ export function TableOutput() {
                                             <SelectContent>
                                               {possibleValues.length > 0 ? (
                                                 possibleValues.map((option: string, idx: number) => {
-                                                  const isSelected = currentValues.includes(option);
+                                                  // Check both current values and any edited values
+                                                  const editedValues = editedAttributes[item.guid]?.[attr.guid];
+                                                  const finalValues = editedValues !== undefined ? 
+                                                    (Array.isArray(editedValues) ? editedValues : [editedValues]) : 
+                                                    currentValues;
+                                                  const isSelected = finalValues.includes(option);
+                                                  
                                                   return (
-                                                    <div key={idx} className="flex items-center space-x-2 px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                                                    <div key={idx} className="flex items-center space-x-2 px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
                                                       onClick={(e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
                                                         const newValues = isSelected 
-                                                          ? currentValues.filter(v => v !== option)
-                                                          : [...currentValues, option];
+                                                          ? finalValues.filter(v => v !== option)
+                                                          : [...finalValues, option];
                                                         setEditedAttributes(prev => ({
                                                           ...prev,
                                                           [item.guid]: {
@@ -1305,7 +1311,10 @@ export function TableOutput() {
                                                         }));
                                                       }}
                                                     >
-                                                      <Checkbox checked={isSelected} />
+                                                      <Checkbox 
+                                                        checked={isSelected}
+                                                        onChange={() => {}} // Controlled by the div click
+                                                      />
                                                       <span className="text-sm">{option}</span>
                                                     </div>
                                                   );
