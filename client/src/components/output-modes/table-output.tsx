@@ -1222,36 +1222,84 @@ export function TableOutput() {
                                       (catAttr: any) => catAttr.guid === attr?.guid || catAttr.name === attr?.name
                                     );
                                     const possibleValues = attrDef?.possibleValues || [];
+                                    const isMultiSelect = attr?.multiSelect === true || attrDef?.multiSelect === true;
                                     
-                                    return (
-                                      <Select 
-                                        defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}
-                                        onValueChange={(newValue) => {
-                                          setEditedAttributes(prev => ({
-                                            ...prev,
-                                            [item.guid]: {
-                                              ...prev[item.guid],
-                                              [attr.guid]: newValue
-                                            }
-                                          }));
-                                        }}
-                                      >
-                                        <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
-                                          <SelectValue placeholder="Select..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                          {possibleValues.length > 0 ? (
-                                            possibleValues.map((option: string, idx: number) => (
-                                              <SelectItem key={idx} value={option}>
-                                                {option}
-                                              </SelectItem>
-                                            ))
-                                          ) : (
-                                            <SelectItem value="no-options" disabled>No options available</SelectItem>
-                                          )}
-                                        </SelectContent>
-                                      </Select>
-                                    );
+                                    if (isMultiSelect) {
+                                      // Multi-select dropdown using multiple checkboxes
+                                      const currentValues = Array.isArray(value) ? value : 
+                                        (value && value !== '(blank)' ? [String(value)] : []);
+                                      
+                                      return (
+                                        <div className="relative">
+                                          <Select value="">
+                                            <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
+                                              <SelectValue placeholder={currentValues.length > 0 ? `${currentValues.length} selected` : "Select..."} />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                              {possibleValues.length > 0 ? (
+                                                possibleValues.map((option: string, idx: number) => {
+                                                  const isSelected = currentValues.includes(option);
+                                                  return (
+                                                    <div key={idx} className="flex items-center space-x-2 px-2 py-1 hover:bg-gray-100 cursor-pointer"
+                                                      onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        const newValues = isSelected 
+                                                          ? currentValues.filter(v => v !== option)
+                                                          : [...currentValues, option];
+                                                        setEditedAttributes(prev => ({
+                                                          ...prev,
+                                                          [item.guid]: {
+                                                            ...prev[item.guid],
+                                                            [attr.guid]: newValues
+                                                          }
+                                                        }));
+                                                      }}
+                                                    >
+                                                      <Checkbox checked={isSelected} />
+                                                      <span className="text-sm">{option}</span>
+                                                    </div>
+                                                  );
+                                                })
+                                              ) : (
+                                                <div className="px-2 py-1 text-sm text-gray-500">No options available</div>
+                                              )}
+                                            </SelectContent>
+                                          </Select>
+                                        </div>
+                                      );
+                                    } else {
+                                      // Single-select dropdown
+                                      return (
+                                        <Select 
+                                          defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}
+                                          onValueChange={(newValue) => {
+                                            setEditedAttributes(prev => ({
+                                              ...prev,
+                                              [item.guid]: {
+                                                ...prev[item.guid],
+                                                [attr.guid]: newValue
+                                              }
+                                            }));
+                                          }}
+                                        >
+                                          <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
+                                            <SelectValue placeholder="Select..." />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            {possibleValues.length > 0 ? (
+                                              possibleValues.map((option: string, idx: number) => (
+                                                <SelectItem key={idx} value={option}>
+                                                  {option}
+                                                </SelectItem>
+                                              ))
+                                            ) : (
+                                              <SelectItem value="no-options" disabled>No options available</SelectItem>
+                                            )}
+                                          </SelectContent>
+                                        </Select>
+                                      );
+                                    }
                                   })()
                                   : attr?.fieldType === 'BOOLEAN' ? (
                                     <Select 
