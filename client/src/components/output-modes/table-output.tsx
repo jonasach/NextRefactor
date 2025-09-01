@@ -803,7 +803,9 @@ export function TableOutput() {
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[60px]">
-                      <span className="text-xs font-medium text-muted-foreground">Type</span>
+                      <div className="flex justify-center">
+                        <Boxes className="h-4 w-4 text-muted-foreground" />
+                      </div>
                     </TableHead>
                     <TableHead className="w-[160px]">
                       <button
