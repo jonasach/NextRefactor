@@ -868,18 +868,28 @@ export function TableOutput() {
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                         data-testid="sort-revision"
                       >
-                        Rev
+                        Rev #
                         {getSortIcon('revisionNumber')}
+                      </button>
+                    </TableHead>
+                    <TableHead className="hidden lg:table-cell w-[100px]">
+                      <button
+                        onClick={() => handleSort('revisionStatus')}
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        data-testid="sort-rev-status"
+                      >
+                        Rev Status
+                        {getSortIcon('revisionStatus')}
                       </button>
                     </TableHead>
                     <TableHead className="hidden lg:table-cell w-[120px]">
                       <button
-                        onClick={() => handleSort('revisionStatus')}
+                        onClick={() => handleSort('lifecyclePhase')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-status"
+                        data-testid="sort-lifecycle"
                       >
-                        Status
-                        {getSortIcon('revisionStatus')}
+                        Lifecycle
+                        {getSortIcon('lifecyclePhase')}
                       </button>
                     </TableHead>
                     {/* Dynamic Custom Attribute Columns - Equipment specific */}
@@ -1000,10 +1010,12 @@ export function TableOutput() {
                         <div className="text-xs font-medium">
                           {item.revisionNumber || 'N/A'}
                         </div>
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
                         {item.revisionStatus && (
-                          <div className="text-xs text-muted-foreground mt-1">
+                          <Badge variant="outline" className="text-xs border-gray-300 text-gray-700 bg-gray-50">
                             {item.revisionStatus}
-                          </div>
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
@@ -1011,7 +1023,7 @@ export function TableOutput() {
                           <Badge 
                             variant="outline" 
                             className={cn(
-                              "text-xs ml-1",
+                              "text-xs",
                               (item.lifecyclePhase.name.toLowerCase().includes('production') || 
                                item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                               item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
