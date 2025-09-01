@@ -1274,9 +1274,15 @@ export function TableOutput() {
                                     const isMultiSelect = attr?.multiSelect === true || attrDef?.multiSelect === true;
                                     
                                     if (isMultiSelect) {
-                                      // Multi-select dropdown using multiple checkboxes
-                                      const currentValues = Array.isArray(value) ? value : 
-                                        (value && value !== '(blank)' ? [String(value)] : []);
+                                      // Multi-select dropdown using multiple checkboxes  
+                                      // Handle semicolon-separated values from Arena PLM
+                                      let currentValues = [];
+                                      if (Array.isArray(value)) {
+                                        currentValues = value;
+                                      } else if (value && value !== '(blank)') {
+                                        // Split semicolon-separated values
+                                        currentValues = String(value).split(';').map(v => v.trim()).filter(v => v);
+                                      }
                                       
                                       return (
                                         <div className="relative">
