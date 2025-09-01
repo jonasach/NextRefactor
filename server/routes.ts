@@ -270,12 +270,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const arenaSessionId = req.headers['arena-session-id'] as string;
       const categoryGuid = req.params.categoryGuid;
+      const categoryType = req.query.type as string || 'items'; // Default to items for backward compatibility
 
       if (!arenaSessionId || !categoryGuid) {
         return res.status(400).json({ message: 'Session ID and category GUID are required' });
       }
 
-      const remoteApiUrl = `https://api.arenasolutions.com/v1/settings/items/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      let remoteApiUrl: string;
+      if (categoryType === 'changes') {
+        remoteApiUrl = `https://api.arenasolutions.com/v1/settings/changes/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      } else if (categoryType === 'requests') {
+        remoteApiUrl = `https://api.arenasolutions.com/v1/settings/requests/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      } else if (categoryType === 'files') {
+        remoteApiUrl = `https://api.arenasolutions.com/v1/settings/files/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      } else {
+        // Default to items
+        remoteApiUrl = `https://api.arenasolutions.com/v1/settings/items/categories/${categoryGuid}/attributes?includePossibleValues=true`;
+      }
       
       console.log('Fetching category attributes from:', remoteApiUrl);
       
@@ -797,6 +808,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Arena item update error:', error);
       res.status(500).json({ message: "Arena item update request failed" });
+    }
+  });
+
+  // PUT endpoint for updating change additional attributes
+  app.put("/api/arena/changes/:changeGuid", async (req: Request, res: Response) => {
+    try {
+      const { changeGuid } = req.params;
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const { additionalAttributes } = req.body;
+
+      if (!arenaSessionId || !changeGuid) {
+        return res.status(400).json({ message: 'Session ID and change GUID are required' });
+      }
+
+      if (!additionalAttributes || typeof additionalAttributes !== 'object') {
+        return res.status(400).json({ message: 'Additional attributes are required' });
+      }
+
+      console.log('Arena change update request:', changeGuid, 'attributes:', additionalAttributes);
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/changes/${changeGuid}`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'PUT',
+        headers: {
+          'arena_session_id': arenaSessionId,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ additionalAttributes }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.log('Arena change update failed:', response.status, response.statusText, data);
+        return res.status(response.status).json({ message: 'Arena change update failed', details: data });
+      }
+
+      console.log('Arena change update successful:', response.status);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error('Arena change update error:', error);
+      res.status(500).json({ message: "Arena change update request failed" });
     }
   });
 

@@ -110,6 +110,10 @@ interface ItemDetail {
   isAssembly?: boolean;
   offTheShelf?: boolean;
   additionalAttributes?: AdditionalAttribute[];
+  modifiedBom?: boolean;
+  modifiedFiles?: boolean;
+  modifiedSourcing?: boolean;
+  modifiedSpecs?: boolean;
   [key: string]: any; // For other standard fields
 }
 
@@ -173,35 +177,6 @@ export function TableOutput() {
       const changes = editedAttributes[itemGuid];
       if (!changes) return;
       
-      // Find the item to check its revision status
-      const item = items?.find((item: any) => item.guid === itemGuid);
-      let workingRevisionGuid = itemGuid;
-      
-      // If not already WORKING revision, find the working revision GUID
-      if (item?.revisionStatus !== "WORKING") {
-        console.log(`Item ${itemGuid} is ${item?.revisionStatus}, finding working revision...`);
-        
-        const revisionsRes = await fetch(`/api/arena/get?endpoint=items/${itemGuid}/revisions`, {
-          headers: {
-            'arena-session-id': arenaSessionId || '',
-          }
-        });
-        
-        if (!revisionsRes.ok) {
-          throw new Error(`Failed to fetch revisions: ${revisionsRes.status}`);
-        }
-        
-        const revisionsData = await revisionsRes.json();
-        const workingRevision = revisionsData.results?.find((rev: any) => rev.revisionStatus === "WORKING");
-        
-        if (!workingRevision) {
-          throw new Error(`No working revision found for item ${itemGuid}. You may need to create one first.`);
-        }
-        
-        workingRevisionGuid = workingRevision.guid;
-        console.log(`Found working revision GUID: ${workingRevisionGuid}`);
-      }
-      
       // Convert changes to Arena API format - only guid and value needed
       const additionalAttributes = Object.entries(changes).map(([guid, value]) => {
         // Keep arrays as arrays for multi-select, don't convert to semicolon strings
@@ -213,10 +188,50 @@ export function TableOutput() {
       
       // Log the full request details
       const requestBody = { additionalAttributes };
-      console.log(`Updating item ${workingRevisionGuid} with:`, JSON.stringify(requestBody, null, 2));
       
-      // Use the working revision GUID for the update
-      const res = await fetch(`/api/arena/items/${workingRevisionGuid}`, {
+      let endpoint: string;
+      if (isChangesMode) {
+        endpoint = `/api/arena/changes/${itemGuid}`;
+        console.log(`Updating change ${itemGuid} with:`, JSON.stringify(requestBody, null, 2));
+      } else if (isRequestsMode) {
+        // Will implement this later for requests
+        endpoint = `/api/arena/requests/${itemGuid}`;
+        console.log(`Updating request ${itemGuid} with:`, JSON.stringify(requestBody, null, 2));
+      } else {
+        // Items mode - handle revision logic
+        const item = items?.find((item: any) => item.guid === itemGuid);
+        let workingRevisionGuid = itemGuid;
+        
+        // If not already WORKING revision, find the working revision GUID
+        if (item?.revisionStatus !== "WORKING") {
+          console.log(`Item ${itemGuid} is ${item?.revisionStatus}, finding working revision...`);
+          
+          const revisionsRes = await fetch(`/api/arena/get?endpoint=items/${itemGuid}/revisions`, {
+            headers: {
+              'arena-session-id': arenaSessionId || '',
+            }
+          });
+          
+          if (!revisionsRes.ok) {
+            throw new Error(`Failed to fetch revisions: ${revisionsRes.status}`);
+          }
+          
+          const revisionsData = await revisionsRes.json();
+          const workingRevision = revisionsData.results?.find((rev: any) => rev.revisionStatus === "WORKING");
+          
+          if (!workingRevision) {
+            throw new Error(`No working revision found for item ${itemGuid}. You may need to create one first.`);
+          }
+          
+          workingRevisionGuid = workingRevision.guid;
+          console.log(`Found working revision GUID: ${workingRevisionGuid}`);
+        }
+        
+        endpoint = `/api/arena/items/${workingRevisionGuid}`;
+        console.log(`Updating item ${workingRevisionGuid} with:`, JSON.stringify(requestBody, null, 2));
+      }
+      
+      const res = await fetch(endpoint, {
         method: 'PUT',
         headers: {
           'arena-session-id': arenaSessionId || '',
@@ -232,9 +247,10 @@ export function TableOutput() {
       return res.json();
     },
     onSuccess: (data, itemGuid) => {
+      const objectType = isChangesMode ? 'Change' : isRequestsMode ? 'Request' : 'Item';
       toast({
         title: "Success",
-        description: "Item attributes updated successfully",
+        description: `${objectType} attributes updated successfully`,
       });
       // Remove the saved item from edited attributes
       setEditedAttributes(prev => {
@@ -318,19 +334,7 @@ export function TableOutput() {
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch attributes for the current category (for edit mode)
-  const { data: currentCategoryAttributes } = useQuery({
-    queryKey: ['arena-current-category-attributes', selectedGUID],
-    queryFn: async () => {
-      if (!selectedGUID) return null;
-      const response = await fetch(`/api/arena/category/${selectedGUID}/attributes`, {
-        headers: { 'arena-session-id': arenaSessionId || '' }
-      });
-      return response.json();
-    },
-    enabled: !!arenaSessionId && !!selectedGUID && isEditMode,
-    staleTime: 10 * 60 * 1000, // 10 minutes
-  });
+
 
 
   // Random value generation functions
@@ -572,6 +576,26 @@ export function TableOutput() {
   const isRequestsMode = selectedItemWorld?.arenaEndPoint === 'settings/requests/categories';
   const isEquipmentMode = selectedItemWorld?.arenaEndPoint === 'equipment-category';
 
+  // Fetch attributes for the current category (for displaying additional attributes in table/single view)
+  const { data: currentCategoryAttributes } = useQuery({
+    queryKey: ['arena-category-attributes-current', selectedGUID, selectedItemWorld?.arenaEndPoint],
+    queryFn: async () => {
+      if (!selectedGUID || !selectedItemWorld?.arenaEndPoint) return null;
+      
+      let categoryType = 'items'; // Default
+      if (selectedItemWorld.arenaEndPoint === 'settings/changes/categories') categoryType = 'changes';
+      else if (selectedItemWorld.arenaEndPoint === 'settings/requests/categories') categoryType = 'requests';
+      else if (selectedItemWorld.arenaEndPoint?.includes('settings/files/categories')) categoryType = 'files';
+      
+      const response = await fetch(`/api/arena/category/${selectedGUID}/attributes?type=${categoryType}`, {
+        headers: { 'arena-session-id': arenaSessionId || '' }
+      });
+      return response.json();
+    },
+    enabled: !!arenaSessionId && !!selectedGUID && (isItemsMode || isChangesMode || isRequestsMode || isFilesMode),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+
   // Navigation functions for single view
   const navigateToFirst = () => setCurrentSingleIndex(0);
   const navigateToLast = (totalItems: number) => setCurrentSingleIndex(Math.max(0, totalItems - 1));
@@ -591,9 +615,19 @@ export function TableOutput() {
         
         // Handle different category types
         if (selectedItemWorld?.arenaEndPoint === 'settings/changes/categories') {
-          // For Changes: use simple parameter format
-          endpoint = `changes?category.guid=${selectedGUID}&responseview=full`;
-          console.log('TableOutput: Fetching changes for category:', selectedGUID);
+          // For Changes: use criteria format to get additional attributes
+          const criteria = JSON.stringify([
+            [
+              {
+                "attribute": "category.guid",
+                "value": selectedGUID,
+                "operator": "IS_EQUAL_TO"
+              }
+            ]
+          ]);
+          const encodedCriteria = encodeURIComponent(criteria);
+          endpoint = `changes?limit=400&criteria=${encodedCriteria}&responseview=full`;
+          console.log('TableOutput: Fetching changes for category with full attributes:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'settings/requests/categories') {
           // For Requests: use simple parameter format
           endpoint = `requests?category.guid=${selectedGUID}&responseview=full`;
@@ -1039,7 +1073,7 @@ export function TableOutput() {
                       </div>
                     </TableHead>
                     <TableHead className="w-[50px]">
-                      <div className="flex justify-center" title="Modifications">
+                      <div className="flex justify-center">
                         <Triangle className="h-4 w-4 text-muted-foreground" />
                       </div>
                     </TableHead>
@@ -1197,7 +1231,9 @@ export function TableOutput() {
                       <TableCell className="text-center">
                         <div className="flex justify-center">
                           {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
-                            <Triangle className="h-4 w-4 text-yellow-500 fill-yellow-500" title="Working revision has modifications" />
+                            <div title="Working revision has modifications">
+                              <Triangle className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                            </div>
                           )}
                         </div>
                       </TableCell>
