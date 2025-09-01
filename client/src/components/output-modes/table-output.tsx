@@ -903,15 +903,35 @@ export function TableOutput() {
                         </TableHead>
                       </>
                     )}
-                    {/* General Custom Attributes Column */}
-                    <TableHead className="hidden xl:table-cell w-[80px]">
-                      <button
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="header-custom-attrs"
-                      >
-                        Attributes
-                      </button>
-                    </TableHead>
+                    {/* Dynamic Custom Attribute Columns for common attributes */}
+                    {items.length > 0 && (() => {
+                      // Get common custom attributes across items
+                      const attributeFrequency: Record<string, number> = {};
+                      items.forEach((item: ArenaItem) => {
+                        (item as any).additionalAttributes?.forEach((attr: any) => {
+                          if (attr.name && attr.value && attr.value !== '(blank)') {
+                            attributeFrequency[attr.name] = (attributeFrequency[attr.name] || 0) + 1;
+                          }
+                        });
+                      });
+                      
+                      // Get top 3 most common attributes
+                      const topAttributes = Object.entries(attributeFrequency)
+                        .sort(([,a], [,b]) => b - a)
+                        .slice(0, 3)
+                        .map(([name]) => name);
+                      
+                      return topAttributes.map((attrName) => (
+                        <TableHead key={attrName} className="hidden xl:table-cell w-[120px]">
+                          <button
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid={`header-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                          >
+                            <span className="truncate">{attrName}</span>
+                          </button>
+                        </TableHead>
+                      ));
+                    })()}
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -1034,18 +1054,52 @@ export function TableOutput() {
                           </TableCell>
                         </>
                       )}
-                      {/* General Custom Attributes Cell */}
-                      <TableCell className="hidden xl:table-cell">
-                        <div className="text-xs text-muted-foreground">
-                          {(item as any).additionalAttributes?.length > 0 ? (
-                            <Badge variant="secondary" className="text-xs h-5">
-                              {(item as any).additionalAttributes.length}
-                            </Badge>
-                          ) : (
-                            <span className="text-xs text-gray-400">None</span>
-                          )}
-                        </div>
-                      </TableCell>
+                      {/* Dynamic Custom Attribute Cells */}
+                      {items.length > 0 && (() => {
+                        // Get common custom attributes across items
+                        const attributeFrequency: Record<string, number> = {};
+                        items.forEach((item: ArenaItem) => {
+                          (item as any).additionalAttributes?.forEach((attr: any) => {
+                            if (attr.name && attr.value && attr.value !== '(blank)') {
+                              attributeFrequency[attr.name] = (attributeFrequency[attr.name] || 0) + 1;
+                            }
+                          });
+                        });
+                        
+                        // Get top 3 most common attributes
+                        const topAttributes = Object.entries(attributeFrequency)
+                          .sort(([,a], [,b]) => b - a)
+                          .slice(0, 3)
+                          .map(([name]) => name);
+                        
+                        return topAttributes.map((attrName) => {
+                          const attr = (item as any).additionalAttributes?.find(
+                            (a: any) => a.name === attrName
+                          );
+                          const value = attr?.value;
+                          
+                          return (
+                            <TableCell key={attrName} className="hidden xl:table-cell">
+                              <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                                {Array.isArray(value) ? (
+                                  <div className="flex flex-wrap gap-1">
+                                    {value.slice(0, 2).map((val: string, idx: number) => (
+                                      <Badge key={idx} variant="outline" className="text-xs">
+                                        {val}
+                                      </Badge>
+                                    ))}
+                                    {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
+                                  </div>
+                                ) : value && value !== '(blank)' ? (
+                                  String(value)
+                                ) : (
+                                  'N/A'
+                                )}
+                              </div>
+                            </TableCell>
+                          );
+                        });
+                      })()}
                       <TableCell>
                         <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                           <MoreHorizontal className="h-4 w-4" />
