@@ -1000,7 +1000,16 @@ export function TableOutput() {
                           </div>
                         ) : (
                           <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            {(item as any).format?.toUpperCase() || 'FILE'}
+                            {(() => {
+                              // For non-equipment items, try to show assembly type or category info
+                              if (item.assemblyType) {
+                                return item.assemblyType.replace(/_/g, ' ');
+                              }
+                              if (item.category && typeof item.category === 'object' && item.category.name) {
+                                return item.category.name.split(',')[0].trim();
+                              }
+                              return 'ITEM';
+                            })()}
                           </div>
                         )}
                       </TableCell>
