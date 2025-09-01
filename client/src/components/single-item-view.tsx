@@ -101,8 +101,8 @@ export default function SingleItemView({
       try {
         let endpoint;
         if (objectType === 'changes') {
-          // For Changes: Use includeEmptyAdditionalAttributes parameter
-          endpoint = `changes/${item.guid}?includeEmptyAdditionalAttributes=true`;
+          // For Changes: Use simple endpoint with no parameters
+          endpoint = `changes/${item.guid}`;
         } else {
           // For Items and others: Use includeEmptyAdditionalAttributes parameter
           endpoint = `${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`;

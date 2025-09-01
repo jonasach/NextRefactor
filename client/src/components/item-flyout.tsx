@@ -60,7 +60,7 @@ export function ItemFlyout({
       try {
         let endpoint;
         if (objectType === 'changes') {
-          endpoint = `changes/${item.guid}?includeEmptyAdditionalAttributes=true`;
+          endpoint = `changes/${item.guid}`;
         } else {
           endpoint = `${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`;
         }
