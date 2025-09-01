@@ -988,27 +988,22 @@ export function TableOutput() {
                                 (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV' || attr.apiName === 'DVFY3QSGEJ0I1KZ1FONV'
                               );
                               const value = equipmentTypeAttr?.value;
-                              // Enhanced debug logging
-                              if (!value && (item as any).additionalAttributes?.length > 0) {
-                                console.log('Equipment Type NOT FOUND - Item:', item.guid);
-                                console.log('Looking for GUID: DVFY3QSGEJ0I1KZ1FONV');
-                                console.log('Available attributes:', (item as any).additionalAttributes?.map((a: any) => ({ 
-                                  name: a.name, 
-                                  guid: a.guid, 
-                                  apiName: a.apiName,
-                                  value: a.value 
-                                })));
-                              }
+                              console.log('Equipment Type for item', item.guid, ':', value || 'NOT FOUND');
                               return value || 'N/A';
                             })()}
                           </div>
                         ) : (
                           <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                             {(() => {
-                              // For non-equipment items, try to show assembly type or category info
-                              if (item.assemblyType) {
-                                return item.assemblyType.replace(/_/g, ' ');
+                              // For non-equipment items, show assembly type (cleaned up)
+                              if ((item as any).assemblyType && (item as any).assemblyType !== 'NOT_AN_ASSEMBLY') {
+                                return (item as any).assemblyType.replace(/_/g, ' ');
                               }
+                              // Show simplified assembly status
+                              if ((item as any).assemblyType === 'NOT_AN_ASSEMBLY') {
+                                return 'COMPONENT';
+                              }
+                              // Fallback to category
                               if (item.category && typeof item.category === 'object' && item.category.name) {
                                 return item.category.name.split(',')[0].trim();
                               }
