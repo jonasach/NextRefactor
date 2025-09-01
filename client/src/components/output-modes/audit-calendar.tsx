@@ -209,6 +209,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     return qualityData.results.find((item: QualityProcess) => item.number === selectedAudit.id);
   };
   
+  // Get the full Arena data for any audit by ID
+  const getQualityProcessByAuditId = (auditId: string) => {
+    if (!qualityData?.results) return null;
+    return qualityData.results.find((item: QualityProcess) => item.number === auditId);
+  };
+  
   // Fetch quality processes from Arena API (only when template is selected)
   const endpoint = templateGuid 
     ? `qualityprocesses?limit=400&template.guid=${templateGuid}&responseview=full`
@@ -2132,7 +2138,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                             </Badge>
                           </div>
                           {audit.currentStep && (
-                            <div className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-1">{audit.currentStep}</div>
+                            <div className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-1">
+                              {audit.currentStep}
+                              {(() => {
+                                const qualityProcess = getQualityProcessByAuditId(audit.id);
+                                const stepStatus = qualityProcess?.currentStep?.status;
+                                return stepStatus ? (
+                                  <Badge variant="secondary" className="ml-2 text-xs px-2 py-0.5">
+                                    {stepStatus}
+                                  </Badge>
+                                ) : null;
+                              })()}
+                            </div>
                           )}
                           <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{audit.title}</p>
                           <div className="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-500 mt-2">
