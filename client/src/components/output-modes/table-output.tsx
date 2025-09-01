@@ -802,7 +802,7 @@ export function TableOutput() {
               <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[120px]">
+                    <TableHead className="w-[160px]">
                       <button
                         onClick={() => handleSort('number')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
