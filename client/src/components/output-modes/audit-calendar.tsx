@@ -1705,20 +1705,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                               const qualityProcess = getQualityProcessByAuditId(audit.id);
                               const processStatus = qualityProcess?.status;
                               const stepStatus = qualityProcess?.currentStep?.status;
-                              return (
-                                <>
-                                  {processStatus && (
-                                    <span className="text-xs font-medium">
-                                      {processStatus}
-                                    </span>
-                                  )}
-                                  {stepStatus && (
-                                    <span className="text-xs font-medium">
-                                      {stepStatus}
-                                    </span>
-                                  )}
-                                </>
-                              );
+                              const statuses = [];
+                              if (stepStatus) statuses.push(stepStatus);
+                              if (processStatus) statuses.push(processStatus);
+                              return statuses.length > 0 ? (
+                                <span className="text-xs font-medium">
+                                  {statuses.join(' | ')}
+                                </span>
+                              ) : null;
                             })()}
                           </div>
                         )}
@@ -1772,11 +1766,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                         {audit.currentStep}
                         {(() => {
                           const qualityProcess = getQualityProcessByAuditId(audit.id);
+                          const processStatus = qualityProcess?.status;
                           const stepStatus = qualityProcess?.currentStep?.status;
-                          return stepStatus ? (
-                            <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
-                              {stepStatus}
-                            </Badge>
+                          const statuses = [];
+                          if (stepStatus) statuses.push(stepStatus);
+                          if (processStatus) statuses.push(processStatus);
+                          return statuses.length > 0 ? (
+                            <span className="text-xs font-medium">
+                              {statuses.join(' | ')}
+                            </span>
                           ) : null;
                         })()}
                       </div>
@@ -1860,11 +1858,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                         {audit.currentStep}
                         {(() => {
                           const qualityProcess = getQualityProcessByAuditId(audit.id);
+                          const processStatus = qualityProcess?.status;
                           const stepStatus = qualityProcess?.currentStep?.status;
-                          return stepStatus ? (
-                            <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
-                              {stepStatus}
-                            </Badge>
+                          const statuses = [];
+                          if (stepStatus) statuses.push(stepStatus);
+                          if (processStatus) statuses.push(processStatus);
+                          return statuses.length > 0 ? (
+                            <span className="text-xs font-medium">
+                              {statuses.join(' | ')}
+                            </span>
                           ) : null;
                         })()}
                       </div>
