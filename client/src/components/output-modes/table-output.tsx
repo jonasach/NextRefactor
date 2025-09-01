@@ -962,6 +962,7 @@ export function TableOutput() {
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
                               data-testid={`link-item-${item.number}`}
+                              onClick={(e) => e.stopPropagation()}
                             >
                               {item.number}
                             </a>
@@ -1162,6 +1163,7 @@ export function TableOutput() {
                                 rel="noopener noreferrer"
                                 className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
                                 data-testid={`link-item-${item.number}`}
+                                onClick={(e) => e.stopPropagation()}
                               >
                                 {item.number}
                               </a>
