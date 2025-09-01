@@ -47,6 +47,7 @@ interface SingleItemViewProps {
   arenaSessionId: string | null;
   arenaGet: (endpoint: string) => Promise<any>;
   formatDate: (date: string | undefined) => string;
+  isEditMode?: boolean;
 }
 
 export default function SingleItemView({ 
@@ -54,7 +55,8 @@ export default function SingleItemView({
   currentIndex, 
   arenaSessionId: propSessionId, 
   arenaGet, 
-  formatDate 
+  formatDate,
+  isEditMode: propIsEditMode = false
 }: SingleItemViewProps) {
   const { toast } = useToast();
   
@@ -73,7 +75,8 @@ export default function SingleItemView({
   })();
   
   // Edit state management
-  const [isEditMode, setIsEditMode] = useState(false);
+  const [localEditMode, setLocalEditMode] = useState(false);
+  const isEditMode = propIsEditMode || localEditMode;
   const [editedAttributes, setEditedAttributes] = useState<{[key: string]: any}>({});
   const [hasChanges, setHasChanges] = useState(false);
   
@@ -186,7 +189,7 @@ export default function SingleItemView({
       // Clear edited state and exit edit mode
       setEditedAttributes({});
       setHasChanges(false);
-      setIsEditMode(false);
+      setLocalEditMode(false);
       
       // Refresh the item data
       queryClient.invalidateQueries({ queryKey: ['arena-item-detail', item.guid] });
@@ -213,9 +216,29 @@ export default function SingleItemView({
   const renderEditableField = (attr: any) => {
     const currentValue = getCurrentValue(attr);
     
-    // For dropdowns, use the possibleValues from the attribute itself if available
-    const possibleValues = attr.possibleValues || 
-      categoryAttributes?.results?.find((ca: any) => ca.guid === attr.guid)?.possibleValues || [];
+    // Debug: log the attribute structure to understand what data we have
+    console.log('Rendering field for:', attr.name, 'type:', attr.fieldType, 'multiSelect:', attr.multiSelect, 'attr:', attr);
+    
+    // For dropdowns, try multiple sources for possible values
+    let possibleValues = [];
+    
+    // First try: attribute's own possibleValues
+    if (attr.possibleValues && Array.isArray(attr.possibleValues)) {
+      possibleValues = attr.possibleValues;
+    }
+    // Second try: from category attributes
+    else if (categoryAttributes?.results) {
+      const categoryAttr = categoryAttributes.results.find((ca: any) => ca.guid === attr.guid);
+      if (categoryAttr?.possibleValues && Array.isArray(categoryAttr.possibleValues)) {
+        possibleValues = categoryAttr.possibleValues;
+      }
+    }
+    // Third try: for multi-select, derive from current value if it's an array
+    else if (attr.multiSelect && Array.isArray(attr.value)) {
+      possibleValues = attr.value.map((val: string) => ({ value: val }));
+    }
+    
+    console.log('Possible values for', attr.name, ':', possibleValues);
     
     switch (attr.fieldType) {
       case 'MULTI_LINE_TEXT':
@@ -249,7 +272,7 @@ export default function SingleItemView({
             <div className="space-y-2">
               {possibleValues.length > 0 ? (
                 possibleValues.map((option: any) => {
-                  const optionValue = typeof option === 'string' ? option : option.value;
+                  const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
                   const isChecked = selectedValues.includes(optionValue);
                   return (
                     <div key={optionValue} className="flex items-center space-x-2">
@@ -270,7 +293,30 @@ export default function SingleItemView({
                   );
                 })
               ) : (
-                <div className="text-sm text-muted-foreground">No options available</div>
+                <div className="text-sm text-muted-foreground">
+                  {/* For multi-select with current values, show them as editable checkboxes */}
+                  {Array.isArray(attr.value) && attr.value.length > 0 ? (
+                    attr.value.map((val: string, idx: number) => (
+                      <div key={idx} className="flex items-center space-x-2">
+                        <Checkbox
+                          checked={selectedValues.includes(val)}
+                          onCheckedChange={(checked) => {
+                            let newValues;
+                            if (checked) {
+                              newValues = [...selectedValues, val];
+                            } else {
+                              newValues = selectedValues.filter((v: string) => v !== val);
+                            }
+                            handleAttributeChange(attr.guid, newValues);
+                          }}
+                        />
+                        <span className="text-sm">{val}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div>No options available</div>
+                  )}
+                </div>
               )}
             </div>
           );
@@ -286,7 +332,7 @@ export default function SingleItemView({
               <SelectContent>
                 {possibleValues.length > 0 ? (
                   possibleValues.map((option: any) => {
-                    const optionValue = typeof option === 'string' ? option : option.value;
+                    const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
                     return (
                       <SelectItem key={optionValue} value={optionValue}>
                         {optionValue}

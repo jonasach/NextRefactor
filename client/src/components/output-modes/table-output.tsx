@@ -1693,6 +1693,7 @@ export function TableOutput() {
                       arenaSessionId={arenaSessionId}
                       arenaGet={arenaGet}
                       formatDate={formatDate}
+                      isEditMode={isEditMode}
                     />
                   ) : isChangesMode ? (
                     // Changes: Use SingleItemView but could be specialized later
@@ -1702,6 +1703,7 @@ export function TableOutput() {
                       arenaSessionId={arenaSessionId}
                       arenaGet={arenaGet}
                       formatDate={formatDate}
+                      isEditMode={isEditMode}
                     />
                   ) : isQualityMode ? (
                     // Quality: Use specialized QualitySingleView for step editing
@@ -1720,6 +1722,7 @@ export function TableOutput() {
                       arenaSessionId={arenaSessionId}
                       arenaGet={arenaGet}
                       formatDate={formatDate}
+                      isEditMode={isEditMode}
                     />
                   ) : (
                     // Default: Use SingleItemView for other types
@@ -1729,6 +1732,7 @@ export function TableOutput() {
                       arenaSessionId={arenaSessionId}
                       arenaGet={arenaGet}
                       formatDate={formatDate}
+                      isEditMode={isEditMode}
                     />
                   )}
                 </>
