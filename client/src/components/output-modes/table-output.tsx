@@ -1493,7 +1493,7 @@ export function TableOutput() {
                               ) : (
                                 <Tooltip>
                                   <TooltipTrigger asChild>
-                                    <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                                    <div className="text-sm text-muted-foreground max-w-[120px] truncate cursor-pointer" title="">
                                       {Array.isArray(value) ? (
                                         <div className="flex flex-wrap gap-1">
                                           {value.slice(0, 2).map((val: string, idx: number) => (
