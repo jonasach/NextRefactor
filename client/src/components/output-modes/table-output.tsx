@@ -120,6 +120,9 @@ export function TableOutput() {
   const [currentSingleIndex, setCurrentSingleIndex] = useState(0);
   const itemsPerPage = 50;
   
+  // Edit mode state
+  const [isEditMode, setIsEditMode] = useState(false);
+  
   // Bulk creation state
   const [isBulkCreationOpen, setIsBulkCreationOpen] = useState(false);
   const [bulkCreationConfig, setBulkCreationConfig] = useState({
@@ -712,6 +715,18 @@ export function TableOutput() {
           
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
+            {/* Edit Mode Button */}
+            <Button
+              variant={isEditMode ? "default" : "outline"}
+              size="sm"
+              onClick={() => setIsEditMode(!isEditMode)}
+              className={isEditMode ? "bg-orange-600 hover:bg-orange-700 text-white" : "border-orange-300 text-orange-700 hover:bg-orange-50"}
+              data-testid="button-edit-mode"
+            >
+              <Settings className="h-4 w-4 md:mr-1" />
+              <span className="hidden md:inline">{isEditMode ? 'Exit Edit' : 'Edit Mode'}</span>
+            </Button>
+            
             {/* Bulk Creation Button */}
             <Button
               variant="outline"
@@ -1073,22 +1088,32 @@ export function TableOutput() {
                           
                           return (
                             <TableCell key={attrName} className="hidden xl:table-cell">
-                              <div className="text-sm text-muted-foreground max-w-[120px] truncate">
-                                {Array.isArray(value) ? (
-                                  <div className="flex flex-wrap gap-1">
-                                    {value.slice(0, 2).map((val: string, idx: number) => (
-                                      <Badge key={idx} variant="outline" className="text-xs">
-                                        {val}
-                                      </Badge>
-                                    ))}
-                                    {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
-                                  </div>
-                                ) : value && value !== '(blank)' ? (
-                                  String(value)
-                                ) : (
-                                  'N/A'
-                                )}
-                              </div>
+                              {isEditMode ? (
+                                <Input
+                                  className="text-sm h-8 w-full max-w-[120px]"
+                                  defaultValue={Array.isArray(value) ? value.join(';') : (value && value !== '(blank)' ? String(value) : '')}
+                                  placeholder="Enter value"
+                                  onClick={(e) => e.stopPropagation()}
+                                  data-testid={`input-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
+                                />
+                              ) : (
+                                <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                                  {Array.isArray(value) ? (
+                                    <div className="flex flex-wrap gap-1">
+                                      {value.slice(0, 2).map((val: string, idx: number) => (
+                                        <Badge key={idx} variant="outline" className="text-xs">
+                                          {val}
+                                        </Badge>
+                                      ))}
+                                      {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
+                                    </div>
+                                  ) : value && value !== '(blank)' ? (
+                                    String(value)
+                                  ) : (
+                                    'N/A'
+                                  )}
+                                </div>
+                              )}
                             </TableCell>
                           );
                         });
