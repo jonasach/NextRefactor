@@ -141,11 +141,22 @@ export function TableOutput() {
       const changes = editedAttributes[itemGuid];
       if (!changes) return;
       
-      // Convert changes to Arena API format: array of objects with guid and value
-      const additionalAttributes = Object.entries(changes).map(([guid, value]) => ({
-        guid,
-        value
-      }));
+      // Convert changes to Arena API format with full attribute structure
+      const additionalAttributes = Object.entries(changes).map(([guid, value]) => {
+        // Find the attribute definition to get additional properties
+        const attrDef = currentCategoryAttributes?.results?.find(
+          (catAttr: any) => catAttr.guid === guid
+        );
+        
+        return {
+          apiName: attrDef?.apiName || guid,
+          guid: guid,
+          name: attrDef?.name || '',
+          fieldType: attrDef?.fieldType || 'SINGLE_LINE_TEXT',
+          multiSelect: attrDef?.multiSelect || false,
+          value: value
+        };
+      });
       
       // Use fetch directly since we need custom headers
       const res = await fetch(`/api/arena/items/${itemGuid}`, {
