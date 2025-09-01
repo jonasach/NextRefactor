@@ -139,7 +139,7 @@ export function TableOutput() {
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Fetch attributes for the selected category
+  // Fetch attributes for the selected category (bulk creation)
   const { data: categoryAttributes } = useQuery({
     queryKey: ['arena-category-attributes', bulkCreationConfig.selectedCategoryGuid],
     queryFn: async () => {
@@ -150,6 +150,20 @@ export function TableOutput() {
       return response.json();
     },
     enabled: !!arenaSessionId && !!bulkCreationConfig.selectedCategoryGuid,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+
+  // Fetch attributes for the current category (for edit mode)
+  const { data: currentCategoryAttributes } = useQuery({
+    queryKey: ['arena-current-category-attributes', selectedGUID],
+    queryFn: async () => {
+      if (!selectedGUID) return null;
+      const response = await fetch(`/api/arena/category/${selectedGUID}/attributes`, {
+        headers: { 'arena-session-id': arenaSessionId || '' }
+      });
+      return response.json();
+    },
+    enabled: !!arenaSessionId && !!selectedGUID && isEditMode,
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
@@ -1100,21 +1114,32 @@ export function TableOutput() {
                                           value) : ''}
                                       data-testid={`date-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
                                     />
-                                  ) : (attr?.fieldType === 'DROP_DOWN' || attr?.fieldType === 'FIXED_DROP_DOWN') ? (
-                                    <Select defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}>
-                                      <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
-                                        <SelectValue placeholder="Select..." />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {attr?.possibleValues?.map((option: string, idx: number) => (
-                                          <SelectItem key={idx} value={option}>
-                                            {option}
-                                          </SelectItem>
-                                        )) || (
-                                          <SelectItem value="no-options">No options available</SelectItem>
-                                        )}
-                                      </SelectContent>
-                                    </Select>
+                                  ) : (attr?.fieldType === 'DROP_DOWN' || attr?.fieldType === 'FIXED_DROP_DOWN') ? (() => {
+                                    // Find the attribute definition from category attributes
+                                    const attrDef = currentCategoryAttributes?.results?.find(
+                                      (catAttr: any) => catAttr.guid === attr?.guid || catAttr.name === attr?.name
+                                    );
+                                    const possibleValues = attrDef?.possibleValues || [];
+                                    
+                                    return (
+                                      <Select defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}>
+                                        <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
+                                          <SelectValue placeholder="Select..." />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {possibleValues.length > 0 ? (
+                                            possibleValues.map((option: string, idx: number) => (
+                                              <SelectItem key={idx} value={option}>
+                                                {option}
+                                              </SelectItem>
+                                            ))
+                                          ) : (
+                                            <SelectItem value="no-options" disabled>No options available</SelectItem>
+                                          )}
+                                        </SelectContent>
+                                      </Select>
+                                    );
+                                  })()
                                   ) : attr?.fieldType === 'BOOLEAN' ? (
                                     <Select defaultValue={value === true || value === 'true' ? 'true' : 'false'}>
                                       <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
