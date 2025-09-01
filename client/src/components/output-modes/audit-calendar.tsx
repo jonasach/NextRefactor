@@ -1703,10 +1703,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                             {audit.currentStep}
                             {(() => {
                               const qualityProcess = getQualityProcessByAuditId(audit.id);
-                              const stepStatus = qualityProcess?.currentStep?.status;
-                              return stepStatus ? (
+                              const processStatus = qualityProcess?.status;
+                              return processStatus ? (
                                 <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
-                                  {stepStatus}
+                                  {processStatus}
                                 </Badge>
                               ) : null;
                             })()}
