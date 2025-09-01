@@ -882,6 +882,36 @@ export function TableOutput() {
                         {getSortIcon('revisionStatus')}
                       </button>
                     </TableHead>
+                    {/* Dynamic Custom Attribute Columns - Equipment specific */}
+                    {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' && (
+                      <>
+                        <TableHead className="hidden xl:table-cell w-[120px]">
+                          <button
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="header-asset-number"
+                          >
+                            Asset #
+                          </button>
+                        </TableHead>
+                        <TableHead className="hidden xl:table-cell w-[120px]">
+                          <button
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="header-site"
+                          >
+                            Site
+                          </button>
+                        </TableHead>
+                      </>
+                    )}
+                    {/* General Custom Attributes Column */}
+                    <TableHead className="hidden xl:table-cell w-[80px]">
+                      <button
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        data-testid="header-custom-attrs"
+                      >
+                        Attributes
+                      </button>
+                    </TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
@@ -978,6 +1008,43 @@ export function TableOutput() {
                             {item.lifecyclePhase.name}
                           </Badge>
                         )}
+                      </TableCell>
+                      {/* Dynamic Custom Attribute Cells - Equipment specific */}
+                      {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' && (
+                        <>
+                          <TableCell className="hidden xl:table-cell">
+                            <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                              {(() => {
+                                const assetNumAttr = (item as any).additionalAttributes?.find(
+                                  (attr: any) => attr.apiName === 'ASCV0NPDBGXFYHWYCLKJ' || attr.name === 'ASSET #'
+                                );
+                                return assetNumAttr?.value || 'N/A';
+                              })()}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden xl:table-cell">
+                            <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                              {(() => {
+                                const siteAttr = (item as any).additionalAttributes?.find(
+                                  (attr: any) => attr.apiName === 'UCWFK79XV0HZI1GIW7NH' || attr.name === 'Site'
+                                );
+                                return siteAttr?.value || 'N/A';
+                              })()}
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
+                      {/* General Custom Attributes Cell */}
+                      <TableCell className="hidden xl:table-cell">
+                        <div className="text-xs text-muted-foreground">
+                          {(item as any).additionalAttributes?.length > 0 ? (
+                            <Badge variant="secondary" className="text-xs h-5">
+                              {(item as any).additionalAttributes.length}
+                            </Badge>
+                          ) : (
+                            <span className="text-xs text-gray-400">None</span>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         <Button variant="ghost" size="sm" className="h-8 w-8 p-0">

@@ -257,6 +257,52 @@ export default function SingleItemView({
                   </CardContent>
                 </Card>
 
+                {/* Custom Attributes Section */}
+                {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
+                  <Card className="bg-purple-50 border-purple-200">
+                    <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200">
+                      <CardTitle className="text-base text-purple-800 flex items-center gap-2">
+                        <div className="w-2 h-2 bg-purple-500 rounded-full" />
+                        Custom Attributes ({detail.additionalAttributes.length})
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-4">
+                      <div className="grid grid-cols-1 gap-3 max-h-80 overflow-y-auto">
+                        {detail.additionalAttributes.map((attr: any, index: number) => (
+                          <div key={attr.guid || index} className="border-b border-purple-100 pb-2 last:border-b-0">
+                            <label className="text-xs font-semibold text-purple-700 block">
+                              {attr.name}:
+                            </label>
+                            <div className="mt-1">
+                              {attr.fieldType === 'MULTI_LINE_TEXT' ? (
+                                <p className="text-sm bg-white p-2 rounded border border-purple-200 whitespace-pre-wrap max-h-20 overflow-y-auto">
+                                  {attr.value === '(blank)' || !attr.value ? 'No value' : attr.value}
+                                </p>
+                              ) : attr.fieldType === 'BOOLEAN' ? (
+                                <Badge variant={attr.value === 'true' ? 'default' : 'secondary'} className="text-xs">
+                                  {attr.value === 'true' ? 'Yes' : attr.value === 'false' ? 'No' : attr.value || 'N/A'}
+                                </Badge>
+                              ) : attr.fieldType === 'FIXED_DROP_DOWN' && Array.isArray(attr.value) ? (
+                                <div className="flex flex-wrap gap-1">
+                                  {attr.value.map((val: string, idx: number) => (
+                                    <Badge key={idx} variant="outline" className="text-xs border-purple-300 text-purple-700 bg-purple-50">
+                                      {val}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              ) : (
+                                <p className="text-sm bg-white p-1 px-2 rounded border border-purple-200">
+                                  {attr.value === '(blank)' || !attr.value ? 'No value' : attr.value}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
                 {/* Where Used Section */}
                 <Card className="bg-orange-50 border-orange-200">
                   <CardHeader className="pb-3">
