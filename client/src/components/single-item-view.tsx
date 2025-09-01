@@ -220,9 +220,8 @@ export default function SingleItemView({
       // Use correct endpoint based on object type
       const endpoint = objectType === 'changes' ? `/api/arena/changes/${targetGuid}` : `/api/arena/items/${targetGuid}`;
       
-      const response = await apiRequest(endpoint, {
-        method: 'PUT',
-        body: JSON.stringify({ additionalAttributes: attributesToUpdate })
+      const response = await apiRequest(endpoint, 'PUT', {
+        additionalAttributes: attributesToUpdate
       });
       
       return response;
@@ -235,8 +234,8 @@ export default function SingleItemView({
       });
       
       // Clear edited state and exit edit mode
-      setEditedAttributes({});
-      setHasChanges(false);
+      setLocalEditedAttributes({});
+      setLocalHasChanges(false);
       setLocalEditMode(false);
       
       // Refresh the data
@@ -266,7 +265,7 @@ export default function SingleItemView({
     const currentValue = getCurrentValue(attr);
     
     // For dropdowns, get all possible values from category attributes
-    let possibleValues = [];
+    let possibleValues: any[] = [];
     
     if (categoryAttributes?.results) {
       const categoryAttr = categoryAttributes.results.find((ca: any) => ca.guid === attr.guid);
