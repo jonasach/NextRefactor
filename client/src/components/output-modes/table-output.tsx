@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
@@ -1004,7 +1005,8 @@ export function TableOutput() {
           // Table View
           <div className="h-full">
             <div className="h-[750px] w-full border rounded-md overflow-auto">
-              <Table className="min-w-full w-max">
+              <TooltipProvider delayDuration={800}>
+                <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[50px]">
@@ -1489,22 +1491,44 @@ export function TableOutput() {
                                   )}
                                 </div>
                               ) : (
-                                <div className="text-sm text-muted-foreground max-w-[120px] truncate">
-                                  {Array.isArray(value) ? (
-                                    <div className="flex flex-wrap gap-1">
-                                      {value.slice(0, 2).map((val: string, idx: number) => (
-                                        <Badge key={idx} variant="outline" className="text-xs">
-                                          {val}
-                                        </Badge>
-                                      ))}
-                                      {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                                      {Array.isArray(value) ? (
+                                        <div className="flex flex-wrap gap-1">
+                                          {value.slice(0, 2).map((val: string, idx: number) => (
+                                            <Badge key={idx} variant="outline" className="text-xs">
+                                              {val}
+                                            </Badge>
+                                          ))}
+                                          {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
+                                        </div>
+                                      ) : value && value !== '(blank)' ? (
+                                        String(value)
+                                      ) : (
+                                        'N/A'
+                                      )}
                                     </div>
-                                  ) : value && value !== '(blank)' ? (
-                                    String(value)
-                                  ) : (
-                                    'N/A'
-                                  )}
-                                </div>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="top" className="max-w-sm">
+                                    <div className="space-y-1">
+                                      <p className="font-medium">{attr.name}</p>
+                                      {Array.isArray(value) && value.length > 0 ? (
+                                        <div className="space-y-1">
+                                          {value.map((val: string, idx: number) => (
+                                            <div key={idx} className="text-xs bg-muted px-2 py-1 rounded">
+                                              {val}
+                                            </div>
+                                          ))}
+                                        </div>
+                                      ) : value && value !== '(blank)' ? (
+                                        <p className="text-xs">{String(value)}</p>
+                                      ) : (
+                                        <p className="text-xs text-muted-foreground">Not set</p>
+                                      )}
+                                    </div>
+                                  </TooltipContent>
+                                </Tooltip>
                               )}
                             </TableCell>
                           );
@@ -1518,7 +1542,8 @@ export function TableOutput() {
                     </TableRow>
                   ))}
                 </TableBody>
-              </Table>
+                </Table>
+              </TooltipProvider>
             </div>
           </div>
         ) : viewMode === 'cards' ? (
