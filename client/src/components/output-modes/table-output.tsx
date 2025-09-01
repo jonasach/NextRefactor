@@ -274,6 +274,8 @@ export function TableOutput() {
     for (const itemGuid of itemsToSave) {
       await saveMutation.mutateAsync(itemGuid);
     }
+    // Exit edit mode after saving all changes
+    setIsEditMode(false);
   };
   
   // Bulk creation state
