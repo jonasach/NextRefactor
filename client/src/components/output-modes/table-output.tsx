@@ -141,6 +141,12 @@ export function TableOutput() {
       const changes = editedAttributes[itemGuid];
       if (!changes) return;
       
+      // Convert changes to Arena API format: array of objects with guid and value
+      const additionalAttributes = Object.entries(changes).map(([guid, value]) => ({
+        guid,
+        value
+      }));
+      
       // Use fetch directly since we need custom headers
       const res = await fetch(`/api/arena/items/${itemGuid}`, {
         method: 'PUT',
@@ -148,7 +154,7 @@ export function TableOutput() {
           'arena-session-id': arenaSessionId || '',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ additionalAttributes: changes })
+        body: JSON.stringify({ additionalAttributes })
       });
       
       if (!res.ok) {
