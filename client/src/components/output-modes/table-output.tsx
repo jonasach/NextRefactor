@@ -960,7 +960,7 @@ export function TableOutput() {
                               href={item.url.app} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
+                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 underline hover:no-underline transition-colors"
                               data-testid={`link-item-${item.number}`}
                               onClick={(e) => e.stopPropagation()}
                             >
@@ -1161,7 +1161,7 @@ export function TableOutput() {
                                 href={item.url.app} 
                                 target="_blank" 
                                 rel="noopener noreferrer"
-                                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
+                                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 underline hover:no-underline transition-colors"
                                 data-testid={`link-item-${item.number}`}
                                 onClick={(e) => e.stopPropagation()}
                               >
