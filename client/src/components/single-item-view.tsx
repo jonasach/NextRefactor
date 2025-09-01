@@ -291,18 +291,7 @@ export default function SingleItemView({
                   className="w-full justify-between text-left font-normal"
                 >
                   {selectedValues.length > 0 ? (
-                    <div className="flex flex-wrap gap-1 max-w-[200px]">
-                      {selectedValues.slice(0, 2).map((value: string) => (
-                        <Badge key={value} variant="secondary" className="text-xs">
-                          {value}
-                        </Badge>
-                      ))}
-                      {selectedValues.length > 2 && (
-                        <Badge variant="secondary" className="text-xs">
-                          +{selectedValues.length - 2} more
-                        </Badge>
-                      )}
-                    </div>
+                    `${selectedValues.length} selected`
                   ) : (
                     "Select options..."
                   )}
