@@ -988,12 +988,16 @@ export function TableOutput() {
                                 (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV' || attr.apiName === 'DVFY3QSGEJ0I1KZ1FONV'
                               );
                               const value = equipmentTypeAttr?.value;
-                              // Debug log for troubleshooting
-                              if (!value) {
-                                console.log('Equipment Type DEBUG - Item:', item.guid, 'Has additionalAttributes:', !!(item as any).additionalAttributes, 'Count:', (item as any).additionalAttributes?.length || 0);
-                                if ((item as any).additionalAttributes?.length > 0) {
-                                  console.log('Available attrs:', (item as any).additionalAttributes?.map((a: any) => ({ name: a.name, guid: a.guid, value: a.value })));
-                                }
+                              // Enhanced debug logging
+                              if (!value && (item as any).additionalAttributes?.length > 0) {
+                                console.log('Equipment Type NOT FOUND - Item:', item.guid);
+                                console.log('Looking for GUID: DVFY3QSGEJ0I1KZ1FONV');
+                                console.log('Available attributes:', (item as any).additionalAttributes?.map((a: any) => ({ 
+                                  name: a.name, 
+                                  guid: a.guid, 
+                                  apiName: a.apiName,
+                                  value: a.value 
+                                })));
                               }
                               return value || 'N/A';
                             })()}
