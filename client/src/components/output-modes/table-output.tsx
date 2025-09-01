@@ -1512,7 +1512,7 @@ export function TableOutput() {
                                   </TooltipTrigger>
                                   <TooltipContent side="top" className="max-w-sm">
                                     <div className="space-y-1">
-                                      <p className="font-medium">{attr.name}</p>
+                                      <p className="font-medium">{attrName}</p>
                                       {Array.isArray(value) && value.length > 0 ? (
                                         <div className="space-y-1">
                                           {value.map((val: string, idx: number) => (
