@@ -1081,26 +1081,63 @@ export function TableOutput() {
                         {getSortIcon('number')}
                       </button>
                     </TableHead>
-                    <TableHead>
-                      <button
-                        onClick={() => handleSort('name')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-name"
-                      >
-                        Name
-                        {getSortIcon('name')}
-                      </button>
-                    </TableHead>
-                    <TableHead className="w-[250px]">
-                      <button
-                        onClick={() => handleSort('description')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-description"
-                      >
-                        Description
-                        {getSortIcon('description')}
-                      </button>
-                    </TableHead>
+                    {isItemsMode ? (
+                      <>
+                        <TableHead>
+                          <button
+                            onClick={() => handleSort('name')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-name"
+                          >
+                            Name
+                            {getSortIcon('name')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="w-[250px]">
+                          <button
+                            onClick={() => handleSort('description')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-description"
+                          >
+                            Description
+                            {getSortIcon('description')}
+                          </button>
+                        </TableHead>
+                      </>
+                    ) : (
+                      <>
+                        <TableHead>
+                          <button
+                            onClick={() => handleSort('title')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-title"
+                          >
+                            Title
+                            {getSortIcon('title')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="w-[140px]">
+                          <button
+                            onClick={() => handleSort('implementationStatus')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-impl-status"
+                          >
+                            Implementation
+                            {getSortIcon('implementationStatus')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="w-[140px]">
+                          <button
+                            onClick={() => handleSort('lifecycleStatus')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-lifecycle-status"
+                          >
+                            Lifecycle Status
+                            {getSortIcon('lifecycleStatus')}
+                          </button>
+                        </TableHead>
+                      </>
+                    )}
                     <TableHead className="hidden md:table-cell">
                       <button
                         onClick={() => handleSort('category')}
@@ -1121,46 +1158,74 @@ export function TableOutput() {
                         {getSortIcon('creationDateTime')}
                       </button>
                     </TableHead>
-                    <TableHead className="hidden xl:table-cell w-[100px]">
-                      <button
-                        onClick={() => handleSort('effectiveDateTime')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-effective"
-                      >
-                        Effective
-                        {getSortIcon('effectiveDateTime')}
-                      </button>
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell w-[80px]">
-                      <button
-                        onClick={() => handleSort('revisionNumber')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-revision"
-                      >
-                        Rev #
-                        {getSortIcon('revisionNumber')}
-                      </button>
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell w-[100px]">
-                      <button
-                        onClick={() => handleSort('revisionStatus')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-rev-status"
-                      >
-                        Rev Status
-                        {getSortIcon('revisionStatus')}
-                      </button>
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell w-[120px]">
-                      <button
-                        onClick={() => handleSort('lifecyclePhase')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-lifecycle"
-                      >
-                        Lifecycle
-                        {getSortIcon('lifecyclePhase')}
-                      </button>
-                    </TableHead>
+                    {isItemsMode && (
+                      <>
+                        <TableHead className="hidden xl:table-cell w-[100px]">
+                          <button
+                            onClick={() => handleSort('effectiveDateTime')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-effective"
+                          >
+                            Effective
+                            {getSortIcon('effectiveDateTime')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="hidden lg:table-cell w-[80px]">
+                          <button
+                            onClick={() => handleSort('revisionNumber')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-revision"
+                          >
+                            Rev #
+                            {getSortIcon('revisionNumber')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="hidden lg:table-cell w-[100px]">
+                          <button
+                            onClick={() => handleSort('revisionStatus')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-rev-status"
+                          >
+                            Rev Status
+                            {getSortIcon('revisionStatus')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="hidden lg:table-cell w-[120px]">
+                          <button
+                            onClick={() => handleSort('lifecyclePhase')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-lifecycle"
+                          >
+                            Lifecycle
+                            {getSortIcon('lifecyclePhase')}
+                          </button>
+                        </TableHead>
+                      </>
+                    )}
+                    {isChangesMode && (
+                      <>
+                        <TableHead className="hidden lg:table-cell w-[100px]">
+                          <button
+                            onClick={() => handleSort('submissionDateTime')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-submitted"
+                          >
+                            Submitted
+                            {getSortIcon('submissionDateTime')}
+                          </button>
+                        </TableHead>
+                        <TableHead className="hidden xl:table-cell w-[100px]">
+                          <button
+                            onClick={() => handleSort('effectiveDateTime')}
+                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                            data-testid="sort-effective"
+                          >
+                            Effective
+                            {getSortIcon('effectiveDateTime')}
+                          </button>
+                        </TableHead>
+                      </>
+                    )}
                     {/* Dynamic Custom Attribute Columns for common attributes */}
                     {items.length > 0 && (() => {
                       // Get common custom attributes across items
@@ -1253,19 +1318,46 @@ export function TableOutput() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell className="max-w-[300px]">
-                        <div className="space-y-1">
-                          <div className="font-medium break-words">{item.name || item.title || 'Unnamed Item'}</div>
-                          <div className="text-xs text-muted-foreground md:hidden">
-                            {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-[300px]">
-                        <div className="text-sm text-muted-foreground break-words">
-                          {item.description || 'No description'}
-                        </div>
-                      </TableCell>
+                      {isItemsMode ? (
+                        <>
+                          <TableCell className="max-w-[300px]">
+                            <div className="space-y-1">
+                              <div className="font-medium break-words">{item.name || 'Unnamed Item'}</div>
+                              <div className="text-xs text-muted-foreground md:hidden">
+                                {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-[300px]">
+                            <div className="text-sm text-muted-foreground break-words">
+                              {item.description || 'No description'}
+                            </div>
+                          </TableCell>
+                        </>
+                      ) : (
+                        <>
+                          <TableCell className="max-w-[400px]">
+                            <div className="space-y-1">
+                              <div className="font-medium break-words">{item.title || 'Untitled'}</div>
+                              <div className="text-xs text-muted-foreground md:hidden">
+                                {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-[140px]">
+                            <Badge variant={item.implementationStatus === 'COMPLETED' ? 'default' : 
+                                           item.implementationStatus === 'IN_PROGRESS' ? 'secondary' : 'outline'}
+                                   className="text-xs">
+                              {item.implementationStatus?.replace('_', ' ') || 'N/A'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="max-w-[140px]">
+                            <Badge variant="outline" className="text-xs">
+                              {(item as any).lifecycleStatus?.type?.replace('_', ' ') || 'N/A'}
+                            </Badge>
+                          </TableCell>
+                        </>
+                      )}
                       <TableCell className="hidden md:table-cell">
                         <div className="text-sm text-muted-foreground max-w-[200px] truncate">
                           {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
@@ -1276,54 +1368,72 @@ export function TableOutput() {
                           {formatDate(item.creationDateTime)}
                         </div>
                       </TableCell>
-                      <TableCell className="hidden xl:table-cell">
-                        <div className="text-sm text-muted-foreground">
-                          {formatDate(item.effectiveDateTime)}
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        <div className="text-sm font-medium">
-                          {item.revisionNumber || 'N/A'}
-                        </div>
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        {item.revisionStatus && (
-                          <div className="flex items-center gap-1">
-                            <Badge 
-                              variant="outline" 
-                              className={cn(
-                                "text-sm",
-                                item.revisionStatus === "WORKING" 
-                                  ? "border-green-300 text-green-700 bg-green-50" 
-                                  : "border-gray-300 text-gray-700 bg-gray-50"
-                              )}
-                            >
-                              {item.revisionStatus}
-                            </Badge>
-                            {item.revisionStatus !== "WORKING" && (
-                              <AlertCircle className="h-3 w-3 text-yellow-500" title="Read-only: Only Working revisions can be edited" />
+                      {isItemsMode && (
+                        <>
+                          <TableCell className="hidden xl:table-cell">
+                            <div className="text-sm text-muted-foreground">
+                              {formatDate(item.effectiveDateTime)}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden lg:table-cell">
+                            <div className="text-sm font-medium">
+                              {item.revisionNumber || 'N/A'}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden lg:table-cell">
+                            {item.revisionStatus && (
+                              <div className="flex items-center gap-1">
+                                <Badge 
+                                  variant="outline" 
+                                  className={cn(
+                                    "text-sm",
+                                    item.revisionStatus === "WORKING" 
+                                      ? "border-green-300 text-green-700 bg-green-50" 
+                                      : "border-gray-300 text-gray-700 bg-gray-50"
+                                  )}
+                                >
+                                  {item.revisionStatus}
+                                </Badge>
+                                {item.revisionStatus !== "WORKING" && (
+                                  <AlertCircle className="h-3 w-3 text-yellow-500" title="Read-only: Only Working revisions can be edited" />
+                                )}
+                              </div>
                             )}
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell className="hidden lg:table-cell">
-                        {item.lifecyclePhase && (
-                          <Badge 
-                            variant="outline" 
-                            className={cn(
-                              "text-sm",
-                              (item.lifecyclePhase.name.toLowerCase().includes('production') || 
-                               item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
-                              item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
-                              (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
-                               item.lifecyclePhase.name.toLowerCase().includes('pending') ||
-                               item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                          </TableCell>
+                          <TableCell className="hidden lg:table-cell">
+                            {item.lifecyclePhase && (
+                              <Badge 
+                                variant="outline" 
+                                className={cn(
+                                  "text-sm",
+                                  (item.lifecyclePhase.name.toLowerCase().includes('production') || 
+                                   item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
+                                  item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
+                                  (item.lifecyclePhase.name.toLowerCase().includes('unreleased') || 
+                                   item.lifecyclePhase.name.toLowerCase().includes('pending') ||
+                                   item.lifecyclePhase.name.toLowerCase().includes('draft')) && "border-red-500 text-red-700 bg-red-50"
+                                )}
+                              >
+                                {item.lifecyclePhase.name}
+                              </Badge>
                             )}
-                          >
-                            {item.lifecyclePhase.name}
-                          </Badge>
-                        )}
-                      </TableCell>
+                          </TableCell>
+                        </>
+                      )}
+                      {isChangesMode && (
+                        <>
+                          <TableCell className="hidden lg:table-cell">
+                            <div className="text-sm text-muted-foreground">
+                              {formatDate(item.submissionDateTime)}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden xl:table-cell">
+                            <div className="text-sm text-muted-foreground">
+                              {formatDate(item.effectiveDateTime)}
+                            </div>
+                          </TableCell>
+                        </>
+                      )}
                       {/* Dynamic Custom Attribute Cells */}
                       {items.length > 0 && (() => {
                         // Get common custom attributes across items
