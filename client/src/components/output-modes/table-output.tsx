@@ -199,26 +199,12 @@ export function TableOutput() {
         console.log(`Found working revision GUID: ${workingRevisionGuid}`);
       }
       
-      // Convert changes to Arena API format with full attribute structure
+      // Convert changes to Arena API format - only guid and value needed
       const additionalAttributes = Object.entries(changes).map(([guid, value]) => {
-        // Find the attribute definition to get additional properties
-        const attrDef = currentCategoryAttributes?.results?.find(
-          (catAttr: any) => catAttr.guid === guid
-        );
-        
-        // Convert array values back to semicolon-separated strings for Arena PLM
-        let finalValue = value;
-        if (Array.isArray(value) && attrDef?.multiSelect) {
-          finalValue = value.join(';');
-        }
-        
+        // Keep arrays as arrays for multi-select, don't convert to semicolon strings
         return {
-          apiName: attrDef?.apiName || guid,
           guid: guid,
-          name: attrDef?.name || '',
-          fieldType: attrDef?.fieldType || 'SINGLE_LINE_TEXT',
-          multiSelect: attrDef?.multiSelect || false,
-          value: finalValue
+          value: value
         };
       });
       
