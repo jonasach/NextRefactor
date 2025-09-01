@@ -298,39 +298,30 @@ export default function SingleItemView({
                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-[300px] p-0">
-                <Command>
-                  <CommandInput placeholder="Search options..." />
-                  <CommandEmpty>No options found.</CommandEmpty>
-                  <CommandGroup className="max-h-[200px] overflow-auto">
-                    {possibleValues.map((option: any) => {
-                      const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
-                      const isSelected = selectedValues.includes(optionValue);
-                      return (
-                        <CommandItem
-                          key={optionValue}
-                          onSelect={() => {
+              <PopoverContent className="w-[300px] p-2">
+                <div className="max-h-[200px] overflow-auto space-y-2">
+                  {possibleValues.map((option: any) => {
+                    const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
+                    const isSelected = selectedValues.includes(optionValue);
+                    return (
+                      <div key={optionValue} className="flex items-center space-x-2">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={(checked) => {
                             let newValues;
-                            if (isSelected) {
-                              newValues = selectedValues.filter((v: string) => v !== optionValue);
-                            } else {
+                            if (checked) {
                               newValues = [...selectedValues, optionValue];
+                            } else {
+                              newValues = selectedValues.filter((v: string) => v !== optionValue);
                             }
                             handleAttributeChange(attr.guid, newValues);
                           }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              isSelected ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          {optionValue}
-                        </CommandItem>
-                      );
-                    })}
-                  </CommandGroup>
-                </Command>
+                        />
+                        <span className="text-sm">{optionValue}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </PopoverContent>
             </Popover>
           );
