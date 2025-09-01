@@ -1,10 +1,17 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Package, Info, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Package, Info, FileText, Edit3, Save, X, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 import WhereUsedSection from '@/components/where-used-section';
 
 interface ArenaItem {
@@ -49,6 +56,8 @@ export default function SingleItemView({
   arenaGet, 
   formatDate 
 }: SingleItemViewProps) {
+  const { toast } = useToast();
+  
   // Use the passed session ID or get from localStorage as fallback
   const arenaSessionId = propSessionId || (() => {
     try {
@@ -62,6 +71,11 @@ export default function SingleItemView({
     }
     return null;
   })();
+  
+  // Edit state management
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editedAttributes, setEditedAttributes] = useState<{[key: string]: any}>({});
+  const [hasChanges, setHasChanges] = useState(false);
   
   // Fetch detailed item information
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
@@ -96,6 +110,231 @@ export default function SingleItemView({
   });
 
   const detail = itemDetail || item;
+  
+  // Fetch category attributes for dropdowns when editing
+  const { data: categoryAttributes } = useQuery({
+    queryKey: ['arena-category-attributes', typeof item.category === 'object' ? item.category?.guid : null],
+    queryFn: async () => {
+      if (!arenaSessionId || typeof item.category !== 'object' || !item.category?.guid) return null;
+      try {
+        const result = await arenaGet(`category/${item.category.guid}/attributes`);
+        return result;
+      } catch (error) {
+        console.error('Failed to fetch category attributes:', error);
+        return null;
+      }
+    },
+    enabled: !!item.guid && !!arenaSessionId && typeof item.category === 'object' && !!item.category?.guid && isEditMode,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
+  
+  // Handle attribute changes
+  const handleAttributeChange = (attrGuid: string, newValue: any) => {
+    setEditedAttributes(prev => ({
+      ...prev,
+      [attrGuid]: newValue
+    }));
+    setHasChanges(true);
+  };
+  
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: async () => {
+      if (!item.guid || Object.keys(editedAttributes).length === 0) return;
+      
+      // Check if item needs working revision (Arena revision system)
+      let targetGuid = item.guid;
+      if (item.revisionStatus && item.revisionStatus !== 'WORKING') {
+        console.log(`Item ${item.guid} is ${item.revisionStatus}, finding working revision...`);
+        try {
+          const revisionsResponse = await arenaGet(`items/${item.guid}/revisions`);
+          const workingRevision = revisionsResponse.results?.find((rev: any) => rev.revisionStatus === 'WORKING');
+          if (workingRevision) {
+            targetGuid = workingRevision.guid;
+            console.log(`Found working revision GUID: ${targetGuid}`);
+          } else {
+            throw new Error('No working revision found for this item');
+          }
+        } catch (error) {
+          console.error('Failed to find working revision:', error);
+          throw new Error('Cannot edit this item: no working revision available');
+        }
+      }
+      
+      // Prepare attributes for API (only guid and value)
+      const attributesToUpdate = Object.entries(editedAttributes).map(([guid, value]) => ({
+        guid,
+        value
+      }));
+      
+      console.log(`Updating item ${targetGuid} with:`, JSON.stringify({ additionalAttributes: attributesToUpdate }, null, 2));
+      
+      const response = await apiRequest(`/api/arena/items/${targetGuid}`, {
+        method: 'PUT',
+        body: JSON.stringify({ additionalAttributes: attributesToUpdate })
+      });
+      
+      return response;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Item updated successfully",
+      });
+      
+      // Clear edited state and exit edit mode
+      setEditedAttributes({});
+      setHasChanges(false);
+      setIsEditMode(false);
+      
+      // Refresh the item data
+      queryClient.invalidateQueries({ queryKey: ['arena-item-detail', item.guid] });
+    },
+    onError: (error: any) => {
+      console.error('Save failed:', error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update item",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Get current value for an attribute (edited or original)
+  const getCurrentValue = (attr: any) => {
+    if (editedAttributes[attr.guid] !== undefined) {
+      return editedAttributes[attr.guid];
+    }
+    return attr.value;
+  };
+  
+  // Render editable field
+  const renderEditableField = (attr: any) => {
+    const currentValue = getCurrentValue(attr);
+    const categoryAttr = categoryAttributes?.results?.find((ca: any) => ca.guid === attr.guid);
+    
+    switch (attr.fieldType) {
+      case 'MULTI_LINE_TEXT':
+        return (
+          <Textarea
+            value={currentValue === '(blank)' || !currentValue ? '' : currentValue}
+            onChange={(e) => handleAttributeChange(attr.guid, e.target.value)}
+            className="text-sm min-h-[60px]"
+            placeholder="Enter text..."
+          />
+        );
+        
+      case 'BOOLEAN':
+        return (
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              checked={currentValue === 'true'}
+              onCheckedChange={(checked) => handleAttributeChange(attr.guid, checked ? 'true' : 'false')}
+            />
+            <span className="text-sm">{currentValue === 'true' ? 'Yes' : 'No'}</span>
+          </div>
+        );
+        
+      case 'FIXED_DROP_DOWN':
+        if (attr.multiSelect) {
+          const selectedValues = Array.isArray(currentValue) ? currentValue : 
+            (typeof currentValue === 'string' && currentValue !== '(blank)' && currentValue) ? 
+            currentValue.split(';') : [];
+            
+          return (
+            <div className="space-y-2">
+              {categoryAttr?.possibleValues?.map((option: any) => {
+                const isChecked = selectedValues.includes(option.value);
+                return (
+                  <div key={option.value} className="flex items-center space-x-2">
+                    <Checkbox
+                      checked={isChecked}
+                      onCheckedChange={(checked) => {
+                        let newValues;
+                        if (checked) {
+                          newValues = [...selectedValues, option.value];
+                        } else {
+                          newValues = selectedValues.filter((v: string) => v !== option.value);
+                        }
+                        handleAttributeChange(attr.guid, newValues);
+                      }}
+                    />
+                    <span className="text-sm">{option.value}</span>
+                  </div>
+                );
+              }) || (
+                <div className="text-sm text-muted-foreground">Loading options...</div>
+              )}
+            </div>
+          );
+        } else {
+          return (
+            <Select
+              value={currentValue === '(blank)' ? '' : currentValue || ''}
+              onValueChange={(value) => handleAttributeChange(attr.guid, value)}
+            >
+              <SelectTrigger className="text-sm">
+                <SelectValue placeholder="Select option..." />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryAttr?.possibleValues?.map((option: any) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.value}
+                  </SelectItem>
+                )) || (
+                  <SelectItem value="loading" disabled>Loading options...</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+          );
+        }
+        
+      default:
+        return (
+          <Input
+            value={currentValue === '(blank)' || !currentValue ? '' : currentValue}
+            onChange={(e) => handleAttributeChange(attr.guid, e.target.value)}
+            className="text-sm"
+            placeholder="Enter value..."
+          />
+        );
+    }
+  };
+  
+  // Render display field
+  const renderDisplayField = (attr: any) => {
+    const value = attr.value;
+    
+    if (attr.fieldType === 'MULTI_LINE_TEXT') {
+      return (
+        <p className="text-sm bg-white p-2 rounded border border-purple-200 whitespace-pre-wrap max-h-20 overflow-y-auto">
+          {value === '(blank)' || !value ? 'No value' : value}
+        </p>
+      );
+    } else if (attr.fieldType === 'BOOLEAN') {
+      return (
+        <Badge variant={value === 'true' ? 'default' : 'secondary'} className="text-xs">
+          {value === 'true' ? 'Yes' : value === 'false' ? 'No' : value || 'N/A'}
+        </Badge>
+      );
+    } else if (attr.fieldType === 'FIXED_DROP_DOWN' && Array.isArray(value)) {
+      return (
+        <div className="flex flex-wrap gap-1">
+          {value.map((val: string, idx: number) => (
+            <Badge key={idx} variant="outline" className="text-xs border-purple-300 text-purple-700 bg-purple-50">
+              {val}
+            </Badge>
+          ))}
+        </div>
+      );
+    } else {
+      return (
+        <p className="text-sm bg-white p-1 px-2 rounded border border-purple-200">
+          {value === '(blank)' || !value ? 'No value' : value}
+        </p>
+      );
+    }
+  };
 
   return (
     <ScrollArea className="flex-1">
@@ -255,43 +494,82 @@ export default function SingleItemView({
                 {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
                   <Card className="bg-purple-50 border-purple-200">
                     <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200">
-                      <CardTitle className="text-base text-purple-800 flex items-center gap-2">
-                        <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                        Custom Attributes ({detail.additionalAttributes.length})
+                      <CardTitle className="text-base text-purple-800 flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full" />
+                          Custom Attributes ({detail.additionalAttributes.length})
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {!isEditMode ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setIsEditMode(true)}
+                              className="text-xs h-8"
+                            >
+                              <Edit3 className="h-3 w-3 mr-1" />
+                              Edit
+                            </Button>
+                          ) : (
+                            <div className="flex items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setIsEditMode(false);
+                                  setEditedAttributes({});
+                                  setHasChanges(false);
+                                }}
+                                className="text-xs h-8"
+                              >
+                                <X className="h-3 w-3 mr-1" />
+                                Cancel
+                              </Button>
+                              {hasChanges && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => saveMutation.mutate()}
+                                  disabled={saveMutation.isPending}
+                                  className="text-xs h-8 bg-green-600 hover:bg-green-700"
+                                >
+                                  <Save className="h-3 w-3 mr-1" />
+                                  {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
+                                </Button>
+                              )}
+                            </div>
+                          )}
+                        </div>
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-4">
                       <div className="grid grid-cols-1 gap-3 max-h-80 overflow-y-auto">
-                        {detail.additionalAttributes.map((attr: any, index: number) => (
-                          <div key={attr.guid || index} className="border-b border-purple-100 pb-2 last:border-b-0">
-                            <label className="text-xs font-semibold text-purple-700 block">
-                              {attr.name}:
-                            </label>
-                            <div className="mt-1">
-                              {attr.fieldType === 'MULTI_LINE_TEXT' ? (
-                                <p className="text-sm bg-white p-2 rounded border border-purple-200 whitespace-pre-wrap max-h-20 overflow-y-auto">
-                                  {attr.value === '(blank)' || !attr.value ? 'No value' : attr.value}
-                                </p>
-                              ) : attr.fieldType === 'BOOLEAN' ? (
-                                <Badge variant={attr.value === 'true' ? 'default' : 'secondary'} className="text-xs">
-                                  {attr.value === 'true' ? 'Yes' : attr.value === 'false' ? 'No' : attr.value || 'N/A'}
-                                </Badge>
-                              ) : attr.fieldType === 'FIXED_DROP_DOWN' && Array.isArray(attr.value) ? (
-                                <div className="flex flex-wrap gap-1">
-                                  {attr.value.map((val: string, idx: number) => (
-                                    <Badge key={idx} variant="outline" className="text-xs border-purple-300 text-purple-700 bg-purple-50">
-                                      {val}
-                                    </Badge>
-                                  ))}
-                                </div>
-                              ) : (
-                                <p className="text-sm bg-white p-1 px-2 rounded border border-purple-200">
-                                  {attr.value === '(blank)' || !attr.value ? 'No value' : attr.value}
-                                </p>
-                              )}
+                        {detail.additionalAttributes.map((attr: any, index: number) => {
+                          const hasEdit = editedAttributes[attr.guid] !== undefined;
+                          return (
+                            <div key={attr.guid || index} className="border-b border-purple-100 pb-2 last:border-b-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-xs font-semibold text-purple-700 block">
+                                  {attr.name}:
+                                </label>
+                                {hasEdit && (
+                                  <div className="flex items-center gap-1">
+                                    <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                                    <span className="text-xs text-orange-600">Modified</span>
+                                  </div>
+                                )}
+                                {item.revisionStatus && item.revisionStatus !== 'WORKING' && (
+                                  <div className="flex items-center gap-1">
+                                    <AlertTriangle className="h-3 w-3 text-amber-500" />
+                                    <span className="text-xs text-amber-600">Non-working revision</span>
+                                  </div>
+                                )}
+                              </div>
+                              <div className="mt-1">
+                                {isEditMode ? renderEditableField(attr) : renderDisplayField(attr)}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </CardContent>
                   </Card>
