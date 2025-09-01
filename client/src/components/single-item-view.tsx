@@ -99,7 +99,15 @@ export default function SingleItemView({
     queryFn: async () => {
       if (!arenaSessionId) return null;
       try {
-        const result = await arenaGet(`${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`);
+        let endpoint;
+        if (objectType === 'changes') {
+          // For Changes: Use simple endpoint with guid to get additional attributes
+          endpoint = `changes/${item.guid}`;
+        } else {
+          // For Items and others: Use includeEmptyAdditionalAttributes parameter
+          endpoint = `${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`;
+        }
+        const result = await arenaGet(endpoint);
         console.log('SingleItemView: Fetched detail:', objectType, result);
         return result;
       } catch (error) {
@@ -129,11 +137,19 @@ export default function SingleItemView({
   
   // Fetch category attributes for dropdowns when editing
   const { data: categoryAttributes } = useQuery({
-    queryKey: ['arena-category-attributes', detail.category?.guid],
+    queryKey: ['arena-category-attributes', objectType, detail.category?.guid],
     queryFn: async () => {
       if (!arenaSessionId || !detail.category?.guid) return null;
       try {
-        const result = await arenaGet(`category/${detail.category.guid}/attributes`);
+        let endpoint;
+        if (objectType === 'changes') {
+          // For Changes: Use our backend endpoint that supports type parameter
+          endpoint = `category/${detail.category.guid}/attributes?type=changes`;
+        } else {
+          // For Items and others: Use standard endpoint
+          endpoint = `category/${detail.category.guid}/attributes`;
+        }
+        const result = await arenaGet(endpoint);
         return result;
       } catch (error) {
         console.error('Failed to fetch category attributes:', error);
@@ -165,9 +181,10 @@ export default function SingleItemView({
     mutationFn: async () => {
       if (!item.guid || Object.keys(editedAttributes).length === 0) return;
       
-      // Check if item needs working revision (Arena revision system)
       let targetGuid = item.guid;
-      if (item.revisionStatus && item.revisionStatus !== 'WORKING') {
+      
+      // Only check for revisions for Items, not Changes
+      if (objectType === 'items' && item.revisionStatus && item.revisionStatus !== 'WORKING') {
         console.log(`Item ${item.guid} is ${item.revisionStatus}, finding working revision...`);
         try {
           const revisionsResponse = await arenaGet(`items/${item.guid}/revisions`);
@@ -190,9 +207,12 @@ export default function SingleItemView({
         value
       }));
       
-      console.log(`Updating item ${targetGuid} with:`, JSON.stringify({ additionalAttributes: attributesToUpdate }, null, 2));
+      console.log(`Updating ${objectType} ${targetGuid} with:`, JSON.stringify({ additionalAttributes: attributesToUpdate }, null, 2));
       
-      const response = await apiRequest(`/api/arena/items/${targetGuid}`, {
+      // Use correct endpoint based on object type
+      const endpoint = objectType === 'changes' ? `/api/arena/changes/${targetGuid}` : `/api/arena/items/${targetGuid}`;
+      
+      const response = await apiRequest(endpoint, {
         method: 'PUT',
         body: JSON.stringify({ additionalAttributes: attributesToUpdate })
       });
@@ -200,9 +220,10 @@ export default function SingleItemView({
       return response;
     },
     onSuccess: () => {
+      const objectName = objectType === 'changes' ? 'Change' : objectType === 'items' ? 'Item' : objectType;
       toast({
         title: "Success",
-        description: "Item updated successfully",
+        description: `${objectName} updated successfully`,
       });
       
       // Clear edited state and exit edit mode
@@ -210,14 +231,15 @@ export default function SingleItemView({
       setHasChanges(false);
       setLocalEditMode(false);
       
-      // Refresh the item data
-      queryClient.invalidateQueries({ queryKey: ['arena-item-detail', item.guid] });
+      // Refresh the data
+      queryClient.invalidateQueries({ queryKey: ['arena-item-detail', objectType, item.guid] });
     },
     onError: (error: any) => {
       console.error('Save failed:', error);
+      const objectName = objectType === 'changes' ? 'change' : objectType === 'items' ? 'item' : objectType;
       toast({
         title: "Error",
-        description: error.message || "Failed to update item",
+        description: error.message || `Failed to update ${objectName}`,
         variant: "destructive",
       });
     },
