@@ -283,47 +283,29 @@ export default function SingleItemView({
             currentValue.split(';') : [];
           
           return (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  className="w-full justify-between text-left font-normal"
-                >
-                  {selectedValues.length > 0 ? (
-                    `${selectedValues.length} selected`
-                  ) : (
-                    "Select options..."
-                  )}
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[300px] p-2">
-                <div className="max-h-[200px] overflow-auto space-y-2">
-                  {possibleValues.map((option: any) => {
-                    const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
-                    const isSelected = selectedValues.includes(optionValue);
-                    return (
-                      <div key={optionValue} className="flex items-center space-x-2">
-                        <Checkbox
-                          checked={isSelected}
-                          onCheckedChange={(checked) => {
-                            let newValues;
-                            if (checked) {
-                              newValues = [...selectedValues, optionValue];
-                            } else {
-                              newValues = selectedValues.filter((v: string) => v !== optionValue);
-                            }
-                            handleAttributeChange(attr.guid, newValues);
-                          }}
-                        />
-                        <span className="text-sm">{optionValue}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </PopoverContent>
-            </Popover>
+            <div className="relative">
+              <select 
+                multiple
+                value={selectedValues}
+                onChange={(e) => {
+                  const newValues = Array.from(e.target.selectedOptions, option => option.value);
+                  handleAttributeChange(attr.guid, newValues);
+                }}
+                className="w-full p-2 border border-gray-300 rounded-md min-h-[100px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                {possibleValues.map((option: any) => {
+                  const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
+                  return (
+                    <option key={optionValue} value={optionValue}>
+                      {optionValue}
+                    </option>
+                  );
+                })}
+              </select>
+              <div className="text-xs text-gray-500 mt-1">
+                Hold Ctrl/Cmd to select multiple options
+              </div>
+            </div>
           );
         } else {
           return (
