@@ -78,30 +78,13 @@ export function ItemFlyout({
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch additional attributes separately for Changes (since they don't return in main response)
-  const { data: additionalAttributes } = useQuery({
-    queryKey: ['arena-flyout-attributes', objectType, item.guid],
-    queryFn: async () => {
-      if (!arenaSessionId || objectType !== 'changes') return null;
-      try {
-        const result = await arenaGet(`changes/${item.guid}/additionalattributes`);
-        console.log('ItemFlyout: Fetched additional attributes:', result);
-        return result?.results || [];
-      } catch (error) {
-        console.error('Failed to fetch additional attributes:', error);
-        return [];
-      }
-    },
-    enabled: !!item.guid && !!arenaSessionId && objectType === 'changes',
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
+  // Changes should include additional attributes in the main response
 
   const detail = itemDetail || item;
   
-  // Combine additional attributes from detail (for Items) or separate query (for Changes)
-  const allAdditionalAttributes = objectType === 'changes' 
-    ? additionalAttributes 
-    : detail.additionalAttributes;
+  // Additional attributes should be included in the main response for all object types
+  const allAdditionalAttributes = detail.additionalAttributes;
+  console.log('ItemFlyout: Using additional attributes:', allAdditionalAttributes);
 
   const getStatusColor = (status: string) => {
     switch (status?.toUpperCase()) {
