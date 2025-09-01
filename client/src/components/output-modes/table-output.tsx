@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes } from 'lucide-react';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
@@ -802,6 +802,9 @@ export function TableOutput() {
               <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-[60px]">
+                      <span className="text-xs font-medium text-muted-foreground">Type</span>
+                    </TableHead>
                     <TableHead className="w-[160px]">
                       <button
                         onClick={() => handleSort('number')}
@@ -922,6 +925,13 @@ export function TableOutput() {
                       onClick={() => handleItemClick(item)}
                       data-testid={`row-item-${item.number || item.guid}`}
                     >
+                      <TableCell className="text-center">
+                        <div className="flex justify-center">
+                          {(item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' && (
+                            <Boxes className="h-4 w-4 text-blue-600" />
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell className="font-medium">
                         <div className="text-sm font-semibold text-blue-800">
                           {item.number && item.url?.app ? (
