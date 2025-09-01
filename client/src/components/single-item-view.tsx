@@ -586,7 +586,7 @@ export default function SingleItemView({
               {/* Right Column - Custom Attributes */}
               <div className="space-y-4 h-full">
                 {/* Additional Attributes Section */}
-                {objectType === 'changes' && (
+                {(
                   <Card className="bg-purple-50 border-purple-200 h-full flex flex-col">
                     <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200 flex-shrink-0">
                       <CardTitle className="text-base text-purple-800 flex items-center gap-2">
@@ -620,7 +620,7 @@ export default function SingleItemView({
                           })
                         ) : (
                           <div className="text-sm text-purple-600 text-center py-4">
-                            No additional attributes defined for this change
+                            No additional attributes defined for this {objectType === 'items' ? 'item' : objectType === 'changes' ? 'change' : 'object'}
                           </div>
                         )}
                       </div>
