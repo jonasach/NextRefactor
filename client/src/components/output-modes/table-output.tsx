@@ -1089,13 +1089,66 @@ export function TableOutput() {
                           return (
                             <TableCell key={attrName} className="hidden xl:table-cell">
                               {isEditMode ? (
-                                <Input
-                                  className="text-sm h-8 w-full max-w-[120px]"
-                                  defaultValue={Array.isArray(value) ? value.join(';') : (value && value !== '(blank)' ? String(value) : '')}
-                                  placeholder="Enter value"
-                                  onClick={(e) => e.stopPropagation()}
-                                  data-testid={`input-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
-                                />
+                                <div onClick={(e) => e.stopPropagation()}>
+                                  {attr?.fieldType === 'DATE' || attr?.fieldType === 'DATETIME' ? (
+                                    <Input
+                                      type="date"
+                                      className="text-sm h-8 w-full max-w-[120px]"
+                                      defaultValue={value && value !== '(blank)' ? 
+                                        (typeof value === 'string' && value.includes('T') ? 
+                                          value.split('T')[0] : 
+                                          value) : ''}
+                                      data-testid={`date-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
+                                    />
+                                  ) : (attr?.fieldType === 'DROP_DOWN' || attr?.fieldType === 'FIXED_DROP_DOWN') ? (
+                                    <Select defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}>
+                                      <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
+                                        <SelectValue placeholder="Select..." />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {attr?.possibleValues?.map((option: string, idx: number) => (
+                                          <SelectItem key={idx} value={option}>
+                                            {option}
+                                          </SelectItem>
+                                        )) || (
+                                          <SelectItem value="no-options">No options available</SelectItem>
+                                        )}
+                                      </SelectContent>
+                                    </Select>
+                                  ) : attr?.fieldType === 'BOOLEAN' ? (
+                                    <Select defaultValue={value === true || value === 'true' ? 'true' : 'false'}>
+                                      <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="true">Yes</SelectItem>
+                                        <SelectItem value="false">No</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  ) : attr?.fieldType === 'NUMBER' || attr?.fieldType === 'POSITIVE_DOUBLE' ? (
+                                    <Input
+                                      type="number"
+                                      className="text-sm h-8 w-full max-w-[120px]"
+                                      defaultValue={value && value !== '(blank)' ? String(value) : ''}
+                                      placeholder="Enter number"
+                                      data-testid={`number-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
+                                    />
+                                  ) : attr?.fieldType === 'MULTI_LINE_TEXT' ? (
+                                    <textarea
+                                      className="text-sm h-16 w-full max-w-[120px] p-2 border rounded resize-none"
+                                      defaultValue={value && value !== '(blank)' ? String(value) : ''}
+                                      placeholder="Enter text"
+                                      data-testid={`textarea-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
+                                    />
+                                  ) : (
+                                    <Input
+                                      className="text-sm h-8 w-full max-w-[120px]"
+                                      defaultValue={Array.isArray(value) ? value.join(';') : (value && value !== '(blank)' ? String(value) : '')}
+                                      placeholder="Enter value"
+                                      data-testid={`input-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
+                                    />
+                                  )}
+                                </div>
                               ) : (
                                 <div className="text-sm text-muted-foreground max-w-[120px] truncate">
                                   {Array.isArray(value) ? (
