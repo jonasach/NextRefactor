@@ -177,13 +177,19 @@ export function TableOutput() {
           (catAttr: any) => catAttr.guid === guid
         );
         
+        // Convert array values back to semicolon-separated strings for Arena PLM
+        let finalValue = value;
+        if (Array.isArray(value) && attrDef?.multiSelect) {
+          finalValue = value.join(';');
+        }
+        
         return {
           apiName: attrDef?.apiName || guid,
           guid: guid,
           name: attrDef?.name || '',
           fieldType: attrDef?.fieldType || 'SINGLE_LINE_TEXT',
           multiSelect: attrDef?.multiSelect || false,
-          value: value
+          value: finalValue
         };
       });
       
