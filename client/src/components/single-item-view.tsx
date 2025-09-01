@@ -465,19 +465,8 @@ export default function SingleItemView({
                       </p>
                     </div>
                   </div>
-                  <div className="text-right flex flex-col items-end gap-2">
+                  <div className="text-right">
                     <div className="text-lg font-bold text-foreground">{currentIndex + 1}</div>
-                    {isEditMode && hasChanges && (
-                      <Button
-                        size="sm"
-                        onClick={() => saveMutation.mutate()}
-                        disabled={saveMutation.isPending}
-                        className="h-8 bg-green-600 hover:bg-green-700 text-white"
-                      >
-                        <Save className="h-4 w-4 mr-1" />
-                        {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
-                      </Button>
-                    )}
                   </div>
                 </div>
               </div>
