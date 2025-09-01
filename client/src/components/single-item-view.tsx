@@ -613,38 +613,44 @@ export default function SingleItemView({
 
               {/* Right Column - Custom Attributes */}
               <div className="space-y-4 h-full">
-                {/* Custom Attributes Section */}
-                {allAdditionalAttributes && allAdditionalAttributes.length > 0 && (
+                {/* Additional Attributes Section */}
+                {objectType === 'changes' && (
                   <Card className="bg-purple-50 border-purple-200 h-full flex flex-col">
                     <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200 flex-shrink-0">
                       <CardTitle className="text-base text-purple-800 flex items-center gap-2">
                         <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                        Custom Attributes ({allAdditionalAttributes.length})
+                        Additional Attributes ({allAdditionalAttributes?.length || 0})
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-2 flex-1 overflow-hidden">
                       <div className="space-y-0 h-full overflow-y-auto">
-                        {allAdditionalAttributes.map((attr: any, index: number) => {
-                          const hasEdit = itemEditedAttributes[attr.guid] !== undefined;
-                          return (
-                            <div key={attr.guid || index} className="border-b border-purple-100 py-0.5 last:border-b-0">
-                              <div className="flex items-center justify-between mb-0">
-                                <label className="text-xs font-semibold text-purple-700 block">
-                                  {attr.name}:
-                                </label>
-                                {hasEdit && (
-                                  <div className="flex items-center gap-1">
-                                    <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                                    <span className="text-xs text-orange-600">Modified</span>
-                                  </div>
-                                )}
+                        {allAdditionalAttributes && allAdditionalAttributes.length > 0 ? (
+                          allAdditionalAttributes.map((attr: any, index: number) => {
+                            const hasEdit = itemEditedAttributes[attr.guid] !== undefined;
+                            return (
+                              <div key={attr.guid || index} className="border-b border-purple-100 py-0.5 last:border-b-0">
+                                <div className="flex items-center justify-between mb-0">
+                                  <label className="text-xs font-semibold text-purple-700 block">
+                                    {attr.name}:
+                                  </label>
+                                  {hasEdit && (
+                                    <div className="flex items-center gap-1">
+                                      <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                                      <span className="text-xs text-orange-600">Modified</span>
+                                    </div>
+                                  )}
+                                </div>
+                                <div className="mt-1">
+                                  {isEditMode ? renderEditableField(attr) : renderDisplayField(attr)}
+                                </div>
                               </div>
-                              <div className="mt-1">
-                                {isEditMode ? renderEditableField(attr) : renderDisplayField(attr)}
-                              </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          })
+                        ) : (
+                          <div className="text-sm text-purple-600 text-center py-4">
+                            No additional attributes defined for this change
+                          </div>
+                        )}
                       </div>
                     </CardContent>
                   </Card>

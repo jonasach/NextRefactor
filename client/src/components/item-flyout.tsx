@@ -244,9 +244,9 @@ export function ItemFlyout({
           {allAdditionalAttributes && allAdditionalAttributes.length > 0 && (
             <div>
               <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2 block">
-                Custom Attributes ({allAdditionalAttributes.length})
+                Additional Attributes ({allAdditionalAttributes.length})
               </label>
-              <ScrollArea className="h-24">
+              <ScrollArea className="h-32">
                 <div className="space-y-1">
                   {allAdditionalAttributes.map((attr: any, index: number) => (
                     <div key={attr.guid || index} className="flex justify-between items-start text-xs">
