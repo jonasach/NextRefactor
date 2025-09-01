@@ -229,10 +229,20 @@ export function TableOutput() {
       // Invalidate the items query to refetch with new data
       queryClient.invalidateQueries({ queryKey: ['arena-category-items', selectedGUID] });
     },
-    onError: (error) => {
+    onError: (error, itemGuid) => {
+      const errorMessage = error.message;
+      let description = "Failed to save changes. Please try again.";
+      
+      // Check for revision-related errors
+      if (errorMessage.includes("3224") || errorMessage.includes("working revision")) {
+        const item = items?.find((item: any) => item.guid === itemGuid);
+        const revStatus = item?.revisionStatus || "Unknown";
+        description = `Cannot edit ${revStatus} revision. Only Working revisions can be modified. You may need to create a new working revision first.`;
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to save changes. Please try again.",
+        description,
         variant: "destructive",
       });
     }
@@ -1200,9 +1210,22 @@ export function TableOutput() {
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
                         {item.revisionStatus && (
-                          <Badge variant="outline" className="text-sm border-gray-300 text-gray-700 bg-gray-50">
-                            {item.revisionStatus}
-                          </Badge>
+                          <div className="flex items-center gap-1">
+                            <Badge 
+                              variant="outline" 
+                              className={cn(
+                                "text-sm",
+                                item.revisionStatus === "WORKING" 
+                                  ? "border-green-300 text-green-700 bg-green-50" 
+                                  : "border-gray-300 text-gray-700 bg-gray-50"
+                              )}
+                            >
+                              {item.revisionStatus}
+                            </Badge>
+                            {item.revisionStatus !== "WORKING" && (
+                              <AlertCircle className="h-3 w-3 text-yellow-500" title="Read-only: Only Working revisions can be edited" />
+                            )}
+                          </div>
                         )}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
