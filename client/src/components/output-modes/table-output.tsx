@@ -798,9 +798,8 @@ export function TableOutput() {
         ) : viewMode === 'table' ? (
           // Table View
           <div className="h-full">
-            <ScrollArea className="h-[750px] w-full border rounded-md">
-              <div className="w-max">
-                <Table>
+            <div className="h-[750px] w-full border rounded-md overflow-auto">
+              <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[120px]">
@@ -1110,8 +1109,7 @@ export function TableOutput() {
                   ))}
                 </TableBody>
               </Table>
-              </div>
-            </ScrollArea>
+            </div>
           </div>
         ) : viewMode === 'cards' ? (
           // Cards View
