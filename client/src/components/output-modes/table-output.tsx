@@ -2303,7 +2303,7 @@ export function TableOutput() {
                       <div className="flex items-center space-x-2">
                         <Checkbox
                           id="random-number"
-                          checked={bulkCreationConfig.attributes.number?.random || false}
+                          checked={bulkCreationConfig.attributes.number?.random ?? true}
                           onCheckedChange={(checked) => 
                             setBulkCreationConfig(prev => ({
                               ...prev,
@@ -2355,7 +2355,7 @@ export function TableOutput() {
                               <div className="flex items-center space-x-2">
                                 <Checkbox
                                   id={`random-${attr.guid}`}
-                                  checked={bulkCreationConfig.attributes[attr.guid]?.random || false}
+                                  checked={bulkCreationConfig.attributes[attr.guid]?.random ?? true}
                                   onCheckedChange={(checked) => 
                                     setBulkCreationConfig(prev => ({
                                       ...prev,
