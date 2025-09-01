@@ -1490,44 +1490,22 @@ export function TableOutput() {
                                   )}
                                 </div>
                               ) : (
-                                <Tooltip delayDuration={800}>
-                                  <TooltipTrigger asChild>
-                                    <div className="text-sm text-muted-foreground max-w-[120px] truncate cursor-pointer" title="">
-                                      {Array.isArray(value) ? (
-                                        <div className="flex flex-wrap gap-1">
-                                          {value.slice(0, 2).map((val: string, idx: number) => (
-                                            <Badge key={idx} variant="outline" className="text-xs">
-                                              {val}
-                                            </Badge>
-                                          ))}
-                                          {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
-                                        </div>
-                                      ) : value && value !== '(blank)' ? (
-                                        String(value)
-                                      ) : (
-                                        'N/A'
-                                      )}
+                                <div className="text-sm text-muted-foreground max-w-[120px] truncate">
+                                  {Array.isArray(value) ? (
+                                    <div className="flex flex-wrap gap-1">
+                                      {value.slice(0, 2).map((val: string, idx: number) => (
+                                        <Badge key={idx} variant="outline" className="text-xs">
+                                          {val}
+                                        </Badge>
+                                      ))}
+                                      {value.length > 2 && <span className="text-xs">+{value.length - 2}</span>}
                                     </div>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="top" className="max-w-sm">
-                                    <div className="space-y-1">
-                                      <p className="font-medium">{attrName}</p>
-                                      {Array.isArray(value) && value.length > 0 ? (
-                                        <div className="space-y-1">
-                                          {value.map((val: string, idx: number) => (
-                                            <div key={idx} className="text-xs bg-muted px-2 py-1 rounded">
-                                              {val}
-                                            </div>
-                                          ))}
-                                        </div>
-                                      ) : value && value !== '(blank)' ? (
-                                        <p className="text-xs">{String(value)}</p>
-                                      ) : (
-                                        <p className="text-xs text-muted-foreground">Not set</p>
-                                      )}
-                                    </div>
-                                  </TooltipContent>
-                                </Tooltip>
+                                  ) : value && value !== '(blank)' ? (
+                                    String(value)
+                                  ) : (
+                                    'N/A'
+                                  )}
+                                </div>
                               )}
                             </TableCell>
                           );
