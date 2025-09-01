@@ -1747,7 +1747,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div className="min-w-0">
                     <span className="font-medium block">{audit.id}</span>
                     {audit.currentStep && (
-                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium">{audit.currentStep}</div>
+                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1">
+                        {audit.currentStep}
+                        {(() => {
+                          const qualityProcess = getQualityProcessByAuditId(audit.id);
+                          const stepStatus = qualityProcess?.currentStep?.status;
+                          return stepStatus ? (
+                            <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
+                              {stepStatus}
+                            </Badge>
+                          ) : null;
+                        })()}
+                      </div>
                     )}
                     <div className="text-xs opacity-90 break-words">{audit.name}</div>
                   </div>
@@ -1824,7 +1835,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <span className="font-medium">{audit.id}</span>
                     </div>
                     {audit.currentStep && (
-                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1 truncate">{audit.currentStep}</div>
+                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1 truncate flex items-center gap-1">
+                        {audit.currentStep}
+                        {(() => {
+                          const qualityProcess = getQualityProcessByAuditId(audit.id);
+                          const stepStatus = qualityProcess?.currentStep?.status;
+                          return stepStatus ? (
+                            <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
+                              {stepStatus}
+                            </Badge>
+                          ) : null;
+                        })()}
+                      </div>
                     )}
                     <div className="text-xs opacity-90 mt-1 truncate font-medium">{audit.name}</div>
                     <div className="text-xs opacity-75 mt-0.5 truncate">{audit.title}</div>
