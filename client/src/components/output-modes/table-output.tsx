@@ -1861,6 +1861,7 @@ export function TableOutput() {
                       formatDate={formatDate}
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
+                      objectType="items"
                       onAttributeChange={(itemGuid, attrGuid, value) => {
                         setEditedAttributes(prev => ({
                           ...prev,
@@ -1872,7 +1873,7 @@ export function TableOutput() {
                       }}
                     />
                   ) : isChangesMode ? (
-                    // Changes: Use SingleItemView but could be specialized later
+                    // Changes: Use SingleItemView with changes object type
                     <SingleItemView 
                       item={items[currentSingleIndex]}
                       currentIndex={currentSingleIndex}
@@ -1881,6 +1882,7 @@ export function TableOutput() {
                       formatDate={formatDate}
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
+                      objectType="changes"
                       onAttributeChange={(itemGuid, attrGuid, value) => {
                         setEditedAttributes(prev => ({
                           ...prev,
@@ -1901,7 +1903,7 @@ export function TableOutput() {
                       formatDate={formatDate}
                     />
                   ) : isRequestsMode ? (
-                    // Requests: Use SingleItemView but could be specialized later
+                    // Requests: Use SingleItemView with requests object type
                     <SingleItemView 
                       item={items[currentSingleIndex]}
                       currentIndex={currentSingleIndex}
@@ -1910,6 +1912,7 @@ export function TableOutput() {
                       formatDate={formatDate}
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
+                      objectType="requests"
                       onAttributeChange={(itemGuid, attrGuid, value) => {
                         setEditedAttributes(prev => ({
                           ...prev,
@@ -1930,6 +1933,7 @@ export function TableOutput() {
                       formatDate={formatDate}
                       isEditMode={isEditMode}
                       editedAttributes={editedAttributes}
+                      objectType="items"
                       onAttributeChange={(itemGuid, attrGuid, value) => {
                         setEditedAttributes(prev => ({
                           ...prev,

@@ -52,6 +52,7 @@ interface SingleItemViewProps {
   isEditMode?: boolean;
   editedAttributes?: {[key: string]: any};
   onAttributeChange?: (itemGuid: string, attributeGuid: string, value: any) => void;
+  objectType?: 'items' | 'changes' | 'requests' | 'files' | 'suppliers';
 }
 
 export default function SingleItemView({ 
@@ -62,7 +63,8 @@ export default function SingleItemView({
   formatDate,
   isEditMode: propIsEditMode = false,
   editedAttributes: parentEditedAttributes,
-  onAttributeChange
+  onAttributeChange,
+  objectType = 'items'
 }: SingleItemViewProps) {
   const { toast } = useToast();
   
@@ -91,17 +93,17 @@ export default function SingleItemView({
   const editedAttributes = parentEditedAttributes || localEditedAttributes;
   const itemEditedAttributes = editedAttributes[item.guid] || {};
   
-  // Fetch detailed item information
+  // Fetch detailed item information with correct endpoint based on object type
   const { data: itemDetail, isLoading: isDetailLoading } = useQuery({
-    queryKey: ['arena-item-detail', item.guid],
+    queryKey: ['arena-item-detail', objectType, item.guid],
     queryFn: async () => {
       if (!arenaSessionId) return null;
       try {
-        const result = await arenaGet(`items/${item.guid}?includeEmptyAdditionalAttributes=true`);
-        console.log('SingleItemView: Fetched item detail:', result);
+        const result = await arenaGet(`${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`);
+        console.log('SingleItemView: Fetched detail:', objectType, result);
         return result;
       } catch (error) {
-        console.error('Failed to fetch item details:', error);
+        console.error(`Failed to fetch ${objectType} details:`, error);
         return null;
       }
     },
@@ -109,17 +111,17 @@ export default function SingleItemView({
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch item image/thumbnail
+  // Fetch item image/thumbnail (only for Items)
   const { data: itemImage, isLoading: isImageLoading } = useQuery({
     queryKey: ['arena-item-image', item.guid],
     queryFn: async () => {
-      if (!arenaSessionId) return null;
+      if (!arenaSessionId || objectType !== 'items') return null;
       
       // Use the correct Arena thumbnail endpoint
       console.log(`Using Arena thumbnail endpoint: items/${item.guid}/image/content`);
       return `/api/arena/thumbnail/${item.guid}?sessionId=${arenaSessionId}`;
     },
-    enabled: !!item.guid && !!arenaSessionId,
+    enabled: !!item.guid && !!arenaSessionId && objectType === 'items',
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
@@ -563,18 +565,20 @@ export default function SingleItemView({
                   </CardContent>
                 </Card>
 
-                {/* Where Used Section */}
-                <Card className="bg-orange-50 border-orange-200 flex-1">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base text-orange-700 flex items-center gap-2">
-                      <div className="w-2 h-2 bg-orange-500 rounded-full" />
-                      Where Used
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-4 space-y-2">
-                    <WhereUsedSection itemGuid={item.guid} />
-                  </CardContent>
-                </Card>
+                {/* Where Used Section - Only for Items */}
+                {objectType === 'items' && (
+                  <Card className="bg-orange-50 border-orange-200 flex-1">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-base text-orange-700 flex items-center gap-2">
+                        <div className="w-2 h-2 bg-orange-500 rounded-full" />
+                        Where Used
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-4 space-y-2">
+                      <WhereUsedSection itemGuid={item.guid} />
+                    </CardContent>
+                  </Card>
+                )}
               </div>
 
               {/* Right Column - Custom Attributes */}
