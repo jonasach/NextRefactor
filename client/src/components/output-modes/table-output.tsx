@@ -222,6 +222,10 @@ export function TableOutput() {
         };
       });
       
+      // Log the full request details
+      const requestBody = { additionalAttributes };
+      console.log(`Updating item ${workingRevisionGuid} with:`, JSON.stringify(requestBody, null, 2));
+      
       // Use the working revision GUID for the update
       const res = await fetch(`/api/arena/items/${workingRevisionGuid}`, {
         method: 'PUT',
@@ -229,7 +233,7 @@ export function TableOutput() {
           'arena-session-id': arenaSessionId || '',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ additionalAttributes })
+        body: JSON.stringify(requestBody)
       });
       
       if (!res.ok) {
