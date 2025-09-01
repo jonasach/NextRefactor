@@ -832,6 +832,16 @@ export function TableOutput() {
                         {getSortIcon('name')}
                       </button>
                     </TableHead>
+                    <TableHead className="w-[250px]">
+                      <button
+                        onClick={() => handleSort('description')}
+                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                        data-testid="sort-description"
+                      >
+                        Description
+                        {getSortIcon('description')}
+                      </button>
+                    </TableHead>
                     <TableHead className="hidden md:table-cell">
                       <button
                         onClick={() => handleSort('category')}
@@ -970,6 +980,11 @@ export function TableOutput() {
                           <div className="text-xs text-muted-foreground md:hidden">
                             {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                           </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="max-w-[300px]">
+                        <div className="text-sm text-muted-foreground break-words">
+                          {item.description || 'No description'}
                         </div>
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
