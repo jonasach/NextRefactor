@@ -822,16 +822,6 @@ export function TableOutput() {
                         {getSortIcon('name')}
                       </button>
                     </TableHead>
-                    <TableHead className="hidden sm:table-cell w-[80px]">
-                      <button
-                        onClick={() => handleSort('name')}
-                        className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                        data-testid="sort-format"
-                      >
-                        {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' ? 'Equipment Type' : 'Type'}
-                        {getSortIcon('name')}
-                      </button>
-                    </TableHead>
                     <TableHead className="hidden md:table-cell">
                       <button
                         onClick={() => handleSort('category')}
@@ -892,27 +882,6 @@ export function TableOutput() {
                         {getSortIcon('lifecyclePhase')}
                       </button>
                     </TableHead>
-                    {/* Dynamic Custom Attribute Columns - Equipment specific */}
-                    {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' && (
-                      <>
-                        <TableHead className="hidden xl:table-cell w-[120px]">
-                          <button
-                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                            data-testid="header-asset-number"
-                          >
-                            Asset #
-                          </button>
-                        </TableHead>
-                        <TableHead className="hidden xl:table-cell w-[120px]">
-                          <button
-                            className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                            data-testid="header-site"
-                          >
-                            Site
-                          </button>
-                        </TableHead>
-                      </>
-                    )}
                     {/* Dynamic Custom Attribute Columns for common attributes */}
                     {items.length > 0 && (() => {
                       // Get common custom attributes across items
@@ -925,10 +894,10 @@ export function TableOutput() {
                         });
                       });
                       
-                      // Get top 3 most common attributes
+                      // Get top 5 most common attributes for better coverage
                       const topAttributes = Object.entries(attributeFrequency)
                         .sort(([,a], [,b]) => b - a)
-                        .slice(0, 3)
+                        .slice(0, 5)
                         .map(([name]) => name);
                       
                       return topAttributes.map((attrName) => (
@@ -979,39 +948,6 @@ export function TableOutput() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="hidden sm:table-cell">
-                        {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' ? (
-                          <div className="text-sm text-muted-foreground max-w-[150px] truncate">
-                            {(() => {
-                              // Get Equipment Type from additional attributes
-                              const equipmentTypeAttr = (item as any).additionalAttributes?.find(
-                                (attr: any) => attr.guid === 'DVFY3QSGEJ0I1KZ1FONV' || attr.apiName === 'DVFY3QSGEJ0I1KZ1FONV'
-                              );
-                              const value = equipmentTypeAttr?.value;
-                              console.log('Equipment Type for item', item.guid, ':', value || 'NOT FOUND');
-                              return value || 'N/A';
-                            })()}
-                          </div>
-                        ) : (
-                          <div className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                            {(() => {
-                              // For non-equipment items, show assembly type (cleaned up)
-                              if ((item as any).assemblyType && (item as any).assemblyType !== 'NOT_AN_ASSEMBLY') {
-                                return (item as any).assemblyType.replace(/_/g, ' ');
-                              }
-                              // Show simplified assembly status
-                              if ((item as any).assemblyType === 'NOT_AN_ASSEMBLY') {
-                                return 'COMPONENT';
-                              }
-                              // Fallback to category
-                              if (item.category && typeof item.category === 'object' && item.category.name) {
-                                return item.category.name.split(',')[0].trim();
-                              }
-                              return 'ITEM';
-                            })()}
-                          </div>
-                        )}
-                      </TableCell>
                       <TableCell className="hidden md:table-cell">
                         <div className="text-sm text-muted-foreground max-w-[200px] truncate">
                           {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
@@ -1057,31 +993,6 @@ export function TableOutput() {
                           </Badge>
                         )}
                       </TableCell>
-                      {/* Dynamic Custom Attribute Cells - Equipment specific */}
-                      {selectedItemWorld?.categoryGuid === '4M6PUHJ75AT3M5HMZYH7' && (
-                        <>
-                          <TableCell className="hidden xl:table-cell">
-                            <div className="text-sm text-muted-foreground max-w-[120px] truncate">
-                              {(() => {
-                                const assetNumAttr = (item as any).additionalAttributes?.find(
-                                  (attr: any) => attr.apiName === 'ASCV0NPDBGXFYHWYCLKJ' || attr.name === 'ASSET #'
-                                );
-                                return assetNumAttr?.value || 'N/A';
-                              })()}
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden xl:table-cell">
-                            <div className="text-sm text-muted-foreground max-w-[120px] truncate">
-                              {(() => {
-                                const siteAttr = (item as any).additionalAttributes?.find(
-                                  (attr: any) => attr.apiName === 'UCWFK79XV0HZI1GIW7NH' || attr.name === 'Site'
-                                );
-                                return siteAttr?.value || 'N/A';
-                              })()}
-                            </div>
-                          </TableCell>
-                        </>
-                      )}
                       {/* Dynamic Custom Attribute Cells */}
                       {items.length > 0 && (() => {
                         // Get common custom attributes across items
@@ -1094,10 +1005,10 @@ export function TableOutput() {
                           });
                         });
                         
-                        // Get top 3 most common attributes
+                        // Get top 5 most common attributes for better coverage
                         const topAttributes = Object.entries(attributeFrequency)
                           .sort(([,a], [,b]) => b - a)
-                          .slice(0, 3)
+                          .slice(0, 5)
                           .map(([name]) => name);
                         
                         return topAttributes.map((attrName) => {
