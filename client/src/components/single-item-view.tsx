@@ -133,7 +133,30 @@ export default function SingleItemView({
     staleTime: 10 * 60 * 1000, // 10 minutes
   });
 
+  // Fetch additional attributes separately for Changes (since they don't support includeEmptyAdditionalAttributes)
+  const { data: additionalAttributes } = useQuery({
+    queryKey: ['arena-single-attributes', objectType, item.guid],
+    queryFn: async () => {
+      if (!arenaSessionId || objectType !== 'changes') return null;
+      try {
+        const result = await arenaGet(`changes/${item.guid}/additionalattributes`);
+        console.log('SingleItemView: Fetched additional attributes:', result);
+        return result?.results || [];
+      } catch (error) {
+        console.error('Failed to fetch additional attributes:', error);
+        return [];
+      }
+    },
+    enabled: !!item.guid && !!arenaSessionId && objectType === 'changes',
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   const detail = itemDetail || item;
+  
+  // Combine additional attributes from detail (for Items) or separate query (for Changes)
+  const allAdditionalAttributes = objectType === 'changes' 
+    ? additionalAttributes 
+    : detail.additionalAttributes;
   
   // Fetch category attributes for dropdowns when editing
   const { data: categoryAttributes } = useQuery({
@@ -606,17 +629,17 @@ export default function SingleItemView({
               {/* Right Column - Custom Attributes */}
               <div className="space-y-4 h-full">
                 {/* Custom Attributes Section */}
-                {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
+                {allAdditionalAttributes && allAdditionalAttributes.length > 0 && (
                   <Card className="bg-purple-50 border-purple-200 h-full flex flex-col">
                     <CardHeader className="pb-3 bg-purple-100 border-b border-purple-200 flex-shrink-0">
                       <CardTitle className="text-base text-purple-800 flex items-center gap-2">
                         <div className="w-2 h-2 bg-purple-500 rounded-full" />
-                        Custom Attributes ({detail.additionalAttributes.length})
+                        Custom Attributes ({allAdditionalAttributes.length})
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-2 flex-1 overflow-hidden">
                       <div className="space-y-0 h-full overflow-y-auto">
-                        {detail.additionalAttributes.map((attr: any, index: number) => {
+                        {allAdditionalAttributes.map((attr: any, index: number) => {
                           const hasEdit = itemEditedAttributes[attr.guid] !== undefined;
                           return (
                             <div key={attr.guid || index} className="border-b border-purple-100 py-0.5 last:border-b-0">

@@ -75,7 +75,29 @@ export function ItemFlyout({
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Fetch additional attributes separately for Changes (since they don't support includeEmptyAdditionalAttributes)
+  const { data: additionalAttributes } = useQuery({
+    queryKey: ['arena-flyout-attributes', objectType, item.guid],
+    queryFn: async () => {
+      if (!arenaSessionId || objectType !== 'changes') return null;
+      try {
+        const result = await arenaGet(`changes/${item.guid}/additionalattributes`);
+        return result?.results || [];
+      } catch (error) {
+        console.error('Failed to fetch additional attributes:', error);
+        return [];
+      }
+    },
+    enabled: !!item.guid && !!arenaSessionId && objectType === 'changes',
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   const detail = itemDetail || item;
+  
+  // Combine additional attributes from detail (for Items) or separate query (for Changes)
+  const allAdditionalAttributes = objectType === 'changes' 
+    ? additionalAttributes 
+    : detail.additionalAttributes;
 
   const getStatusColor = (status: string) => {
     switch (status?.toUpperCase()) {
@@ -232,14 +254,14 @@ export function ItemFlyout({
           </div>
 
           {/* Additional Attributes */}
-          {detail.additionalAttributes && detail.additionalAttributes.length > 0 && (
+          {allAdditionalAttributes && allAdditionalAttributes.length > 0 && (
             <div>
               <label className="text-xs font-semibold text-gray-600 uppercase tracking-wide mb-2 block">
-                Custom Attributes ({detail.additionalAttributes.length})
+                Custom Attributes ({allAdditionalAttributes.length})
               </label>
               <ScrollArea className="h-24">
                 <div className="space-y-1">
-                  {detail.additionalAttributes.slice(0, 5).map((attr: any, index: number) => (
+                  {allAdditionalAttributes.slice(0, 5).map((attr: any, index: number) => (
                     <div key={attr.guid || index} className="flex justify-between items-start text-xs">
                       <span className="font-medium text-gray-600 truncate w-1/2">{attr.name}:</span>
                       <span className="text-gray-800 truncate w-1/2 text-right">
@@ -247,9 +269,9 @@ export function ItemFlyout({
                       </span>
                     </div>
                   ))}
-                  {detail.additionalAttributes.length > 5 && (
+                  {allAdditionalAttributes.length > 5 && (
                     <div className="text-xs text-gray-500 text-center pt-1">
-                      +{detail.additionalAttributes.length - 5} more...
+                      +{allAdditionalAttributes.length - 5} more...
                     </div>
                   )}
                 </div>

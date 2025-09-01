@@ -853,6 +853,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // GET endpoint for fetching change additional attributes
+  app.get("/api/arena/changes/:changeGuid/additionalattributes", async (req: Request, res: Response) => {
+    try {
+      const { changeGuid } = req.params;
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+
+      if (!arenaSessionId || !changeGuid) {
+        return res.status(400).json({ message: 'Session ID and change GUID are required' });
+      }
+
+      console.log('Arena change additional attributes request:', changeGuid);
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/changes/${changeGuid}/additionalattributes`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'GET',
+        headers: {
+          'arena_session_id': arenaSessionId,
+        },
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.log('Arena change additional attributes failed:', response.status, response.statusText, data);
+        return res.status(response.status).json({ message: 'Arena change additional attributes request failed', details: data });
+      }
+
+      console.log('Arena change additional attributes successful:', response.status);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error('Arena change additional attributes error:', error);
+      res.status(500).json({ message: "Arena change additional attributes request failed" });
+    }
+  });
+
   // Arena file content endpoint for images
   app.get("/api/arena/file-content/:fileGuid", async (req: Request, res: Response) => {
     try {
