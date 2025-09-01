@@ -941,7 +941,7 @@ export function TableOutput() {
                       </TableCell>
                       <TableCell className="text-center">
                         <div className="flex justify-center">
-                          {(item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' && (
+                          {((item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' || (item as any).assemblyType === 'SUB_ASSEMBLY') && (
                             <Boxes className="h-4 w-4 text-blue-600" />
                           )}
                         </div>
