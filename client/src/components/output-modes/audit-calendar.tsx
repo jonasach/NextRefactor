@@ -2297,9 +2297,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                         Step {index + 1}
                                       </span>
                                       {step.name && (
-                                        <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-                                          {step.name}
-                                        </span>
+                                        <div className="flex items-center space-x-2">
+                                          <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">
+                                            {step.name}
+                                          </span>
+                                          {step.status && (
+                                            <Badge variant="secondary" className="text-xs px-2 py-0.5">
+                                              {step.status}
+                                            </Badge>
+                                          )}
+                                        </div>
                                       )}
                                     </div>
                                     {step.description && (
