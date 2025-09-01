@@ -615,18 +615,8 @@ export function TableOutput() {
         
         // Handle different category types
         if (selectedItemWorld?.arenaEndPoint === 'settings/changes/categories') {
-          // For Changes: use criteria format to get additional attributes
-          const criteria = JSON.stringify([
-            [
-              {
-                "attribute": "category.guid",
-                "value": selectedGUID,
-                "operator": "IS_EQUAL_TO"
-              }
-            ]
-          ]);
-          const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `changes?limit=400&criteria=${encodedCriteria}&responseview=full`;
+          // For Changes: use simple parameter format with full response view
+          endpoint = `changes?category.guid=${selectedGUID}&responseview=full`;
           console.log('TableOutput: Fetching changes for category with full attributes:', selectedGUID);
         } else if (selectedItemWorld?.arenaEndPoint === 'settings/requests/categories') {
           // For Requests: use simple parameter format
