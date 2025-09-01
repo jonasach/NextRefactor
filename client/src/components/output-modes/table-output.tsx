@@ -966,23 +966,23 @@ export function TableOutput() {
                         </div>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {formatDate(item.creationDateTime)}
                         </div>
                       </TableCell>
                       <TableCell className="hidden xl:table-cell">
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {formatDate(item.effectiveDateTime)}
                         </div>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
-                        <div className="text-xs font-medium">
+                        <div className="text-sm font-medium">
                           {item.revisionNumber || 'N/A'}
                         </div>
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
                         {item.revisionStatus && (
-                          <Badge variant="outline" className="text-xs border-gray-300 text-gray-700 bg-gray-50">
+                          <Badge variant="outline" className="text-sm border-gray-300 text-gray-700 bg-gray-50">
                             {item.revisionStatus}
                           </Badge>
                         )}
@@ -992,7 +992,7 @@ export function TableOutput() {
                           <Badge 
                             variant="outline" 
                             className={cn(
-                              "text-xs",
+                              "text-sm",
                               (item.lifecyclePhase.name.toLowerCase().includes('production') || 
                                item.lifecyclePhase.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                               item.lifecyclePhase.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
@@ -1392,7 +1392,7 @@ export function TableOutput() {
                           <Badge 
                             variant="outline" 
                             className={cn(
-                              "text-xs",
+                              "text-sm",
                               (itemDetail.lifecyclePhase?.name.toLowerCase().includes('production') || 
                                itemDetail.lifecyclePhase?.name.toLowerCase().includes('released')) && "border-green-500 text-green-700 bg-green-50",
                               itemDetail.lifecyclePhase?.name.toLowerCase().includes('design') && "border-blue-500 text-blue-700 bg-blue-50",
