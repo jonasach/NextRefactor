@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save, Edit } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save, Edit, Triangle } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import WhereUsedSection from '@/components/where-used-section';
@@ -1040,7 +1040,7 @@ export function TableOutput() {
                     </TableHead>
                     <TableHead className="w-[50px]">
                       <div className="flex justify-center" title="Modifications">
-                        <Edit className="h-4 w-4 text-muted-foreground" />
+                        <Triangle className="h-4 w-4 text-muted-foreground" />
                       </div>
                     </TableHead>
                     <TableHead className="w-[160px]">
@@ -1197,7 +1197,7 @@ export function TableOutput() {
                       <TableCell className="text-center">
                         <div className="flex justify-center">
                           {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
-                            <Edit className="h-4 w-4 text-orange-500" title="Working revision has modifications" />
+                            <Triangle className="h-4 w-4 text-yellow-500 fill-yellow-500" title="Working revision has modifications" />
                           )}
                         </div>
                       </TableCell>
