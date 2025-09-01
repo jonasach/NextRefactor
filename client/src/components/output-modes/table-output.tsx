@@ -799,8 +799,8 @@ export function TableOutput() {
           // Table View
           <div className="h-full">
             <ScrollArea className="h-[750px] w-full border rounded-md">
-              <ScrollBar orientation="horizontal" />
-              <Table className="min-w-max">
+              <div className="w-max">
+                <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[120px]">
@@ -1110,6 +1110,7 @@ export function TableOutput() {
                   ))}
                 </TableBody>
               </Table>
+              </div>
             </ScrollArea>
           </div>
         ) : viewMode === 'cards' ? (
