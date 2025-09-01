@@ -802,6 +802,13 @@ export function TableOutput() {
               <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-[50px]">
+                      <Checkbox 
+                        // checked={allSelected}
+                        // onCheckedChange={handleSelectAll}
+                        data-testid="checkbox-select-all"
+                      />
+                    </TableHead>
                     <TableHead className="w-[60px]">
                       <div className="flex justify-center">
                         <Component className="h-4 w-4 text-muted-foreground" />
@@ -942,6 +949,14 @@ export function TableOutput() {
                       onClick={() => handleItemClick(item)}
                       data-testid={`row-item-${item.number || item.guid}`}
                     >
+                      <TableCell>
+                        <Checkbox 
+                          // checked={selectedItems.includes(item.guid)}
+                          // onCheckedChange={(checked) => handleSelectItem(item.guid, checked)}
+                          data-testid={`checkbox-item-${item.guid}`}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </TableCell>
                       <TableCell className="text-center">
                         <div className="flex justify-center">
                           {item.inAssembly && (
