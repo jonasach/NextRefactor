@@ -598,11 +598,11 @@ export default function SingleItemView({
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-4 flex-1 overflow-hidden">
-                      <div className="grid grid-cols-1 gap-3 h-full overflow-y-auto">
+                      <div className="grid grid-cols-1 gap-1 h-full overflow-y-auto">
                         {detail.additionalAttributes.map((attr: any, index: number) => {
                           const hasEdit = editedAttributes[attr.guid] !== undefined;
                           return (
-                            <div key={attr.guid || index} className="border-b border-purple-100 pb-2 last:border-b-0">
+                            <div key={attr.guid || index} className="border-b border-purple-100 pb-1 last:border-b-0">
                               <div className="flex items-center justify-between mb-1">
                                 <label className="text-xs font-semibold text-purple-700 block">
                                   {attr.name}:
