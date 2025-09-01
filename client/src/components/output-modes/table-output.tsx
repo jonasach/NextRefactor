@@ -955,7 +955,19 @@ export function TableOutput() {
                     >
                       <TableCell className="font-medium">
                         <div className="text-sm font-semibold text-blue-800">
-                          {item.number || 'N/A'}
+                          {item.number && item.url?.app ? (
+                            <a 
+                              href={item.url.app} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
+                              data-testid={`link-item-${item.number}`}
+                            >
+                              {item.number}
+                            </a>
+                          ) : (
+                            item.number || 'N/A'
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>
@@ -1143,7 +1155,19 @@ export function TableOutput() {
                       <div className="flex items-start justify-between">
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-bold text-blue-800 truncate">
-                            {item.number || 'N/A'}
+                            {item.number && item.url?.app ? (
+                              <a 
+                                href={item.url.app} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200 hover:underline transition-colors"
+                                data-testid={`link-item-${item.number}`}
+                              >
+                                {item.number}
+                              </a>
+                            ) : (
+                              item.number || 'N/A'
+                            )}
                           </div>
                           <div className="text-xs text-muted-foreground mt-1">
                             {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
