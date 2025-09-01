@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Package, Info, FileText, Edit3, Save, X, AlertTriangle } from 'lucide-react';
@@ -283,29 +282,46 @@ export default function SingleItemView({
             currentValue.split(';') : [];
           
           return (
-            <div className="relative">
-              <select 
-                multiple
-                value={selectedValues}
-                onChange={(e) => {
-                  const newValues = Array.from(e.target.selectedOptions, option => option.value);
-                  handleAttributeChange(attr.guid, newValues);
-                }}
-                className="w-full p-2 border border-gray-300 rounded-md min-h-[100px] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                {possibleValues.map((option: any) => {
-                  const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
-                  return (
-                    <option key={optionValue} value={optionValue}>
-                      {optionValue}
-                    </option>
-                  );
-                })}
-              </select>
-              <div className="text-xs text-gray-500 mt-1">
-                Hold Ctrl/Cmd to select multiple options
-              </div>
-            </div>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="w-full justify-between text-left font-normal"
+                >
+                  {selectedValues.length > 0 ? (
+                    `${selectedValues.length} selected`
+                  ) : (
+                    "Select options..."
+                  )}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-[300px] p-2" align="start" side="bottom">
+                <div className="max-h-[200px] overflow-auto space-y-1">
+                  {possibleValues.map((option: any) => {
+                    const optionValue = typeof option === 'string' ? option : (option.value || option.name || option);
+                    const isSelected = selectedValues.includes(optionValue);
+                    return (
+                      <div key={optionValue} className="flex items-center space-x-2 p-1 hover:bg-gray-50 rounded">
+                        <Checkbox
+                          checked={isSelected}
+                          onCheckedChange={(checked) => {
+                            let newValues;
+                            if (checked) {
+                              newValues = [...selectedValues, optionValue];
+                            } else {
+                              newValues = selectedValues.filter((v: string) => v !== optionValue);
+                            }
+                            handleAttributeChange(attr.guid, newValues);
+                          }}
+                        />
+                        <span className="text-sm flex-1">{optionValue}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
           );
         } else {
           return (
