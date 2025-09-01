@@ -109,6 +109,8 @@ export default function SingleItemView({
         }
         const result = await arenaGet(endpoint);
         console.log('SingleItemView: Fetched detail:', objectType, result);
+        console.log('SingleItemView: Additional attributes found:', result?.additionalAttributes);
+        console.log('SingleItemView: All fields in result:', Object.keys(result || {}));
         return result;
       } catch (error) {
         console.error(`Failed to fetch ${objectType} details:`, error);

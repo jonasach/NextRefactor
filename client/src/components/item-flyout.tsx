@@ -65,6 +65,9 @@ export function ItemFlyout({
           endpoint = `${objectType}/${item.guid}?includeEmptyAdditionalAttributes=true`;
         }
         const result = await arenaGet(endpoint);
+        console.log('ItemFlyout: Fetched detail:', objectType, result);
+        console.log('ItemFlyout: Additional attributes found:', result?.additionalAttributes);
+        console.log('ItemFlyout: All fields in result:', Object.keys(result || {}));
         return result;
       } catch (error) {
         console.error(`Failed to fetch ${objectType} details:`, error);
