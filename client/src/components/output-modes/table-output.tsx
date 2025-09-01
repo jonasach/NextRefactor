@@ -964,9 +964,9 @@ export function TableOutput() {
                           )}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="max-w-[300px]">
                         <div className="space-y-1">
-                          <div className="font-medium">{item.name || item.title || 'Unnamed Item'}</div>
+                          <div className="font-medium break-words">{item.name || item.title || 'Unnamed Item'}</div>
                           <div className="text-xs text-muted-foreground md:hidden">
                             {typeof item.category === 'object' ? item.category?.name : item.category || 'No category'}
                           </div>
