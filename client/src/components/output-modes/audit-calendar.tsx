@@ -1699,16 +1699,26 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <div className="min-w-0 flex-1">
                         <span className="font-medium block">{audit.id}</span>
                         {audit.currentStep && (
-                          <div className="text-xs text-blue-600 dark:text-blue-400 font-medium block flex items-center gap-1">
+                          <div className="text-xs text-blue-600 dark:text-blue-400 font-medium block flex items-center gap-1 flex-wrap">
                             {audit.currentStep}
                             {(() => {
                               const qualityProcess = getQualityProcessByAuditId(audit.id);
                               const processStatus = qualityProcess?.status;
-                              return processStatus ? (
-                                <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
-                                  {processStatus}
-                                </Badge>
-                              ) : null;
+                              const stepStatus = qualityProcess?.currentStep?.status;
+                              return (
+                                <>
+                                  {processStatus && (
+                                    <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-green-500">
+                                      {processStatus}
+                                    </Badge>
+                                  )}
+                                  {stepStatus && (
+                                    <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
+                                      {stepStatus}
+                                    </Badge>
+                                  )}
+                                </>
+                              );
                             })()}
                           </div>
                         )}
