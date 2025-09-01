@@ -623,7 +623,7 @@ export default function SingleItemView({
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="pt-2 flex-1 overflow-hidden">
-                      <div className="space-y-0 h-full overflow-y-auto">
+                      <div className="space-y-0 h-full overflow-y-auto max-h-96">
                         {allAdditionalAttributes && allAdditionalAttributes.length > 0 ? (
                           allAdditionalAttributes.map((attr: any, index: number) => {
                             const hasEdit = itemEditedAttributes[attr.guid] !== undefined;
