@@ -758,6 +758,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PUT endpoint for updating item additional attributes
+  app.put("/api/arena/items/:itemGuid", async (req: Request, res: Response) => {
+    try {
+      const { itemGuid } = req.params;
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const { additionalAttributes } = req.body;
+
+      if (!arenaSessionId || !itemGuid) {
+        return res.status(400).json({ message: 'Session ID and item GUID are required' });
+      }
+
+      if (!additionalAttributes || typeof additionalAttributes !== 'object') {
+        return res.status(400).json({ message: 'Additional attributes are required' });
+      }
+
+      console.log('Arena item update request:', itemGuid, 'attributes:', additionalAttributes);
+      const remoteApiUrl = `https://api.arenasolutions.com/v1/items/${itemGuid}`;
+      
+      const response = await fetch(remoteApiUrl, {
+        method: 'PUT',
+        headers: {
+          'arena_session_id': arenaSessionId,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ additionalAttributes }),
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        console.log('Arena item update failed:', response.status, response.statusText, data);
+        return res.status(response.status).json({ message: 'Arena item update failed', details: data });
+      }
+
+      console.log('Arena item update successful:', response.status);
+      res.status(response.status).json(data);
+    } catch (error) {
+      console.error('Arena item update error:', error);
+      res.status(500).json({ message: "Arena item update request failed" });
+    }
+  });
+
   // Arena file content endpoint for images
   app.get("/api/arena/file-content/:fileGuid", async (req: Request, res: Response) => {
     try {

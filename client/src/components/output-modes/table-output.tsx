@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import WhereUsedSection from '@/components/where-used-section';
 import SingleItemView from '@/components/single-item-view';
 import { QualitySingleView } from '@/components/quality-single-view';
@@ -127,6 +129,62 @@ export function TableOutput() {
   
   // Edit mode state
   const [isEditMode, setIsEditMode] = useState(false);
+  const [editedAttributes, setEditedAttributes] = useState<Record<string, Record<string, any>>>({});
+  const { toast } = useToast();
+  
+  // Check if there are any unsaved changes
+  const hasUnsavedChanges = Object.keys(editedAttributes).length > 0;
+  
+  // Save mutation
+  const saveMutation = useMutation({
+    mutationFn: async (itemGuid: string) => {
+      const changes = editedAttributes[itemGuid];
+      if (!changes) return;
+      
+      // Use fetch directly since we need custom headers
+      const res = await fetch(`/api/arena/items/${itemGuid}`, {
+        method: 'PUT',
+        headers: {
+          'arena-session-id': arenaSessionId || '',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ additionalAttributes: changes })
+      });
+      
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      
+      return res.json();
+    },
+    onSuccess: (data, itemGuid) => {
+      toast({
+        title: "Success",
+        description: "Item attributes updated successfully",
+      });
+      // Remove the saved item from edited attributes
+      setEditedAttributes(prev => {
+        const newState = { ...prev };
+        delete newState[itemGuid];
+        return newState;
+      });
+      // Invalidate the items query to refetch with new data
+      queryClient.invalidateQueries({ queryKey: ['arena-category-items', selectedGUID] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to save changes. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+  
+  const handleSaveAll = async () => {
+    for (const itemGuid of Object.keys(editedAttributes)) {
+      await saveMutation.mutateAsync(itemGuid);
+    }
+  };
   
   // Bulk creation state
   const [isBulkCreationOpen, setIsBulkCreationOpen] = useState(false);
@@ -734,11 +792,34 @@ export function TableOutput() {
           
           {/* Action Buttons */}
           <div className="flex items-center gap-2">
+            {/* Save Changes Button - only show when there are unsaved changes */}
+            {hasUnsavedChanges && (
+              <Button
+                onClick={handleSaveAll}
+                disabled={saveMutation.isPending}
+                variant="default"
+                size="sm"
+                className="bg-green-600 hover:bg-green-700 text-white"
+                data-testid="save-changes"
+              >
+                <Save className="h-4 w-4 md:mr-1" />
+                <span className="hidden md:inline">
+                  {saveMutation.isPending ? 'Saving...' : 'Save Changes'}
+                </span>
+              </Button>
+            )}
+            
             {/* Edit Mode Button */}
             <Button
               variant={isEditMode ? "default" : "outline"}
               size="sm"
-              onClick={() => setIsEditMode(!isEditMode)}
+              onClick={() => {
+                setIsEditMode(!isEditMode);
+                if (isEditMode && hasUnsavedChanges) {
+                  // Clear unsaved changes when exiting edit mode
+                  setEditedAttributes({});
+                }
+              }}
               className={isEditMode ? "bg-orange-600 hover:bg-orange-700 text-white" : "border-orange-300 text-orange-700 hover:bg-orange-50"}
               data-testid="button-edit-mode"
             >
@@ -1117,6 +1198,16 @@ export function TableOutput() {
                                         (typeof value === 'string' && value.includes('T') ? 
                                           value.split('T')[0] : 
                                           value) : ''}
+                                      onChange={(e) => {
+                                        const newValue = e.target.value;
+                                        setEditedAttributes(prev => ({
+                                          ...prev,
+                                          [item.guid]: {
+                                            ...prev[item.guid],
+                                            [attr.guid]: newValue
+                                          }
+                                        }));
+                                      }}
                                       data-testid={`date-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
                                     />
                                   ) : (attr?.fieldType === 'DROP_DOWN' || attr?.fieldType === 'FIXED_DROP_DOWN') ? (() => {
@@ -1127,7 +1218,18 @@ export function TableOutput() {
                                     const possibleValues = attrDef?.possibleValues || [];
                                     
                                     return (
-                                      <Select defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}>
+                                      <Select 
+                                        defaultValue={Array.isArray(value) ? value[0] : (value && value !== '(blank)' ? String(value) : '')}
+                                        onValueChange={(newValue) => {
+                                          setEditedAttributes(prev => ({
+                                            ...prev,
+                                            [item.guid]: {
+                                              ...prev[item.guid],
+                                              [attr.guid]: newValue
+                                            }
+                                          }));
+                                        }}
+                                      >
                                         <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
                                           <SelectValue placeholder="Select..." />
                                         </SelectTrigger>
@@ -1146,7 +1248,18 @@ export function TableOutput() {
                                     );
                                   })()
                                   : attr?.fieldType === 'BOOLEAN' ? (
-                                    <Select defaultValue={value === true || value === 'true' ? 'true' : 'false'}>
+                                    <Select 
+                                      defaultValue={value === true || value === 'true' ? 'true' : 'false'}
+                                      onValueChange={(newValue) => {
+                                        setEditedAttributes(prev => ({
+                                          ...prev,
+                                          [item.guid]: {
+                                            ...prev[item.guid],
+                                            [attr.guid]: newValue === 'true'
+                                          }
+                                        }));
+                                      }}
+                                    >
                                       <SelectTrigger className="text-sm h-8 w-full max-w-[120px]">
                                         <SelectValue />
                                       </SelectTrigger>
@@ -1161,6 +1274,16 @@ export function TableOutput() {
                                       className="text-sm h-8 w-full max-w-[120px]"
                                       defaultValue={value && value !== '(blank)' ? String(value) : ''}
                                       placeholder="Enter number"
+                                      onChange={(e) => {
+                                        const newValue = e.target.value;
+                                        setEditedAttributes(prev => ({
+                                          ...prev,
+                                          [item.guid]: {
+                                            ...prev[item.guid],
+                                            [attr.guid]: newValue
+                                          }
+                                        }));
+                                      }}
                                       data-testid={`number-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
                                     />
                                   ) : attr?.fieldType === 'MULTI_LINE_TEXT' ? (
@@ -1168,6 +1291,16 @@ export function TableOutput() {
                                       className="text-sm h-16 w-full max-w-[120px] p-2 border rounded resize-none"
                                       defaultValue={value && value !== '(blank)' ? String(value) : ''}
                                       placeholder="Enter text"
+                                      onChange={(e) => {
+                                        const newValue = e.target.value;
+                                        setEditedAttributes(prev => ({
+                                          ...prev,
+                                          [item.guid]: {
+                                            ...prev[item.guid],
+                                            [attr.guid]: newValue
+                                          }
+                                        }));
+                                      }}
                                       data-testid={`textarea-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
                                     />
                                   ) : (
@@ -1175,6 +1308,16 @@ export function TableOutput() {
                                       className="text-sm h-8 w-full max-w-[120px]"
                                       defaultValue={Array.isArray(value) ? value.join(';') : (value && value !== '(blank)' ? String(value) : '')}
                                       placeholder="Enter value"
+                                      onChange={(e) => {
+                                        const newValue = e.target.value;
+                                        setEditedAttributes(prev => ({
+                                          ...prev,
+                                          [item.guid]: {
+                                            ...prev[item.guid],
+                                            [attr.guid]: newValue
+                                          }
+                                        }));
+                                      }}
                                       data-testid={`input-attr-${attrName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${item.guid}`}
                                     />
                                   )}
