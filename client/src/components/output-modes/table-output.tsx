@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save, Edit } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import WhereUsedSection from '@/components/where-used-section';
@@ -1038,6 +1038,11 @@ export function TableOutput() {
                         <Boxes className="h-4 w-4 text-muted-foreground" />
                       </div>
                     </TableHead>
+                    <TableHead className="w-[50px]">
+                      <div className="flex justify-center" title="Modifications">
+                        <Edit className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                    </TableHead>
                     <TableHead className="w-[160px]">
                       <button
                         onClick={() => handleSort('number')}
@@ -1186,6 +1191,13 @@ export function TableOutput() {
                         <div className="flex justify-center">
                           {((item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' || (item as any).assemblyType === 'SUB_ASSEMBLY') && (
                             <Boxes className="h-4 w-4 text-blue-600" />
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <div className="flex justify-center">
+                          {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
+                            <Edit className="h-4 w-4 text-orange-500" title="Working revision has modifications" />
                           )}
                         </div>
                       </TableCell>
