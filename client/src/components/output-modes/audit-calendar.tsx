@@ -1708,14 +1708,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                               return (
                                 <>
                                   {processStatus && (
-                                    <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-green-500">
+                                    <span className="text-xs font-medium">
                                       {processStatus}
-                                    </Badge>
+                                    </span>
                                   )}
                                   {stepStatus && (
-                                    <Badge variant="secondary" className="text-xs px-1 py-0.5 text-white bg-blue-500">
+                                    <span className="text-xs font-medium">
                                       {stepStatus}
-                                    </Badge>
+                                    </span>
                                   )}
                                 </>
                               );
