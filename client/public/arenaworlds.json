@@ -89,6 +89,14 @@
         "outputPage":"CalendarOutput"
     },
     {
+        "id": "9",
+        "parentId": null,
+        "label": "WebHooks",
+        "icon": "FcFlashOn",
+        "selectedPage": "webhooks",
+        "outputPage": "WebHooksOutput"
+    },
+    {
         "id": "80",
         "parentId": null,
         "label": "Settings",

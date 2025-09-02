@@ -71,6 +71,7 @@ const getIconWithColor = (iconName: string) => {
     'FcBusinessman': { icon: MdBusiness, color: 'text-green-600', bgColor: 'bg-green-100' },
     'FcOrgUnit': { icon: FaCogs, color: 'text-blue-600 dark:text-blue-400', bgColor: 'bg-blue-100 dark:bg-blue-900/30' },
     'FcSurvey': { icon: MdDescription, color: 'text-orange-600', bgColor: 'bg-orange-100' },
+    'FcFlashOn': { icon: FaChartLine, color: 'text-yellow-600 dark:text-yellow-400', bgColor: 'bg-yellow-100 dark:bg-yellow-900/30' },
   };
   
   return iconMap[iconName] || { icon: FaFileAlt, color: 'text-gray-600 dark:text-gray-400', bgColor: 'bg-gray-100 dark:bg-gray-800' };

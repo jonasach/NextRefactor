@@ -929,6 +929,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Webhook endpoints for Arena integration
+  app.post("/api/webhooks/arena", async (req: Request, res: Response) => {
+    try {
+      console.log('Arena webhook received:', {
+        headers: req.headers,
+        body: req.body,
+        timestamp: new Date().toISOString()
+      });
+
+      // Store webhook data (you'll be able to configure actions later)
+      const webhookData = {
+        id: Date.now().toString(),
+        timestamp: new Date().toISOString(),
+        headers: req.headers,
+        body: req.body,
+        processed: false
+      };
+
+      // Here you can add logic to:
+      // - Update fields based on webhook data
+      // - Move workflows
+      // - Delete items
+      // - Trigger other actions
+
+      // For now, just log and acknowledge
+      console.log('Webhook processed:', webhookData.id);
+      
+      res.status(200).json({ 
+        message: "Webhook received successfully",
+        id: webhookData.id,
+        timestamp: webhookData.timestamp
+      });
+    } catch (error) {
+      console.error('Webhook processing error:', error);
+      res.status(500).json({ message: "Webhook processing failed" });
+    }
+  });
+
+  // Get webhook history/status
+  app.get("/api/webhooks", async (req: Request, res: Response) => {
+    try {
+      // In a real implementation, you'd fetch this from storage
+      const webhooks = [
+        {
+          id: "sample-1",
+          timestamp: new Date().toISOString(),
+          type: "arena_alert",
+          status: "processed",
+          summary: "Item PN-12345 status changed to 'Released'"
+        }
+      ];
+      
+      res.json({ webhooks });
+    } catch (error) {
+      console.error('Webhook history error:', error);
+      res.status(500).json({ message: "Failed to fetch webhook history" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
