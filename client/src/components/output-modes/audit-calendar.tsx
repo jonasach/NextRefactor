@@ -1530,7 +1530,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
-  const getStatusColor = (status: string, currentStep?: string) => {
+  const getStatusColor = (status: string, currentStep?: string, dueDate?: Date, processStatus?: string) => {
+    // Check for overdue OPEN events (more than 10 days past due date)
+    if (dueDate && processStatus === 'OPEN') {
+      const daysPastDue = Math.floor((new Date().getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (daysPastDue > 10) {
+        return 'bg-red-700 text-white shadow-lg border-2 border-red-500'; // Dark red with shadow for overdue
+      }
+    }
+    
     // Gray for initiate events
     if (currentStep === 'Initiate') return 'bg-gray-400 text-white';
     
@@ -1542,7 +1550,15 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
   };
 
-  const getStatusDotColor = (status: string, currentStep?: string) => {
+  const getStatusDotColor = (status: string, currentStep?: string, dueDate?: Date, processStatus?: string) => {
+    // Check for overdue OPEN events (more than 10 days past due date)
+    if (dueDate && processStatus === 'OPEN') {
+      const daysPastDue = Math.floor((new Date().getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (daysPastDue > 10) {
+        return 'bg-red-700 border-2 border-red-500'; // Dark red for overdue
+      }
+    }
+    
     // Gray for initiate events  
     if (currentStep === 'Initiate') return 'bg-gray-400';
     
@@ -1669,7 +1685,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 {dayAudits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-1">
                     {dayAudits.map(audit => (
-                      <div key={audit.id} className={`w-2 h-2 rounded-full ${getStatusDotColor(audit.status, audit.currentStep)}`}></div>
+                      <div key={audit.id} className={`w-2 h-2 rounded-full ${getStatusDotColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)}`}></div>
                     ))}
                   </div>
                 )}
@@ -1677,7 +1693,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div 
                     key={audit.id} 
                     draggable
-                    className={`text-xs px-1 py-0.5 rounded-sm cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep)} ${
+                    className={`text-xs px-1 py-0.5 rounded-sm cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)} ${
                       selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
                     } ${
                       draggedAudit?.id === audit.id ? 'opacity-50' : ''
@@ -1753,7 +1769,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               {monthAudits.slice(0, 3).map((audit: CalendarAudit) => (
                 <div 
                   key={audit.id} 
-                  className={`text-xs px-1 py-0.5 rounded-sm cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep)}`}
+                  className={`text-xs px-1 py-0.5 rounded-sm cursor-pointer hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)}`}
                   onClick={() => setSelectedAudit(audit)}
                   onMouseEnter={(e) => handleMouseEnter(audit, e)}
                   onMouseLeave={handleMouseLeave}
@@ -1829,7 +1845,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 {dayAudits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-2">
                     {dayAudits.map(audit => (
-                      <div key={audit.id} className={`w-3 h-3 rounded-full ${getStatusDotColor(audit.status, audit.currentStep)}`}></div>
+                      <div key={audit.id} className={`w-3 h-3 rounded-full ${getStatusDotColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)}`}></div>
                     ))}
                   </div>
                 )}
@@ -1837,7 +1853,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div 
                     key={audit.id} 
                     draggable
-                    className={`text-xs px-2 py-1 rounded cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep)} ${
+                    className={`text-xs px-2 py-1 rounded cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)} ${
                       selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
                     } ${
                       draggedAudit?.id === audit.id ? 'opacity-50' : ''
@@ -1927,7 +1943,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <CardTitle className="text-lg font-bold text-blue-800">
                         {audit.id}
                       </CardTitle>
-                      <Badge className={getStatusColor(audit.status, audit.currentStep)}>
+                      <Badge className={getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)}>
                         {audit.status.replace('-', ' ')}
                       </Badge>
                     </div>
@@ -2280,7 +2296,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <div>
                         <label className="text-sm font-medium text-blue-600 dark:text-blue-400 uppercase tracking-wide">Status</label>
                         <div className="mt-2">
-                          <Badge className={`${getStatusColor(selectedAudit.status, selectedAudit.currentStep)} text-sm px-3 py-1`}>
+                          <Badge className={`${getStatusColor(selectedAudit.status, selectedAudit.currentStep, selectedAudit.dueDate, getQualityProcessByAuditId(selectedAudit.id)?.status)} text-sm px-3 py-1`}>
                             {qualityProcess?.status || selectedAudit.status.replace('-', ' ').toUpperCase()}
                           </Badge>
                         </div>
