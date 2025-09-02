@@ -929,6 +929,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // In-memory webhook storage (replace with database in production)
+  const webhookHistory: any[] = [];
+
   // Webhook endpoints for Arena integration
   app.post("/api/webhooks/arena", async (req: Request, res: Response) => {
     try {
@@ -938,14 +941,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timestamp: new Date().toISOString()
       });
 
-      // Store webhook data (you'll be able to configure actions later)
+      // Store webhook data
       const webhookData = {
         id: Date.now().toString(),
         timestamp: new Date().toISOString(),
-        headers: req.headers,
+        type: req.body?.type || 'unknown',
+        status: 'processed',
+        summary: `Arena ${req.body?.type || 'webhook'} - ${req.body?.data?.webhook?.name || 'Unknown event'}`,
         body: req.body,
-        processed: false
+        headers: req.headers,
+        processed: true
       };
+
+      // Add to history (keep last 50 events)
+      webhookHistory.unshift(webhookData);
+      if (webhookHistory.length > 50) {
+        webhookHistory.pop();
+      }
 
       // Here you can add logic to:
       // - Update fields based on webhook data
@@ -953,7 +965,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // - Delete items
       // - Trigger other actions
 
-      // For now, just log and acknowledge
       console.log('Webhook processed:', webhookData.id);
       
       res.status(200).json({ 
@@ -970,18 +981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get webhook history/status
   app.get("/api/webhooks", async (req: Request, res: Response) => {
     try {
-      // In a real implementation, you'd fetch this from storage
-      const webhooks = [
-        {
-          id: "sample-1",
-          timestamp: new Date().toISOString(),
-          type: "arena_alert",
-          status: "processed",
-          summary: "Item PN-12345 status changed to 'Released'"
-        }
-      ];
-      
-      res.json({ webhooks });
+      res.json({ webhooks: webhookHistory });
     } catch (error) {
       console.error('Webhook history error:', error);
       res.status(500).json({ message: "Failed to fetch webhook history" });
