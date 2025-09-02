@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { loginSchema, insertPlmObjectSchema, insertDocumentSchema, arenaLoginSchema } from "@shared/schema";
 import { z } from "zod";
 import { analyzePDFContent } from "./anthropic";
+import crypto from "crypto";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -932,6 +933,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // In-memory webhook storage (replace with database in production)
   const webhookHistory: any[] = [];
 
+  // Webhook signature verification function
+  const verifyWebhookSignature = (payload: string, signature: string, secret: string): boolean => {
+    try {
+      const expectedSignature = crypto
+        .createHmac('sha256', secret)
+        .update(payload, 'utf8')
+        .digest('hex');
+      
+      // Arena might send signature as 'sha256=<hash>' or just '<hash>'
+      const actualSignature = signature.replace('sha256=', '');
+      
+      return crypto.timingSafeEqual(
+        Buffer.from(expectedSignature, 'hex'),
+        Buffer.from(actualSignature, 'hex')
+      );
+    } catch (error) {
+      console.error('Signature verification error:', error);
+      return false;
+    }
+  };
+
   // Webhook endpoints for Arena integration
   app.post("/api/webhooks/arena", async (req: Request, res: Response) => {
     try {
@@ -940,6 +962,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         body: req.body,
         timestamp: new Date().toISOString()
       });
+
+      // Get the webhook secret (in production, you'd set this as an environment variable)
+      const webhookSecret = process.env.ARENA_WEBHOOK_SECRET || 'your-webhook-secret-key';
+      
+      // Verify webhook signature if present
+      const signature = req.headers['x-arena-signature'] || req.headers['x-signature'] || req.headers['signature'];
+      if (signature && typeof signature === 'string') {
+        const rawBody = JSON.stringify(req.body);
+        const isValid = verifyWebhookSignature(rawBody, signature, webhookSecret);
+        
+        if (!isValid) {
+          console.error('Invalid webhook signature');
+          return res.status(401).json({ message: "Invalid signature" });
+        }
+        console.log('Webhook signature verified successfully');
+      } else {
+        console.log('No signature header found - accepting webhook (for testing)');
+      }
 
       // Store webhook data
       const webhookData = {
@@ -950,7 +990,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         summary: `Arena ${req.body?.type || 'webhook'} - ${req.body?.data?.webhook?.name || 'Unknown event'}`,
         body: req.body,
         headers: req.headers,
-        processed: true
+        processed: true,
+        verified: !!signature
       };
 
       // Add to history (keep last 50 events)
@@ -970,7 +1011,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(200).json({ 
         message: "Webhook received successfully",
         id: webhookData.id,
-        timestamp: webhookData.timestamp
+        timestamp: webhookData.timestamp,
+        verified: webhookData.verified
       });
     } catch (error) {
       console.error('Webhook processing error:', error);
