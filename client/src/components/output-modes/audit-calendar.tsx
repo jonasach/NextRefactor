@@ -1715,7 +1715,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <div className="min-w-0 flex-1">
                         <span className="font-medium block">{audit.id}</span>
                         {audit.currentStep && (
-                          <div className="text-xs text-blue-600 dark:text-blue-400 font-medium block flex items-center gap-1 flex-wrap">
+                          <div className="text-xs text-white font-medium block flex items-center gap-1 flex-wrap">
                             {audit.currentStep}
                             {(() => {
                               const qualityProcess = getQualityProcessByAuditId(audit.id);
@@ -1778,7 +1778,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   <div className="min-w-0">
                     <span className="font-medium block">{audit.id}</span>
                     {audit.currentStep && (
-                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium flex items-center gap-1">
+                      <div className="text-xs text-white font-medium flex items-center gap-1">
                         {audit.currentStep}
                         {(() => {
                           const qualityProcess = getQualityProcessByAuditId(audit.id);
@@ -1870,7 +1870,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       <span className="font-medium">{audit.id}</span>
                     </div>
                     {audit.currentStep && (
-                      <div className="text-xs text-blue-600 dark:text-blue-400 font-medium mt-1 truncate flex items-center gap-1">
+                      <div className="text-xs text-white font-medium mt-1 truncate flex items-center gap-1">
                         {audit.currentStep}
                         {(() => {
                           const qualityProcess = getQualityProcessByAuditId(audit.id);
@@ -2199,7 +2199,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                             </Badge>
                           </div>
                           {audit.currentStep && (
-                            <div className="text-sm text-blue-600 dark:text-blue-400 font-medium mt-1">
+                            <div className="text-sm text-white font-medium mt-1">
                               {audit.currentStep}
                               {(() => {
                                 const qualityProcess = getQualityProcessByAuditId(audit.id);
