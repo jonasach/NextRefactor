@@ -1046,7 +1046,7 @@ export function TableOutput() {
                 <Table className="min-w-full w-max">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[50px]">
+                    <TableHead className="w-[50px] sticky left-0 z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                       <Checkbox 
                         checked={items.length > 0 && items.every((item: ArenaItem) => selectedItems.has(item.guid))}
                         onCheckedChange={(checked) => handleSelectAll(!!checked, items)}
@@ -1056,24 +1056,24 @@ export function TableOutput() {
                     </TableHead>
                     {isItemsMode && (
                       <>
-                        <TableHead className="w-[60px]">
+                        <TableHead className="w-[60px] sticky left-[50px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Component className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[60px]">
+                        <TableHead className="w-[60px] sticky left-[110px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Boxes className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[50px]">
+                        <TableHead className="w-[50px] sticky left-[170px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Triangle className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
                       </>
                     )}
-                    <TableHead className="w-[160px]">
+                    <TableHead className={`w-[160px] sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`}>
                       <button
                         onClick={() => handleSort('number')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1268,7 +1268,7 @@ export function TableOutput() {
                       onClick={() => handleItemClick(item)}
                       data-testid={`row-item-${item.number || item.guid}`}
                     >
-                      <TableCell onClick={(e) => e.stopPropagation()}>
+                      <TableCell className="sticky left-0 z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" onClick={(e) => e.stopPropagation()}>
                         <Checkbox 
                           checked={selectedItems.has(item.guid)}
                           onCheckedChange={(checked) => handleSelectItem(item.guid, !!checked)}
@@ -1277,21 +1277,21 @@ export function TableOutput() {
                       </TableCell>
                       {isItemsMode && (
                         <>
-                          <TableCell className="text-center">
+                          <TableCell className="text-center sticky left-[50px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                             <div className="flex justify-center">
                               {item.inAssembly && (
                                 <Component className="h-4 w-4 text-orange-600" />
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="text-center">
+                          <TableCell className="text-center sticky left-[110px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                             <div className="flex justify-center">
                               {((item as any).assemblyType === 'TOP_LEVEL_ASSEMBLY' || (item as any).assemblyType === 'SUB_ASSEMBLY') && (
                                 <Boxes className="h-4 w-4 text-blue-600" />
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="text-center">
+                          <TableCell className="text-center sticky left-[170px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                             <div className="flex justify-center">
                               {(item.modifiedBom || item.modifiedFiles || item.modifiedSourcing || item.modifiedSpecs) && (
                                 <div title="Working revision has modifications">
@@ -1302,7 +1302,7 @@ export function TableOutput() {
                           </TableCell>
                         </>
                       )}
-                      <TableCell className="font-medium">
+                      <TableCell className={`font-medium sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`}>
                         <div className="text-sm font-semibold text-blue-800">
                           {item.number && item.url?.app ? (
                             <a 
