@@ -1725,7 +1725,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                               if (stepStatus) statuses.push(stepStatus);
                               if (processStatus) statuses.push(processStatus);
                               return statuses.length > 0 ? (
-                                <span className="text-xs font-medium">
+                                <span className="text-xs font-medium text-white">
                                   {statuses.join(' | ')}
                                 </span>
                               ) : null;
@@ -1788,7 +1788,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                           if (stepStatus) statuses.push(stepStatus);
                           if (processStatus) statuses.push(processStatus);
                           return statuses.length > 0 ? (
-                            <span className="text-xs font-medium">
+                            <span className="text-xs font-medium text-white">
                               {statuses.join(' | ')}
                             </span>
                           ) : null;
@@ -1880,7 +1880,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                           if (stepStatus) statuses.push(stepStatus);
                           if (processStatus) statuses.push(processStatus);
                           return statuses.length > 0 ? (
-                            <span className="text-xs font-medium">
+                            <span className="text-xs font-medium text-white">
                               {statuses.join(' | ')}
                             </span>
                           ) : null;
