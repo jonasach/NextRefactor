@@ -63,7 +63,7 @@ interface Supplier {
   guid: string;
 }
 
-type ViewMode = 'year' | 'month' | 'week' | 'day';
+type ViewMode = 'year' | 'month' | 'week' | 'day' | 'cards';
 
 
 interface AuditCalendarProps {
@@ -1594,6 +1594,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       case 'day':
         setCurrentDate(subDays(currentDate, 1));
         break;
+      case 'cards':
+        // No navigation for card view
+        break;
     }
   };
 
@@ -1611,6 +1614,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       case 'day':
         setCurrentDate(addDays(currentDate, 1));
         break;
+      case 'cards':
+        // No navigation for card view
+        break;
     }
   };
 
@@ -1626,6 +1632,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         return `${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d, yyyy')}`;
       case 'day':
         return format(currentDate, 'EEEE, MMMM d, yyyy');
+      case 'cards':
+        return 'All Events - Card View';
       default:
         return '';
     }
@@ -1963,6 +1971,74 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     );
   };
 
+  const renderCardView = () => {
+    return (
+      <div className="flex-1 overflow-auto p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {audits.map((audit: CalendarAudit) => (
+            <Card
+              key={audit.id}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 border-l-4 border-l-blue-500 bg-white dark:bg-gray-800"
+              onClick={() => {
+                setSelectedAudit(audit);
+                setIsDetailPanelOpen(true);
+              }}
+            >
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-lg font-bold text-blue-800 dark:text-blue-300 truncate">
+                    {audit.id}
+                  </CardTitle>
+                  <Badge className={`${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)} text-xs px-2 py-1`}>
+                    {audit.status.replace('-', ' ').toUpperCase()}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <h3 className="text-sm font-medium text-gray-900 dark:text-gray-100 mb-2 line-clamp-2">
+                  {audit.title}
+                </h3>
+                <div className="space-y-2 text-xs text-gray-600 dark:text-gray-400">
+                  <div className="flex items-center gap-2">
+                    <CalendarIcon className="h-3 w-3" />
+                    <span>Due: {format(audit.dueDate, 'MMM d, yyyy')}</span>
+                  </div>
+                  {audit.currentStep && (
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-3 w-3" />
+                      <span>Step: {audit.currentStep}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <User className="h-3 w-3" />
+                    <span className="truncate">{audit.assignedTo}</span>
+                  </div>
+                </div>
+                {audit.description && (
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 line-clamp-2">
+                    {audit.description}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        
+        {audits.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-12">
+            <CalendarIcon className="h-16 w-16 text-gray-400 mb-4" />
+            <h3 className="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">
+              No Events Found
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400 text-center">
+              There are no events to display. Create a new event to get started.
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderCalendarContent = () => {
     // Always show the calendar view, even when loading
     switch (viewMode) {
@@ -1970,6 +2046,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       case 'month': return renderMonthView();
       case 'week': return renderWeekView();
       case 'day': return renderDayView();
+      case 'cards': return renderCardView();
       default: return renderMonthView();
     }
   };
@@ -1986,7 +2063,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               variant="outline"
               size="sm"
               onClick={navigatePrevious}
-              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+              className={`border-blue-300 text-blue-700 hover:bg-blue-50 ${viewMode === 'cards' ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={viewMode === 'cards'}
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -1999,7 +2077,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               variant="outline"
               size="sm"
               onClick={navigateNext}
-              className="border-blue-300 text-blue-700 hover:bg-blue-50"
+              className={`border-blue-300 text-blue-700 hover:bg-blue-50 ${viewMode === 'cards' ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={viewMode === 'cards'}
             >
               <ChevronRight className="h-4 w-4" />
             </Button>
@@ -2009,7 +2088,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           <div className="flex flex-wrap items-center justify-center gap-2 md:space-x-2">
             {/* View Mode Buttons */}
             <div className="flex flex-wrap gap-1">
-              {(['year', 'month', 'week', 'day'] as ViewMode[]).map(mode => (
+              {(['year', 'month', 'week', 'day', 'cards'] as ViewMode[]).map(mode => (
                 <Button
                   key={mode}
                   variant={viewMode === mode ? 'default' : 'outline'}
