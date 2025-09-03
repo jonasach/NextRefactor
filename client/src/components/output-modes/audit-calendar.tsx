@@ -1544,7 +1544,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     switch (status) {
       case 'overdue': return 'bg-red-500 text-white';
-      case 'in-progress': return 'bg-yellow-500 text-white';
+      case 'in-progress': return 'bg-orange-500 text-white';
       case 'completed': return 'bg-green-500 text-white';
       default: return 'bg-blue-500 text-white';
     }
@@ -1564,7 +1564,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     
     switch (status) {
       case 'overdue': return 'bg-red-500';
-      case 'in-progress': return 'bg-yellow-500';
+      case 'in-progress': return 'bg-orange-500';
       case 'completed': return 'bg-green-500';
       default: return 'bg-blue-500';
     }
@@ -2072,7 +2072,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               <span className="text-sm font-medium text-blue-700">Overdue</span>
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div className="w-3 h-3 rounded-full bg-orange-500"></div>
               <span className="text-sm font-medium text-blue-700">In Progress</span>
             </div>
             <div className="flex items-center space-x-2">
