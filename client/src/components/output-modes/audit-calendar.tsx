@@ -392,19 +392,154 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
   // Random value generation function with context awareness
   const generateRandomStepValue = (attr: any): string => {
+    const fieldName = attr.name.toLowerCase();
+    const stepName = attr.stepName?.toLowerCase() || '';
+    const templateName = allTemplatesData?.results?.find((t: any) => t.guid === bulkCreationConfig.selectedTemplate)?.name?.toLowerCase() || '';
+    
+    // Handle dropdown fields first
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
       if (attr.possibleValues && attr.possibleValues.length > 0) {
         const randomIndex = Math.floor(Math.random() * attr.possibleValues.length);
         return attr.possibleValues[randomIndex];
       }
-    } else if (attr.fieldType === 'SINGLE_LINE_TEXT' || attr.fieldType === 'MULTI_LINE_TEXT') {
-      const contextualTexts = getContextualSampleTexts(bulkCreationConfig.productCompanyType);
-      return contextualTexts[Math.floor(Math.random() * contextualTexts.length)];
-    } else if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
-      return String(Math.floor(Math.random() * 100) + 1);
-    } else if (attr.fieldType === 'BOOLEAN') {
+    }
+    
+    // Handle boolean fields
+    if (attr.fieldType === 'BOOLEAN') {
       return Math.random() > 0.5 ? 'true' : 'false';
     }
+    
+    // Handle number fields with context
+    if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
+      if (fieldName.includes('serial') || fieldName.includes('part number') || fieldName.includes('item')) {
+        const prefixes = ['MD', 'QA', 'CAR', 'NCR', 'RMA', 'LOT'];
+        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        return `${prefix}${String(Math.floor(Math.random() * 9000) + 1000)}`;
+      } else if (fieldName.includes('quantity') || fieldName.includes('count')) {
+        return String(Math.floor(Math.random() * 500) + 1);
+      } else if (fieldName.includes('cost') || fieldName.includes('price')) {
+        return String((Math.random() * 10000 + 100).toFixed(2));
+      } else {
+        return String(Math.floor(Math.random() * 100) + 1);
+      }
+    }
+    
+    // Handle text fields with intelligent context
+    if (attr.fieldType === 'SINGLE_LINE_TEXT' || attr.fieldType === 'MULTI_LINE_TEXT') {
+      
+      // Team/Personnel fields
+      if (fieldName.includes('team leader') || fieldName.includes('leader')) {
+        const leaders = ['Sarah Johnson', 'Mike Chen', 'Dr. Patricia Williams', 'James Rodriguez', 'Lisa Anderson'];
+        return leaders[Math.floor(Math.random() * leaders.length)];
+      }
+      
+      if (fieldName.includes('team member') || fieldName.includes('member')) {
+        const members = [
+          'QA Engineer: Alex Thompson\nProcess Engineer: Maria Garcia\nSupplier Specialist: David Kim',
+          'Quality Analyst: Jennifer Lee\nCompliance Officer: Robert Taylor\nManufacturing Lead: Emma Davis',
+          'Senior Inspector: Carlos Mendez\nQuality Manager: Jessica Brown\nProcess Technician: Ryan O\'Connor'
+        ];
+        return members[Math.floor(Math.random() * members.length)];
+      }
+      
+      if (fieldName.includes('engineer') || fieldName.includes('responsible')) {
+        const engineers = ['Emily Zhang (Quality Engineer)', 'Michael Parker (Process Engineer)', 'Dr. Amanda Foster (Senior QA)'];
+        return engineers[Math.floor(Math.random() * engineers.length)];
+      }
+      
+      // Part/Serial Number fields
+      if (fieldName.includes('serial') || fieldName.includes('part number') || fieldName.includes('model')) {
+        const prefixes = ['MD', 'QA', 'SN', 'PN', 'LOT'];
+        const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
+        const nums = Array.from({length: 3}, () => String(Math.floor(Math.random() * 1000) + 100)).join(', ');
+        return `${prefix}${nums}`;
+      }
+      
+      // Problem/Issue description fields  
+      if (fieldName.includes('problem') || fieldName.includes('issue') || fieldName.includes('defect') || fieldName.includes('nonconform')) {
+        const capaProblems = [
+          'Dimensional variation in machined components exceeding tolerance limits. Root cause analysis indicates tool wear and inadequate maintenance schedule.',
+          'Surface finish defects on anodized aluminum parts. Investigation reveals contamination in anodizing bath requiring immediate corrective action.',
+          'Intermittent electrical failure in circuit board assemblies. Failure analysis points to solder joint reliability issues in high-stress thermal cycling.',
+          'Material composition deviation detected in incoming steel stock. Supplier quality audit required to prevent recurrence.',
+          'Packaging integrity failures resulting in moisture ingress. Packaging validation study initiated to address storage and shipping conditions.'
+        ];
+        const generalProblems = [
+          'Quality specification deviation identified during final inspection requiring immediate containment and corrective action.',
+          'Process parameter drift detected in manufacturing line causing intermittent product defects and customer complaints.',
+          'Supplier material non-conformance affecting product reliability and performance in field applications.',
+          'Documentation discrepancy found between design specifications and manufacturing work instructions requiring urgent revision.'
+        ];
+        
+        const problems = templateName.includes('capa') || templateName.includes('corrective') ? capaProblems : generalProblems;
+        return problems[Math.floor(Math.random() * problems.length)];
+      }
+      
+      // Root cause fields
+      if (fieldName.includes('root cause') || fieldName.includes('cause')) {
+        const causes = [
+          'Inadequate process control parameters leading to dimensional variation exceeding specified tolerances.',
+          'Insufficient incoming inspection procedures allowing non-conforming materials to enter production flow.',
+          'Equipment calibration drift due to extended maintenance intervals affecting measurement accuracy.',
+          'Training gap in operator procedures resulting in inconsistent application of quality standards.',
+          'Environmental control deficiency affecting process stability during seasonal temperature variations.'
+        ];
+        return causes[Math.floor(Math.random() * causes.length)];
+      }
+      
+      // Containment action fields
+      if (fieldName.includes('containment') || fieldName.includes('immediate')) {
+        const actions = [
+          'Immediate 100% inspection implemented for all units in inventory. Segregation of suspect lots completed. Customer notification initiated.',
+          'Production line shutdown until root cause resolution. All work-in-process quarantined pending disposition review.',
+          'Enhanced incoming inspection procedures activated. Supplier hold implemented pending corrective action verification.',
+          'Field service alert issued to identify affected units. Replacement parts expedited for customer installations.',
+          'Temporary process monitoring increased to hourly intervals. Statistical process control limits tightened pending permanent fix.'
+        ];
+        return actions[Math.floor(Math.random() * actions.length)];
+      }
+      
+      // Corrective action fields
+      if (fieldName.includes('corrective') || fieldName.includes('action') || fieldName.includes('prevent')) {
+        const actions = [
+          'Implement revised process control plan with enhanced monitoring. Update work instructions and provide additional operator training.',
+          'Establish supplier quality agreement with mandatory incoming inspection. Conduct supplier audit within 30 days.',
+          'Install automated measurement system with real-time SPC monitoring. Calibrate all inspection equipment immediately.',
+          'Revise maintenance schedule to include predictive monitoring. Implement condition-based maintenance protocols.',
+          'Update training curriculum to include failure mode awareness. Establish competency verification for all operators.'
+        ];
+        return actions[Math.floor(Math.random() * actions.length)];
+      }
+      
+      // Impact/Description fields
+      if (fieldName.includes('impact') || fieldName.includes('description') || fieldName.includes('detail')) {
+        const impacts = [
+          'Potential field failures affecting 2,500 units shipped over 6-month period. Customer satisfaction risk requires immediate response.',
+          'Production efficiency reduced by 15% due to increased inspection requirements. Delivery schedule impact being assessed.',
+          'Material cost increase of $45,000 due to rework and scrap. Supplier recovery claim being prepared.',
+          'Regulatory compliance concern requiring FDA notification. Quality system audit scheduled to verify effectiveness.',
+          'Customer complaint escalation to executive level. Comprehensive response plan activated to restore confidence.'
+        ];
+        return impacts[Math.floor(Math.random() * impacts.length)];
+      }
+      
+      // Verification/Validation fields
+      if (fieldName.includes('verification') || fieldName.includes('validation') || fieldName.includes('effectiveness')) {
+        const verifications = [
+          'Statistical analysis of 500 units confirms process capability restored to Cpk > 1.33. Control charts demonstrate sustained stability.',
+          'Third-party audit verification completed with zero findings. Supplier quality rating restored to approved status.',
+          'Customer field performance data shows 99.8% reliability improvement. No additional failures reported in 90-day monitoring period.',
+          'Internal quality metrics demonstrate 85% reduction in defect rate. Process control effectiveness validated through extended production run.',
+          'Regulatory inspection completed with full compliance confirmation. Quality system effectiveness documented and approved.'
+        ];
+        return verifications[Math.floor(Math.random() * verifications.length)];
+      }
+      
+      // Default contextual text based on company type or general quality terms
+      const defaultTexts = getContextualSampleTexts(bulkCreationConfig.productCompanyType);
+      return defaultTexts[Math.floor(Math.random() * defaultTexts.length)];
+    }
+    
     return '';
   };
 
