@@ -396,9 +396,6 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const stepName = attr.stepName?.toLowerCase() || '';
     const templateName = allTemplatesData?.results?.find((t: any) => t.guid === bulkCreationConfig.selectedTemplate)?.name?.toLowerCase() || '';
     
-    // Debug logging for field name detection
-    console.log('Flyout - Generating value for field:', attr.name, 'lowercase:', fieldName);
-    
     // Handle dropdown fields first
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
       if (attr.possibleValues && attr.possibleValues.length > 0) {
@@ -3421,39 +3418,59 @@ Root Cause: Inadequate change management process for cost reduction initiatives 
 
               {/* Year and Month Selection */}
               <div className="grid grid-cols-2 gap-4">
-                {/* Year Selection */}
+                {/* Year Selection - Multi-select Dropdown */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Year
                   </label>
-                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-                    {(() => {
-                      const currentYear = new Date().getFullYear();
-                      const years = [];
-                      for (let i = currentYear - 2; i <= currentYear + 3; i++) {
-                        years.push(i);
-                      }
-                      return years.map((year) => (
-                        <div key={year} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={`edit-year-${year}`}
-                            checked={(bulkEditConfig.selectedYears || []).includes(year)}
-                            onCheckedChange={(checked) => 
-                              setBulkEditConfig(prev => ({ 
-                                ...prev, 
-                                selectedYears: checked 
-                                  ? [...(prev.selectedYears || []), year]
-                                  : (prev.selectedYears || []).filter(y => y !== year)
-                              }))
+                  <Select 
+                    value={(bulkEditConfig.selectedYears || []).length > 0 ? (bulkEditConfig.selectedYears || []).join(',') : ''} 
+                    onValueChange={(value) => {
+                      const years = value ? value.split(',').map(Number) : [];
+                      setBulkEditConfig(prev => ({ ...prev, selectedYears: years }));
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select years">
+                        {(bulkEditConfig.selectedYears || []).length > 0 
+                          ? `${(bulkEditConfig.selectedYears || []).length} years selected`
+                          : 'Select years'
+                        }
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <div className="p-2">
+                        <div className="grid grid-cols-2 gap-2">
+                          {(() => {
+                            const currentYear = new Date().getFullYear();
+                            const years = [];
+                            for (let i = currentYear - 2; i <= currentYear + 3; i++) {
+                              years.push(i);
                             }
-                          />
-                          <label htmlFor={`edit-year-${year}`} className="text-sm text-gray-700 dark:text-gray-300">
-                            {year}
-                          </label>
+                            return years.map((year) => (
+                              <div key={year} className="flex items-center space-x-2">
+                                <Checkbox 
+                                  id={`edit-year-select-${year}`}
+                                  checked={(bulkEditConfig.selectedYears || []).includes(year)}
+                                  onCheckedChange={(checked) => 
+                                    setBulkEditConfig(prev => ({ 
+                                      ...prev, 
+                                      selectedYears: checked 
+                                        ? [...(prev.selectedYears || []), year]
+                                        : (prev.selectedYears || []).filter(y => y !== year)
+                                    }))
+                                  }
+                                />
+                                <label htmlFor={`edit-year-select-${year}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                  {year}
+                                </label>
+                              </div>
+                            ));
+                          })()}
                         </div>
-                      ));
-                    })()}
-                  </div>
+                      </div>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 {/* Month Selection - Multi-select Dropdown */}
@@ -3860,39 +3877,59 @@ Root Cause: Inadequate change management process for cost reduction initiatives 
                 <CollapsibleContent className="space-y-4 pt-4">
                   {/* Year and Day Selection */}
                   <div className="grid grid-cols-2 gap-4">
-                    {/* Year Selection */}
+                    {/* Year Selection - Multi-select Dropdown */}
                     <div>
                       <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                         Year
                       </label>
-                      <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-                        {(() => {
-                          const currentYear = new Date().getFullYear();
-                          const years = [];
-                          for (let i = currentYear - 2; i <= currentYear + 3; i++) {
-                            years.push(i);
-                          }
-                          return years.map((year) => (
-                            <div key={year} className="flex items-center space-x-2">
-                              <Checkbox 
-                                id={`year-${year}`}
-                                checked={bulkCreationConfig.selectedYears.includes(year)}
-                                onCheckedChange={(checked) => 
-                                  setBulkCreationConfig(prev => ({ 
-                                    ...prev, 
-                                    selectedYears: checked 
-                                      ? [...prev.selectedYears, year]
-                                      : prev.selectedYears.filter(y => y !== year)
-                                  }))
+                      <Select 
+                        value={bulkCreationConfig.selectedYears.length > 0 ? bulkCreationConfig.selectedYears.join(',') : ''} 
+                        onValueChange={(value) => {
+                          const years = value ? value.split(',').map(Number) : [];
+                          setBulkCreationConfig(prev => ({ ...prev, selectedYears: years }));
+                        }}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select years">
+                            {bulkCreationConfig.selectedYears.length > 0 
+                              ? `${bulkCreationConfig.selectedYears.length} years selected`
+                              : 'Select years'
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <div className="p-2">
+                            <div className="grid grid-cols-2 gap-2">
+                              {(() => {
+                                const currentYear = new Date().getFullYear();
+                                const years = [];
+                                for (let i = currentYear - 2; i <= currentYear + 3; i++) {
+                                  years.push(i);
                                 }
-                              />
-                              <label htmlFor={`year-${year}`} className="text-sm text-gray-700 dark:text-gray-300">
-                                {year}
-                              </label>
+                                return years.map((year) => (
+                                  <div key={year} className="flex items-center space-x-2">
+                                    <Checkbox 
+                                      id={`creation-year-select-${year}`}
+                                      checked={bulkCreationConfig.selectedYears.includes(year)}
+                                      onCheckedChange={(checked) => 
+                                        setBulkCreationConfig(prev => ({ 
+                                          ...prev, 
+                                          selectedYears: checked 
+                                            ? [...prev.selectedYears, year]
+                                            : prev.selectedYears.filter(y => y !== year)
+                                        }))
+                                      }
+                                    />
+                                    <label htmlFor={`creation-year-select-${year}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                      {year}
+                                    </label>
+                                  </div>
+                                ));
+                              })()}
                             </div>
-                          ));
-                        })()}
-                      </div>
+                          </div>
+                        </SelectContent>
+                      </Select>
                     </div>
 
                     {/* Day Selection - Multi-select Dropdown */}
