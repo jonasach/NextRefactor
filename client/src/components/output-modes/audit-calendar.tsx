@@ -1014,17 +1014,21 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       // Create each event
       for (const event of events) {
-        // Randomly select an owner from available users, fallback to Sam Erickson
+        // Randomly select an owner from available users, skip if no users loaded
+        console.log('Bulk simple - Available owners:', availableOwners);
         const randomOwnerGuid = availableOwners.length > 0 
           ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-          : "8QATYLNB9EVEXGZIG0FE";
+          : null;
+        console.log('Bulk simple - Selected random owner GUID:', randomOwnerGuid);
           
         const newEvent = {
           description: event.description,
           name: event.name,
-          owner: {
-            guid: randomOwnerGuid
-          },
+          ...(randomOwnerGuid && {
+            owner: {
+              guid: randomOwnerGuid
+            }
+          }),
           template: {
             guid: bulkCreationConfig.selectedTemplate,
             numberFormat: selectedTemplate?.numberFormats?.[0] ? {
@@ -1036,6 +1040,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           type: "Critical",
           targetCompletionDateTime: event.date
         };
+        
+        console.log('Bulk simple - About to create event with payload:', JSON.stringify(newEvent, null, 2));
         
         // Create the event
         const createdEvent = await arenaPost('qualityprocesses', newEvent);
