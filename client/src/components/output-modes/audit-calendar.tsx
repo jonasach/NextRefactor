@@ -1423,7 +1423,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                       user: currentUser
                     };
                     
-                    console.log(`Flyout - Submitting approval for step ${templateStep.name}:`, approvalPayload);
+                    console.log(`Flyout - Submitting approval for step ${templateStep.name}:`);
+                    console.log(`Flyout - Approval URL: qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`);
+                    console.log(`Flyout - Approval payload:`, JSON.stringify(approvalPayload, null, 2));
                     const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`, approvalPayload);
                     console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
                     
