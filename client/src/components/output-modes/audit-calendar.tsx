@@ -1710,29 +1710,12 @@ Quality management system assessment confirms process control requirements compl
                                 const completeResponse = await arenaPost('qualityprocesses/statuschanges', completePayload);
                                 console.log(`Flyout - Complete result for ${nextTemplateStep.name}:`, completeResponse);
                                 
-                                // Small delay
+                                // Small delay to let Arena process the completion
                                 await new Promise(resolve => setTimeout(resolve, 500));
                                 
-                                console.log(`Flyout - Step 2: OPEN ${nextTemplateStep.name} with same event GUID: ${eventStep.guid}`);
-                                
-                                // Step 2: Open the same step
-                                const openPayload = {
-                                  qualityProcess: {
-                                    guid: createdEvent.guid,
-                                    step: {
-                                      guid: eventStep.guid
-                                    }
-                                  },
-                                  complete: false,
-                                  comment: `Step ${nextTemplateStep.name} reopened to make it current step.`
-                                };
-                                
-                                const openResponse = await arenaPost('qualityprocesses/statuschanges', openPayload);
-                                console.log(`Flyout - Open result for ${nextTemplateStep.name}:`, openResponse);
-                                
-                                // Check if this made it the current step
+                                // Check where the workflow lands after just completing this step
                                 const checkProcessResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}`);
-                                console.log(`Flyout - Process state after complete+open:`, checkProcessResponse);
+                                console.log(`Flyout - Process state after complete only:`, checkProcessResponse);
                                 
                               } catch (completeOpenError) {
                                 console.log(`Flyout - Complete+Open failed for ${nextTemplateStep.name}:`, completeOpenError);
