@@ -6,7 +6,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText, Settings } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, Clock, AlertCircle, X, Plus, User, FileText, Settings, ChevronDown, ChevronUp } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, startOfWeek, endOfWeek, eachDayOfInterval, addMonths, subMonths, addYears, subYears, isSameMonth, isSameDay, isToday, addWeeks, subWeeks, addDays, subDays } from 'date-fns';
 import { useArena } from '@/contexts/arena-context';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -86,6 +87,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   
   // Bulk Event Creation Flyout State
   const [isBulkCreationPanelOpen, setIsBulkCreationPanelOpen] = useState(false);
+  const [calendarSectionOpen, setCalendarSectionOpen] = useState(true);
+  const [stepAttributesSectionOpen, setStepAttributesSectionOpen] = useState(false);
   const [bulkCreationConfig, setBulkCreationConfig] = useState({
     selectedTemplate: '',
     selectedSupplier: '',
@@ -3252,99 +3255,159 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </div>
               </div>
 
-              {/* Year and Day Selection */}
-              <div className="grid grid-cols-2 gap-4">
-                {/* Year Selection */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Year
-                  </label>
-                  <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
-                    {(() => {
-                      const currentYear = new Date().getFullYear();
-                      const years = [];
-                      for (let i = currentYear - 2; i <= currentYear + 3; i++) {
-                        years.push(i);
-                      }
-                      return years.map((year) => (
-                        <div key={year} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={`year-${year}`}
-                            checked={bulkCreationConfig.selectedYears.includes(year)}
-                            onCheckedChange={(checked) => 
-                              setBulkCreationConfig(prev => ({ 
-                                ...prev, 
-                                selectedYears: checked 
-                                  ? [...prev.selectedYears, year]
-                                  : prev.selectedYears.filter(y => y !== year)
-                              }))
-                            }
-                          />
-                          <label htmlFor={`year-${year}`} className="text-sm text-gray-700 dark:text-gray-300">
-                            {year}
-                          </label>
-                        </div>
-                      ));
-                    })()}
-                  </div>
-                </div>
-
-                {/* Day Selection - Multi-select Dropdown */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                    Days of Month
-                  </label>
-                  <Select 
-                    value={bulkCreationConfig.selectedDays.length > 0 ? bulkCreationConfig.selectedDays.join(',') : ''} 
-                    onValueChange={(value) => {
-                      const days = value ? value.split(',').map(Number) : [];
-                      setBulkCreationConfig(prev => ({ ...prev, selectedDays: days }));
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select days">
-                        {bulkCreationConfig.selectedDays.length > 0 
-                          ? `${bulkCreationConfig.selectedDays.length} days selected`
-                          : 'Select days'
-                        }
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <div className="p-2">
-                        <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
-                          {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
-                            <div key={day} className="flex items-center space-x-2">
+              {/* Calendar Settings Section - Collapsible */}
+              <Collapsible open={calendarSectionOpen} onOpenChange={setCalendarSectionOpen}>
+                <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Calendar Settings</span>
+                  {calendarSectionOpen ? (
+                    <ChevronUp className="h-4 w-4 text-gray-500" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4 text-gray-500" />
+                  )}
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-4 pt-4">
+                  {/* Year and Day Selection */}
+                  <div className="grid grid-cols-2 gap-4">
+                    {/* Year Selection */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Year
+                      </label>
+                      <div className="grid grid-cols-2 gap-2 max-h-32 overflow-y-auto">
+                        {(() => {
+                          const currentYear = new Date().getFullYear();
+                          const years = [];
+                          for (let i = currentYear - 2; i <= currentYear + 3; i++) {
+                            years.push(i);
+                          }
+                          return years.map((year) => (
+                            <div key={year} className="flex items-center space-x-2">
                               <Checkbox 
-                                id={`create-day-select-${day}`}
-                                checked={bulkCreationConfig.selectedDays.includes(day)}
+                                id={`year-${year}`}
+                                checked={bulkCreationConfig.selectedYears.includes(year)}
                                 onCheckedChange={(checked) => 
                                   setBulkCreationConfig(prev => ({ 
                                     ...prev, 
-                                    selectedDays: checked 
-                                      ? [...prev.selectedDays, day]
-                                      : prev.selectedDays.filter(d => d !== day)
+                                    selectedYears: checked 
+                                      ? [...prev.selectedYears, year]
+                                      : prev.selectedYears.filter(y => y !== year)
                                   }))
                                 }
                               />
-                              <label htmlFor={`create-day-select-${day}`} className="text-xs text-gray-700 dark:text-gray-300">
-                                {day}
+                              <label htmlFor={`year-${year}`} className="text-sm text-gray-700 dark:text-gray-300">
+                                {year}
                               </label>
                             </div>
-                          ))}
-                        </div>
+                          ));
+                        })()}
                       </div>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
+                    </div>
 
-              {/* Step 1 Attribute Fields */}
+                    {/* Day Selection - Multi-select Dropdown */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Days of Month
+                      </label>
+                      <Select 
+                        value={bulkCreationConfig.selectedDays.length > 0 ? bulkCreationConfig.selectedDays.join(',') : ''} 
+                        onValueChange={(value) => {
+                          const days = value ? value.split(',').map(Number) : [];
+                          setBulkCreationConfig(prev => ({ ...prev, selectedDays: days }));
+                        }}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select days">
+                            {bulkCreationConfig.selectedDays.length > 0 
+                              ? `${bulkCreationConfig.selectedDays.length} days selected`
+                              : 'Select days'
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <div className="p-2">
+                            <div className="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+                              {Array.from({ length: 28 }, (_, i) => i + 1).map((day) => (
+                                <div key={day} className="flex items-center space-x-2">
+                                  <Checkbox 
+                                    id={`create-day-select-${day}`}
+                                    checked={bulkCreationConfig.selectedDays.includes(day)}
+                                    onCheckedChange={(checked) => 
+                                      setBulkCreationConfig(prev => ({ 
+                                        ...prev, 
+                                        selectedDays: checked 
+                                          ? [...prev.selectedDays, day]
+                                          : prev.selectedDays.filter(d => d !== day)
+                                      }))
+                                    }
+                                  />
+                                  <label htmlFor={`create-day-select-${day}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                    {day}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  {/* Month Selection */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                      Select Months for Event Creation
+                    </label>
+                    <div className="grid grid-cols-2 gap-3">
+                      {Object.entries({
+                        january: 'January',
+                        february: 'February', 
+                        march: 'March',
+                        april: 'April',
+                        may: 'May',
+                        june: 'June',
+                        july: 'July',
+                        august: 'August',
+                        september: 'September',
+                        october: 'October',
+                        november: 'November',
+                        december: 'December'
+                      }).map(([key, label]) => (
+                        <div key={key} className="flex items-center space-x-2">
+                          <Checkbox 
+                            id={key}
+                            checked={bulkCreationConfig.selectedMonths[key as keyof typeof bulkCreationConfig.selectedMonths]}
+                            onCheckedChange={(checked) => 
+                              setBulkCreationConfig(prev => ({ 
+                                ...prev, 
+                                selectedMonths: { 
+                                  ...prev.selectedMonths, 
+                                  [key]: !!checked 
+                                } 
+                              }))
+                            }
+                          />
+                          <label htmlFor={key} className="text-sm text-gray-700 dark:text-gray-300">
+                            {label}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+
+              {/* Step Attributes Section - Collapsible and at the bottom */}
               {stepAttributes.length > 0 && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                    Step 1 Attributes
-                  </label>
-                  <div className="space-y-4">
+                <Collapsible open={stepAttributesSectionOpen} onOpenChange={setStepAttributesSectionOpen}>
+                  <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Step 1 Attributes</span>
+                    {stepAttributesSectionOpen ? (
+                      <ChevronUp className="h-4 w-4 text-gray-500" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-gray-500" />
+                    )}
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="space-y-4 pt-4">
                     {stepAttributes.map((attr: any) => (
                       <div key={attr.guid}>
                         <div className="flex items-center justify-between mb-2">
@@ -3418,51 +3481,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                         )}
                       </div>
                     ))}
-                  </div>
-                </div>
+                  </CollapsibleContent>
+                </Collapsible>
               )}
-
-              {/* Month Selection */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                  Select Months for Event Creation
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  {Object.entries({
-                    january: 'January',
-                    february: 'February', 
-                    march: 'March',
-                    april: 'April',
-                    may: 'May',
-                    june: 'June',
-                    july: 'July',
-                    august: 'August',
-                    september: 'September',
-                    october: 'October',
-                    november: 'November',
-                    december: 'December'
-                  }).map(([key, label]) => (
-                    <div key={key} className="flex items-center space-x-2">
-                      <Checkbox 
-                        id={key}
-                        checked={bulkCreationConfig.selectedMonths[key as keyof typeof bulkCreationConfig.selectedMonths]}
-                        onCheckedChange={(checked) => 
-                          setBulkCreationConfig(prev => ({ 
-                            ...prev, 
-                            selectedMonths: { 
-                              ...prev.selectedMonths, 
-                              [key]: !!checked 
-                            } 
-                          }))
-                        }
-                      />
-                      <label htmlFor={key} className="text-sm text-gray-700 dark:text-gray-300">
-                        {label}
-                      </label>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
               {/* Action Buttons */}
               <div className="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200 dark:border-gray-600">
