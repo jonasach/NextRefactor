@@ -1631,21 +1631,28 @@ Quality management system assessment confirms process control requirements compl
                     console.log(`Flyout - Available approvers:`, approversResponse);
                     
                     if (approversResponse && approversResponse.results && approversResponse.results.length > 0) {
-                      // Use the first available approver
-                      const approverDecision = approversResponse.results[0];
-                      console.log(`Flyout - Using approver:`, approverDecision);
+                      console.log(`Flyout - Found ${approversResponse.results.length} approvers for step ${templateStep.name}`);
                       
-                      // Submit approval using the specific approver's decision GUID
-                      const approvalPayload = {
-                        decision: "APPROVED",
-                        comments: "Approved automatically by bulk creation process"
-                      };
-                      
-                      console.log(`Flyout - Submitting approval for step ${templateStep.name}:`);
-                      console.log(`Flyout - Approval URL: qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`);
-                      console.log(`Flyout - Approval payload:`, JSON.stringify(approvalPayload, null, 2));
-                      const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`, approvalPayload);
-                      console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
+                      // Submit approval for ALL approvers (since decisionType is ALL_REQUIRED)
+                      for (let i = 0; i < approversResponse.results.length; i++) {
+                        const approverDecision = approversResponse.results[i];
+                        console.log(`Flyout - Processing approver ${i + 1}/${approversResponse.results.length}:`, approverDecision);
+                        
+                        // Submit approval using the specific approver's decision GUID
+                        const approvalPayload = {
+                          decision: "APPROVED",
+                          comments: "Approved automatically by bulk creation process"
+                        };
+                        
+                        console.log(`Flyout - Submitting approval for approver ${i + 1}:`);
+                        console.log(`Flyout - Approval URL: qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`);
+                        console.log(`Flyout - Approval payload:`, JSON.stringify(approvalPayload, null, 2));
+                        const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`, approvalPayload);
+                        console.log(`Flyout - Successfully approved step ${templateStep.name} by approver ${i + 1}:`, approvalResponse);
+                        
+                        // Small delay between approvals
+                        await new Promise(resolve => setTimeout(resolve, 200));
+                      }
                       
                       // After successful approval, get the current quality process state to see if it advanced
                       console.log(`Flyout - Getting updated quality process state after approval`);
