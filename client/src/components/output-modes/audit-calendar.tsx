@@ -158,7 +158,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   const suppliers: Supplier[] = (suppliersData?.results?.map((supplier: any) => ({
     name: supplier.name,
     guid: supplier.guid
-  })) || []).sort((a, b) => a.name.localeCompare(b.name));
+  })) || []).sort((a: Supplier, b: Supplier) => a.name.localeCompare(b.name));
   
   // Set default supplier when suppliers load
   useEffect(() => {
@@ -301,6 +301,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       stepGuid: step.guid
     }))
   );
+  
+  // Auto-populate step attributes with random flags when template changes
+  useEffect(() => {
+    if (allStepAttributes.length > 0 && bulkCreationConfig.selectedTemplate) {
+      console.log('Auto-populating step attributes for template:', bulkCreationConfig.selectedTemplate);
+      console.log('Found step attributes:', allStepAttributes.length);
+      
+      // Create initial configuration for all step attributes with random=true
+      const initialStepAttributeValues = allStepAttributes.reduce((acc: Record<string, { value: string; random: boolean }>, attr: any) => {
+        acc[attr.guid] = {
+          value: '',
+          random: true // Default to random for all attributes
+        };
+        return acc;
+      }, {} as Record<string, { value: string; random: boolean }>);
+      
+      console.log('Setting initial step attribute values:', initialStepAttributeValues);
+      
+      setBulkCreationConfig(prev => ({
+        ...prev,
+        stepAttributeValues: initialStepAttributeValues
+      }));
+    }
+  }, [allStepAttributes.length, bulkCreationConfig.selectedTemplate]);
   
   // Context-aware sample data generation based on product/company type
   const getContextualSampleTexts = (productType: string): string[] => {
