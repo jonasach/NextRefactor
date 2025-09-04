@@ -1171,19 +1171,28 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         console.log(`Flyout - Current step from created event:`, createdEvent.currentStep);
         
         if (createdEvent?.guid && createdEvent.currentStep?.guid && allSteps.length > 0) {
-          console.log(`Flyout - Looking for current step with GUID: ${createdEvent.currentStep.guid}`);
-          // Only update the current step - Arena may not allow updating future steps
-          const currentStep = allSteps.find(step => step.name === createdEvent.currentStep.name);
-          console.log(`Flyout - Found current step:`, currentStep);
+          console.log(`Flyout - Starting step advancement and population for event ${event.name}`);
           
-          if (currentStep && currentStep.attributes && currentStep.attributes.length > 0) {
-            console.log(`Flyout - Current step has ${currentStep.attributes.length} attributes`);
+          // Track the current step as we advance through the workflow
+          let currentEventStepGuid = createdEvent.currentStep.guid;
+          let currentEventStepName = createdEvent.currentStep.name;
+          
+          // Process each step in order
+          for (let stepIndex = 0; stepIndex < allSteps.length; stepIndex++) {
+            const templateStep = allSteps[stepIndex];
+            console.log(`Flyout - Processing step ${stepIndex + 1}/${allSteps.length}: ${templateStep.name}`);
             
-            // Find attributes for the current step only
+            // Check if this is the current step (by name matching)
+            if (templateStep.name !== currentEventStepName) {
+              console.log(`Flyout - Skipping step ${templateStep.name} - not current step (${currentEventStepName})`);
+              continue;
+            }
+            
+            // Find attributes for this step
             const stepSpecificAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
               .filter(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
-                return attribute && attribute.stepGuid === currentStep.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
+                return attribute && attribute.stepGuid === templateStep.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
               })
               .map(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
@@ -1204,19 +1213,63 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               })
               .filter(Boolean);
             
+            // Update step attributes if any exist
             if (stepSpecificAttributesToUpdate.length > 0) {
               try {
                 const updatePayload = {
                   attributes: stepSpecificAttributesToUpdate
                 };
-                console.log(`Flyout - Updating current step ${currentStep.name} attributes for event ${event.name}:`, updatePayload);
-                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, updatePayload);
-                console.log(`Flyout - Successfully updated current step ${currentStep.name} attributes for event ${event.name}`);
+                console.log(`Flyout - Updating step ${templateStep.name} (${stepIndex + 1}/${allSteps.length}) attributes for event ${event.name}:`, updatePayload);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`, updatePayload);
+                console.log(`Flyout - Successfully updated step ${templateStep.name} attributes for event ${event.name}`);
               } catch (error) {
-                console.log(`Flyout - Failed to update current step ${currentStep.name} attributes for event ${event.name}:`, error);
+                console.log(`Flyout - Failed to update step ${templateStep.name} attributes for event ${event.name}:`, error);
+              }
+            } else {
+              console.log(`Flyout - No attributes to update for step ${templateStep.name}`);
+            }
+            
+            // Advance to next step (unless this is the last step)
+            if (stepIndex < allSteps.length - 1) {
+              try {
+                const advancePayload = {
+                  qualityProcess: {
+                    guid: createdEvent.guid,
+                    step: {
+                      guid: currentEventStepGuid
+                    }
+                  },
+                  complete: true,
+                  comment: `Step ${templateStep.name} completed automatically by bulk creation.`
+                };
+                
+                console.log(`Flyout - Advancing from step ${templateStep.name} to next step for event ${event.name}`);
+                const advanceResponse = await arenaPost('qualityprocesses/statuschanges', advancePayload);
+                console.log(`Flyout - Successfully advanced step for event ${event.name}:`, advanceResponse);
+                
+                // Update current step info for next iteration (if response contains next step info)
+                if (advanceResponse?.qualityProcess?.currentStep) {
+                  currentEventStepGuid = advanceResponse.qualityProcess.currentStep.guid;
+                  currentEventStepName = advanceResponse.qualityProcess.currentStep.name;
+                  console.log(`Flyout - Next step is: ${currentEventStepName} (${currentEventStepGuid})`);
+                } else {
+                  // Fallback: use template step order
+                  const nextTemplateStep = allSteps[stepIndex + 1];
+                  currentEventStepName = nextTemplateStep.name;
+                  console.log(`Flyout - Using template fallback for next step: ${currentEventStepName}`);
+                }
+                
+              } catch (error) {
+                console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
+                break; // Stop advancing if we can't complete a step
               }
             }
+            
+            // Small delay between step operations
+            await new Promise(resolve => setTimeout(resolve, 200));
           }
+          
+          console.log(`Flyout - Completed processing all steps for event ${event.name}`);
         }
         
         // Small delay between requests
