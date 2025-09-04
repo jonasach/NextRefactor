@@ -1586,8 +1586,8 @@ Quality management system assessment confirms process control requirements compl
             }
             
             // Advance to next step (unless this is the last step)
-            if (stepIndex < allSteps.length - 1) {
-              try {
+            // Remove this condition: if (stepIndex < allSteps.length - 1) {
+            try {
                 const advancePayload = {
                   qualityProcess: {
                     guid: createdEvent.guid,
@@ -1687,6 +1687,10 @@ Quality management system assessment confirms process control requirements compl
                   break; // Stop advancing for other types of errors
                 }
               }
+            } catch (error: any) {
+              console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
+              // For non-signoff steps, just log and break
+              break;
             }
             
             // Small delay between step operations
