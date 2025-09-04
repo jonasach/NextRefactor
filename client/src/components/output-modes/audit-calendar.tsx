@@ -1179,23 +1179,32 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
                 return attribute && attribute.stepGuid === step.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
               })
-              .reduce((acc, [attrGuid, config]) => {
+              .map(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
-                if (!attribute) return acc;
+                if (!attribute) return null;
                 
                 // Use random value if checkbox is checked (default), otherwise use the entered value
                 const value = (config.random ?? true) ? 
                   generateRandomStepValue(attribute) : 
                   config.value;
                 
-                acc[attribute.apiName] = value;
-                return acc;
-              }, {} as Record<string, string>);
+                return {
+                  apiName: attribute.apiName,
+                  fieldType: attribute.fieldType,
+                  guid: attribute.guid,
+                  name: attribute.name,
+                  value: value || ''
+                };
+              })
+              .filter(Boolean);
             
-            if (Object.keys(stepSpecificAttributesToUpdate).length > 0) {
+            if (stepSpecificAttributesToUpdate.length > 0) {
               try {
-                console.log(`Flyout - Updating step ${step.name} attributes for event ${event.name}:`, stepSpecificAttributesToUpdate);
-                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${step.guid}`, stepSpecificAttributesToUpdate);
+                const updatePayload = {
+                  attributes: stepSpecificAttributesToUpdate
+                };
+                console.log(`Flyout - Updating step ${step.name} attributes for event ${event.name}:`, updatePayload);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${step.guid}`, updatePayload);
                 console.log(`Flyout - Successfully updated step ${step.name} attributes for event ${event.name}`);
               } catch (error) {
                 console.log(`Flyout - Failed to update step ${step.name} attributes for event ${event.name}:`, error);
