@@ -1689,7 +1689,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               </div>
               
               {/* Audit indicators */}
-              <div className="space-y-1 overflow-y-auto h-full">
+              <div className="space-y-1 overflow-y-auto h-full max-h-[60px]">
                 {dayAudits.length > 0 && (
                   <div className="flex flex-wrap gap-1 mb-1">
                     {dayAudits.map(audit => (
@@ -1697,54 +1697,53 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     ))}
                   </div>
                 )}
-                {dayAudits.map(audit => (
-                  <div 
-                    key={audit.id} 
-                    draggable
-                    className={`text-xs px-1 py-0.5 rounded-sm cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity ${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)} ${
-                      selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
-                    } ${
-                      draggedAudit?.id === audit.id ? 'opacity-50' : ''
-                    }`}
-                    data-event-card="true"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      console.log('Calendar item clicked:', audit.id, audit);
-                      setSelectedAudit(audit);
-                    }}
-                    onDragStart={(e) => handleDragStart(audit, e)}
-                    onDragEnd={handleDragEnd}
-                    onMouseEnter={(e) => handleMouseEnter(audit, e)}
-                    onMouseLeave={handleMouseLeave}
-                    onContextMenu={(e) => handleContextMenu(e, audit)}
-                  >
-                    <div className="flex items-start gap-1">
-                      {getStatusIcon(audit.status)}
-                      <div className="min-w-0 flex-1">
-                        <span className="font-medium block">{audit.id}</span>
-                        {audit.currentStep && (
-                          <div className="text-xs text-white font-medium block flex items-center gap-1 flex-wrap">
-                            {audit.currentStep}
-                            {(() => {
-                              const qualityProcess = getQualityProcessByAuditId(audit.id);
-                              const processStatus = qualityProcess?.status;
-                              const stepStatus = qualityProcess?.currentStep?.status;
-                              const statuses = [];
-                              if (stepStatus) statuses.push(stepStatus);
-                              if (processStatus) statuses.push(processStatus);
-                              return statuses.length > 0 ? (
-                                <span className="text-xs font-medium text-white">
-                                  {statuses.join(' | ')}
-                                </span>
-                              ) : null;
-                            })()}
-                          </div>
-                        )}
-                        <span className="text-xs opacity-90 block break-words">{audit.name}</span>
+                {dayAudits.map(audit => {
+                  // Get the time portion for display (like Outlook)
+                  const timeStr = format(audit.dueDate, 'h:mm a');
+                  // Combine audit number and name for the description
+                  let description = `${audit.id} ${audit.name}`;
+                  if (audit.currentStep) {
+                    description = `${audit.id} ${audit.currentStep} | ${audit.name}`;
+                  }
+                  
+                  return (
+                    <div 
+                      key={audit.id} 
+                      draggable
+                      className={`text-xs px-1 py-0.5 rounded-sm cursor-grab hover:cursor-grabbing hover:opacity-80 transition-opacity flex items-center gap-1 min-h-[16px] whitespace-nowrap ${getStatusColor(audit.status, audit.currentStep, audit.dueDate, getQualityProcessByAuditId(audit.id)?.status)} ${
+                        selectedAudit?.id === audit.id ? 'ring-2 ring-white ring-opacity-50' : ''
+                      } ${
+                        draggedAudit?.id === audit.id ? 'opacity-50' : ''
+                      }`}
+                      data-event-card="true"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        console.log('Calendar item clicked:', audit.id, audit);
+                        setSelectedAudit(audit);
+                      }}
+                      onDragStart={(e) => handleDragStart(audit, e)}
+                      onDragEnd={handleDragEnd}
+                      onMouseEnter={(e) => handleMouseEnter(audit, e)}
+                      onMouseLeave={handleMouseLeave}
+                      onContextMenu={(e) => handleContextMenu(e, audit)}
+                    >
+                      {/* Status icon */}
+                      <div className="flex-shrink-0">
+                        {getStatusIcon(audit.status)}
                       </div>
+                      
+                      {/* Time */}
+                      <span className="font-medium text-white flex-shrink-0">
+                        {timeStr}
+                      </span>
+                      
+                      {/* Description - truncated to fit like in Outlook */}
+                      <span className="text-white opacity-90 truncate flex-1 min-w-0">
+                        {description}
+                      </span>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           );
