@@ -7,6 +7,7 @@ import { ArenaProvider } from "@/contexts/arena-context";
 import { ThemeProvider } from "@/contexts/theme-context";
 import ArenaLogin from "@/pages/arena-login";
 import Dashboard from "@/pages/dashboard";
+import { MobileCalendar } from "@/pages/mobile-calendar";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -14,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/login" component={ArenaLogin} />
       <Route path="/arena-login" component={ArenaLogin} />
+      <Route path="/mobile-calendar" component={MobileCalendar} />
       <Route path="/" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
