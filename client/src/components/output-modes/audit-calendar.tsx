@@ -1654,47 +1654,31 @@ Quality management system assessment confirms process control requirements compl
                         await new Promise(resolve => setTimeout(resolve, 200));
                       }
                       
-                      // After all approvals, check if we need to manually advance the step
-                      console.log(`Flyout - Getting updated quality process state after all approvals`);
+                      // After all approvals, wait a moment then check the step status
+                      console.log(`Flyout - Waiting 2 seconds for Arena to process approval...`);
+                      await new Promise(resolve => setTimeout(resolve, 2000));
+                      
+                      console.log(`Flyout - Checking step decisions status after approval`);
+                      const decisionsCheckResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions`);
+                      console.log(`Flyout - Decisions status after approval:`, decisionsCheckResponse);
+                      
+                      console.log(`Flyout - Getting updated quality process state after approval processing`);
                       const updatedProcessResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}`);
                       console.log(`Flyout - Updated process state after approval:`, updatedProcessResponse);
                       
-                      // Check if the step advanced automatically
+                      // Check if the step advanced automatically after processing time
                       if (updatedProcessResponse?.currentStep?.guid !== currentEventStepGuid) {
                         // Step advanced automatically
                         currentEventStepGuid = updatedProcessResponse.currentStep.guid;
                         currentEventStepName = updatedProcessResponse.currentStep.name;
                         console.log(`Flyout - Step automatically advanced to: ${currentEventStepName} (${currentEventStepGuid})`);
                       } else {
-                        // Step didn't advance automatically, let's try to complete it manually
-                        console.log(`Flyout - Step did not advance automatically after approval. Attempting manual completion.`);
+                        console.log(`Flyout - Step still did not advance after approval and wait time. This may be a workflow limitation.`);
+                        console.log(`Flyout - Current step is still: ${currentEventStepName} (${currentEventStepGuid})`);
                         
-                        try {
-                          const manualAdvancePayload = {
-                            qualityProcess: {
-                              guid: createdEvent.guid,
-                              step: {
-                                guid: currentEventStepGuid
-                              }
-                            },
-                            complete: true,
-                            comment: `Step ${templateStep.name} manually completed after approval.`
-                          };
-                          
-                          console.log(`Flyout - Attempting manual step completion after approval`);
-                          const manualAdvanceResponse = await arenaPost('qualityprocesses/statuschanges', manualAdvancePayload);
-                          console.log(`Flyout - Manual step completion result:`, manualAdvanceResponse);
-                          
-                          // Update step info from manual advancement
-                          if (manualAdvanceResponse?.qualityProcess?.currentStep) {
-                            currentEventStepGuid = manualAdvanceResponse.qualityProcess.currentStep.guid;
-                            currentEventStepName = manualAdvanceResponse.qualityProcess.currentStep.name;
-                            console.log(`Flyout - After manual completion, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
-                          }
-                        } catch (manualAdvanceError) {
-                          console.log(`Flyout - Manual step completion failed:`, manualAdvanceError);
-                          // Continue anyway - maybe the approval was sufficient
-                        }
+                        // Skip this step and continue with the loop to see if we can process later steps
+                        // The approval is done, so we mark this as completed from our perspective
+                        console.log(`Flyout - Skipping further processing for this step and continuing to next template step`);
                       }
                       
                     } else {
