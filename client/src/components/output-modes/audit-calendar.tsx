@@ -1698,9 +1698,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   </div>
                 )}
                 {dayAudits.map(audit => {
-                  // Get the time portion for display (like Outlook)
-                  const timeStr = format(audit.dueDate, 'h:mm a');
-                  // Combine audit number and name for the description
+                  // Combine audit number and name for the description (no timestamp)
                   let description = `${audit.id} ${audit.name}`;
                   if (audit.currentStep) {
                     description = `${audit.id} ${audit.currentStep} | ${audit.name}`;
@@ -1732,13 +1730,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                         {getStatusIcon(audit.status)}
                       </div>
                       
-                      {/* Time */}
-                      <span className="font-medium text-white flex-shrink-0">
-                        {timeStr}
-                      </span>
-                      
-                      {/* Description - truncated to fit like in Outlook */}
-                      <span className="text-white opacity-90 truncate flex-1 min-w-0">
+                      {/* Description - just audit number and name, truncated to fit */}
+                      <span className="text-white font-medium truncate flex-1 min-w-0">
                         {description}
                       </span>
                     </div>
