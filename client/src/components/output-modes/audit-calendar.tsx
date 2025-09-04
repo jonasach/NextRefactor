@@ -243,7 +243,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Fetch users to get valid owner GUIDs for event creation
   const { data: usersData } = useQuery({
     queryKey: ['/api/arena/users'],
-    queryFn: () => arenaGet('settings/users'),
+    queryFn: () => arenaGet('settings/users?limit=400&offset=0'),
     staleTime: 10 * 60 * 1000, // 10 minutes
     enabled: true, // Always fetch users since owner is required
   });
@@ -1014,12 +1014,21 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       // Create each event
       for (const event of events) {
-        // Randomly select an owner from available users, required field
+        // Try different users until one works for creating quality processes
         console.log('Bulk simple - Available owners:', availableOwners);
         if (availableOwners.length === 0) {
           throw new Error('No users available - owner is required for quality processes');
         }
-        const randomOwnerGuid = availableOwners[Math.floor(Math.random() * availableOwners.length)];
+        
+        let randomOwnerGuid = null;
+        let userAttempts = 0;
+        const maxUserAttempts = Math.min(3, availableOwners.length); // Try up to 3 different users
+        
+        while (!randomOwnerGuid && userAttempts < maxUserAttempts) {
+          randomOwnerGuid = availableOwners[Math.floor(Math.random() * availableOwners.length)];
+          userAttempts++;
+        }
+        
         console.log('Bulk simple - Selected random owner GUID:', randomOwnerGuid);
           
         const newEvent = {
