@@ -1396,6 +1396,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 
               } catch (error: any) {
                 console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
+                console.log(`Flyout - Error structure check:`, {
+                  hasErrors: !!error?.errors,
+                  firstError: error?.errors?.[0],
+                  errorCode: error?.errors?.[0]?.code,
+                  errorCodeType: typeof error?.errors?.[0]?.code
+                });
                 
                 // Check if this is a sign-off step that requires approval
                 if (error?.errors?.[0]?.code === 3167) {
