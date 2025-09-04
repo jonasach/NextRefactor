@@ -1404,43 +1404,45 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   console.log(`Flyout - Attempting approval for sign-off step ${templateStep.name}`);
                   
                   try {
-                    // Generate a unique GUID for the approval (in real system this might come from Arena)
-                    const approvalGuid = 'AUTO' + Math.random().toString(36).substr(2, 16).toUpperCase();
+                    // First, get the available approvers for this step
+                    console.log(`Flyout - Getting approvers for step ${templateStep.name}`);
+                    const approversResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions`);
+                    console.log(`Flyout - Available approvers:`, approversResponse);
                     
-                    // Get current user info for approval
-                    const currentUser = {
-                      email: "sc_jerickson@ptc.com",
-                      fullName: "Joseph SC Erickson", 
-                      guid: "YG0JOCE7QS9SBUDWU63X"
-                    };
-                    
-                    const approvalPayload = {
-                      comments: null,
-                      decision: "APPROVED",
-                      decisionDateTime: new Date().toISOString(),
-                      decisionType: "ONE_REQUIRED",
-                      guid: approvalGuid,
-                      user: currentUser
-                    };
-                    
-                    console.log(`Flyout - Submitting approval for step ${templateStep.name}:`);
-                    console.log(`Flyout - Approval URL: qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`);
-                    console.log(`Flyout - Approval payload:`, JSON.stringify(approvalPayload, null, 2));
-                    const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`, approvalPayload);
-                    console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
-                    
-                    // Update current step info if the approval response contains next step info
-                    if (approvalResponse?.currentStep) {
-                      currentEventStepGuid = approvalResponse.currentStep.guid;
-                      currentEventStepName = approvalResponse.currentStep.name;
-                      console.log(`Flyout - After approval, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
-                    } else {
-                      // Fallback: use template step order
-                      const nextTemplateStep = allSteps[stepIndex + 1];
-                      if (nextTemplateStep) {
-                        currentEventStepName = nextTemplateStep.name;
-                        console.log(`Flyout - Using template fallback for next step after approval: ${currentEventStepName}`);
+                    if (approversResponse && approversResponse.results && approversResponse.results.length > 0) {
+                      // Use the first available approver
+                      const approverDecision = approversResponse.results[0];
+                      console.log(`Flyout - Using approver:`, approverDecision);
+                      
+                      // Submit approval using the specific approver's decision GUID
+                      const approvalPayload = {
+                        decision: "APPROVED",
+                        comments: "Approved automatically by bulk creation process"
+                      };
+                      
+                      console.log(`Flyout - Submitting approval for step ${templateStep.name}:`);
+                      console.log(`Flyout - Approval URL: qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`);
+                      console.log(`Flyout - Approval payload:`, JSON.stringify(approvalPayload, null, 2));
+                      const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`, approvalPayload);
+                      console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
+                      
+                      // Update current step info if the approval response contains next step info
+                      if (approvalResponse?.currentStep) {
+                        currentEventStepGuid = approvalResponse.currentStep.guid;
+                        currentEventStepName = approvalResponse.currentStep.name;
+                        console.log(`Flyout - After approval, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
+                      } else {
+                        // Fallback: use template step order
+                        const nextTemplateStep = allSteps[stepIndex + 1];
+                        if (nextTemplateStep) {
+                          currentEventStepName = nextTemplateStep.name;
+                          console.log(`Flyout - Using template fallback for next step after approval: ${currentEventStepName}`);
+                        }
                       }
+                      
+                    } else {
+                      console.log(`Flyout - No approvers found for step ${templateStep.name}, skipping approval`);
+                      break; // Stop processing if no approvers available
                     }
                     
                   } catch (approvalError) {
