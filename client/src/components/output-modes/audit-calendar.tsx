@@ -1340,9 +1340,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     try {
       for (const event of events) {
         // Randomly select an owner from available users, skip if no users loaded
+        console.log('Available owners:', availableOwners);
         const randomOwnerGuid = availableOwners.length > 0 
           ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
           : null;
+        console.log('Selected random owner GUID:', randomOwnerGuid);
           
         // Randomly select an item first so we can reference it in the description
         const randomItem = availableItems.length > 0 
@@ -1390,6 +1392,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           type: "Critical",
           targetCompletionDateTime: event.date
         };
+        
+        console.log('About to create event with payload:', JSON.stringify(newEvent, null, 2));
 
         // Create the event and get the response
         const createdEvent = await arenaPost('qualityprocesses', newEvent);
@@ -1547,9 +1551,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
     try {
       // Randomly select an owner from available users, skip if no users loaded
+      console.log('Single event - Available owners:', availableOwners);
       const randomOwnerGuid = availableOwners.length > 0 
         ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
         : null;
+      console.log('Single event - Selected random owner GUID:', randomOwnerGuid);
         
       const newEvent = {
         description: createFormData.description || "New Quality Process",
