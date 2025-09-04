@@ -396,6 +396,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     const stepName = attr.stepName?.toLowerCase() || '';
     const templateName = allTemplatesData?.results?.find((t: any) => t.guid === bulkCreationConfig.selectedTemplate)?.name?.toLowerCase() || '';
     
+    // Debug logging for field name detection
+    console.log('Flyout - Generating value for field:', attr.name, 'lowercase:', fieldName);
+    
     // Handle dropdown fields first
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
       if (attr.possibleValues && attr.possibleValues.length > 0) {
@@ -647,8 +650,11 @@ PROCESS IMPROVEMENT REQUIREMENTS:
         return causes[Math.floor(Math.random() * causes.length)];
       }
       
-      // 5 Whys Analysis fields
-      if (fieldName.includes('5 whys') || fieldName.includes('5whys') || fieldName.includes('five whys')) {
+      // 5 Whys Analysis fields - flexible pattern matching
+      const isFiveWhysField = fieldName.includes('5 why') || fieldName.includes('5why') || 
+                              fieldName.includes('five why') || fieldName.includes('fivewy') ||
+                              fieldName.includes('whys') && (fieldName.includes('5') || fieldName.includes('five'));
+      if (isFiveWhysField) {
         const fiveWhysAnalyses = [
           `5 Whys Root Cause Analysis:
 
