@@ -60,7 +60,7 @@
         "label": "Supplier",
         "icon": "FcBusinessman",
         "selectedPage": "arenalist",
-        "arenaEndPoint": "suppliers",
+        "arenaEndPoint": "suppliers?limit=400",
         "arenaListName": "name",
         "arenaListNumber": "guid",
         "outputPage":"FormOutputDefault"

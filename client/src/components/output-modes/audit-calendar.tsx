@@ -136,7 +136,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Fetch suppliers from Arena API - always available for flyout
   const { data: suppliersData, isLoading: suppliersLoading } = useQuery({
     queryKey: ['/api/arena/suppliers'],
-    queryFn: () => arenaGet('suppliers'),
+    queryFn: () => arenaGet('suppliers?limit=400'),
     staleTime: 10 * 60 * 1000, // 10 minutes
     enabled: true, // Always fetch for flyout dropdown
   });
