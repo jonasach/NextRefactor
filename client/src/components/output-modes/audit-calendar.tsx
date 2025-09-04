@@ -1137,39 +1137,45 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           }
         }
         
-        // Update Step 1 attributes if any are configured
-        if (createdEvent?.guid && createdEvent.currentStep?.guid) {
-          const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
-            .filter(([_, config]) => config.value?.trim() !== '' || config.random)
-            .map(([attrGuid, config]) => {
-              // Find the attribute definition to get all required fields
-              const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
-              if (!attribute) return null;
-              
-              // Use random value if checkbox is checked (default), otherwise use the entered value
-              const value = (config.random ?? true) ? 
-                generateRandomStepValue(attribute) : 
-                config.value;
-              
-              return {
-                apiName: attribute.apiName,
-                fieldType: attribute.fieldType,
-                guid: attribute.guid,
-                name: attribute.name,
-                value: value || ''
-              };
-            })
-            .filter(Boolean);
-          
-          if (stepAttributesToUpdate.length > 0) {
-            try {
-              const updatePayload = {
-                attributes: stepAttributesToUpdate
-              };
-              
-              await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, updatePayload);
-            } catch (error) {
-              console.error(`Failed to update Step 1 attributes for event ${event.name}:`, error);
+        // Update all step attributes if any are configured
+        console.log(`Flyout - Checking all step attributes for event ${event.name}:`);
+        console.log(`Flyout - Created event GUID:`, createdEvent?.guid);
+        console.log(`Flyout - Template steps (length: ${allSteps.length}):`, allSteps);
+        console.log(`Flyout - Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
+        console.log(`Flyout - All step attributes (length: ${allStepAttributes.length}):`, allStepAttributes);
+        
+        if (createdEvent?.guid && allSteps.length > 0) {
+          // Group attributes by step and update each step separately
+          for (const step of allSteps) {
+            if (!step.guid || !step.attributes || step.attributes.length === 0) continue;
+            
+            // Find attributes for this specific step
+            const stepSpecificAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
+              .filter(([attrGuid, config]) => {
+                const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
+                return attribute && attribute.stepGuid === step.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
+              })
+              .reduce((acc, [attrGuid, config]) => {
+                const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
+                if (!attribute) return acc;
+                
+                // Use random value if checkbox is checked (default), otherwise use the entered value
+                const value = (config.random ?? true) ? 
+                  generateRandomStepValue(attribute) : 
+                  config.value;
+                
+                acc[attribute.apiName] = value;
+                return acc;
+              }, {} as Record<string, string>);
+            
+            if (Object.keys(stepSpecificAttributesToUpdate).length > 0) {
+              try {
+                console.log(`Flyout - Updating step ${step.name} attributes for event ${event.name}:`, stepSpecificAttributesToUpdate);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${step.guid}`, stepSpecificAttributesToUpdate);
+                console.log(`Flyout - Successfully updated step ${step.name} attributes for event ${event.name}`);
+              } catch (error) {
+                console.log(`Flyout - Failed to update step ${step.name} attributes for event ${event.name}:`, error);
+              }
             }
           }
         }
