@@ -149,11 +149,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: true, // Always fetch templates for the dropdown
   });
   
-  // Transform suppliers data and set default selection
-  const suppliers: Supplier[] = suppliersData?.results?.map((supplier: any) => ({
+  // Transform suppliers data, alphabetize, and set default selection
+  const suppliers: Supplier[] = (suppliersData?.results?.map((supplier: any) => ({
     name: supplier.name,
     guid: supplier.guid
-  })) || [];
+  })) || []).sort((a, b) => a.name.localeCompare(b.name));
   
   // Set default supplier when suppliers load
   useEffect(() => {
