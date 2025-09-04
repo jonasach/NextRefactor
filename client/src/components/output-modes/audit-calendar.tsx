@@ -256,15 +256,14 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     enabled: true, // Always fetch for flyout dropdown
   });
 
-  // Fetch Step 1 attributes from selected template
+  // Fetch all step attributes from selected template
   const { data: templateStepData } = useQuery({
-    queryKey: ['/api/arena/template-step-attributes', bulkCreationConfig.selectedTemplate],
+    queryKey: ['/api/arena/template-all-step-attributes', bulkCreationConfig.selectedTemplate],
     queryFn: async () => {
       if (!bulkCreationConfig.selectedTemplate) return null;
       const templateData = await arenaGet(`settings/qualityprocesses/templates/${bulkCreationConfig.selectedTemplate}`);
-      // Get Step 1 (first step) attributes
-      const firstStep = templateData?.steps?.[0];
-      return firstStep?.attributes || [];
+      // Get all steps with their attributes
+      return templateData?.steps || [];
     },
     staleTime: 10 * 60 * 1000, // 10 minutes
     enabled: !!bulkCreationConfig.selectedTemplate,
@@ -290,8 +289,18 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Get array of available item categories
   const availableCategories = itemCategoriesData?.results || [];
   
-  // Get Step 1 attributes
-  const stepAttributes = templateStepData || [];
+  // Get all steps with attributes
+  const allSteps = templateStepData || [];
+  
+  // Flatten all attributes from all steps for easier access
+  const allStepAttributes = allSteps.flatMap((step: any, stepIndex: number) => 
+    (step.attributes || []).map((attr: any) => ({
+      ...attr,
+      stepName: step.name,
+      stepIndex: stepIndex + 1,
+      stepGuid: step.guid
+    }))
+  );
   
   // Context-aware sample data generation based on product/company type
   const getContextualSampleTexts = (productType: string): string[] => {
@@ -1120,7 +1129,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             .filter(([_, config]) => config.value?.trim() !== '' || config.random)
             .map(([attrGuid, config]) => {
               // Find the attribute definition to get all required fields
-              const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
+              const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
               if (!attribute) return null;
               
               // Use random value if checkbox is checked, otherwise use the entered value
@@ -1477,7 +1486,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
             .reduce((acc, [attrGuid, config]) => {
               // Use random value if checkbox is checked, otherwise use the entered value
               if (config.random) {
-                const attribute = stepAttributes.find((attr: any) => attr.guid === attrGuid);
+                const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
                 acc[attrGuid] = generateRandomStepValue(attribute);
               } else {
                 acc[attrGuid] = config.value;
@@ -3396,90 +3405,106 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 </CollapsibleContent>
               </Collapsible>
 
-              {/* Step Attributes Section - Collapsible and at the bottom */}
-              {stepAttributes.length > 0 && (
+              {/* Step Attributes Section - All Steps, Collapsible and at the bottom */}
+              {allSteps.length > 0 && (
                 <Collapsible open={stepAttributesSectionOpen} onOpenChange={setStepAttributesSectionOpen}>
                   <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-gray-50 dark:bg-gray-800 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Step 1 Attributes</span>
+                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      All Step Attributes ({allStepAttributes.length} total)
+                    </span>
                     {stepAttributesSectionOpen ? (
                       <ChevronUp className="h-4 w-4 text-gray-500" />
                     ) : (
                       <ChevronDown className="h-4 w-4 text-gray-500" />
                     )}
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-4 pt-4">
-                    {stepAttributes.map((attr: any) => (
-                      <div key={attr.guid}>
-                        <div className="flex items-center justify-between mb-2">
-                          <Label className="text-xs font-medium text-gray-600">{attr.name}</Label>
-                          {attr.fieldType !== 'BOOLEAN' && (
-                            <div className="flex items-center space-x-2">
-                              <Checkbox
-                                id={`random-${attr.guid}`}
-                                checked={bulkCreationConfig.stepAttributeValues[attr.guid]?.random || false}
-                                onCheckedChange={(checked) => 
-                                  setBulkCreationConfig(prev => ({
-                                    ...prev,
-                                    stepAttributeValues: {
-                                      ...prev.stepAttributeValues,
-                                      [attr.guid]: {
-                                        ...prev.stepAttributeValues[attr.guid],
-                                        random: !!checked
-                                      }
-                                    }
-                                  }))
-                                }
-                              />
-                              <Label htmlFor={`random-${attr.guid}`} className="text-xs text-gray-500">Random</Label>
-                            </div>
-                          )}
+                  <CollapsibleContent className="space-y-6 pt-4">
+                    {allSteps.map((step: any, stepIndex: number) => (
+                      step.attributes && step.attributes.length > 0 && (
+                        <div key={step.guid} className="border border-gray-200 dark:border-gray-600 rounded-lg p-4">
+                          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3 flex items-center gap-2">
+                            <span className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-2 py-1 rounded text-xs">
+                              Step {stepIndex + 1}
+                            </span>
+                            {step.name}
+                          </h4>
+                          <div className="space-y-4">
+                            {step.attributes.map((attr: any) => (
+                              <div key={attr.guid}>
+                                <div className="flex items-center justify-between mb-2">
+                                  <Label className="text-xs font-medium text-gray-600 dark:text-gray-400">{attr.name}</Label>
+                                  {attr.fieldType !== 'BOOLEAN' && (
+                                    <div className="flex items-center space-x-2">
+                                      <Checkbox
+                                        id={`random-${attr.guid}`}
+                                        checked={bulkCreationConfig.stepAttributeValues[attr.guid]?.random || false}
+                                        onCheckedChange={(checked) => 
+                                          setBulkCreationConfig(prev => ({
+                                            ...prev,
+                                            stepAttributeValues: {
+                                              ...prev.stepAttributeValues,
+                                              [attr.guid]: {
+                                                ...prev.stepAttributeValues[attr.guid],
+                                                random: !!checked
+                                              }
+                                            }
+                                          }))
+                                        }
+                                      />
+                                      <Label htmlFor={`random-${attr.guid}`} className="text-xs text-gray-500">Random</Label>
+                                    </div>
+                                  )}
+                                </div>
+                                
+                                {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
+                                  <Select 
+                                    value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''} 
+                                    onValueChange={(value) => setBulkCreationConfig(prev => ({ 
+                                      ...prev, 
+                                      stepAttributeValues: { 
+                                        ...prev.stepAttributeValues, 
+                                        [attr.guid]: { 
+                                          ...prev.stepAttributeValues[attr.guid],
+                                          value, 
+                                          random: false 
+                                        } 
+                                      } 
+                                    }))}
+                                  >
+                                    <SelectTrigger className="w-full">
+                                      <SelectValue placeholder={`Select ${attr.name.toLowerCase()}`} />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {attr.possibleValues?.map((option: string) => (
+                                        <SelectItem key={option} value={option}>
+                                          {option}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                ) : (
+                                  <Input
+                                    placeholder={`Enter ${attr.name.toLowerCase()}`}
+                                    value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''}
+                                    onChange={(e) => setBulkCreationConfig(prev => ({ 
+                                      ...prev, 
+                                      stepAttributeValues: { 
+                                        ...prev.stepAttributeValues, 
+                                        [attr.guid]: { 
+                                          ...prev.stepAttributeValues[attr.guid],
+                                          value: e.target.value, 
+                                          random: false 
+                                        } 
+                                      } 
+                                    }))}
+                                    className="text-sm"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        
-                        {attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN' ? (
-                          <Select 
-                            value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''} 
-                            onValueChange={(value) => setBulkCreationConfig(prev => ({ 
-                              ...prev, 
-                              stepAttributeValues: { 
-                                ...prev.stepAttributeValues, 
-                                [attr.guid]: { 
-                                  ...prev.stepAttributeValues[attr.guid],
-                                  value, 
-                                  random: false 
-                                } 
-                              } 
-                            }))}
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder={`Select ${attr.name.toLowerCase()}`} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {attr.possibleValues?.map((option: string) => (
-                                <SelectItem key={option} value={option}>
-                                  {option}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <Input
-                            placeholder={`Enter ${attr.name.toLowerCase()}`}
-                            value={bulkCreationConfig.stepAttributeValues[attr.guid]?.value || ''}
-                            onChange={(e) => setBulkCreationConfig(prev => ({ 
-                              ...prev, 
-                              stepAttributeValues: { 
-                                ...prev.stepAttributeValues, 
-                                [attr.guid]: { 
-                                  ...prev.stepAttributeValues[attr.guid],
-                                  value: e.target.value, 
-                                  random: false 
-                                } 
-                              } 
-                            }))}
-                            className="text-sm"
-                          />
-                        )}
-                      </div>
+                      )
                     ))}
                   </CollapsibleContent>
                 </Collapsible>
