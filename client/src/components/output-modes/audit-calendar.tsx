@@ -245,7 +245,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     queryKey: ['/api/arena/users'],
     queryFn: () => arenaGet('settings/users'),
     staleTime: 10 * 60 * 1000, // 10 minutes
-    enabled: !!templateGuid, // Only fetch when Event Calendar is selected
+    enabled: true, // Always fetch users since owner is required
   });
 
   // Fetch item categories for bulk creation dropdown
@@ -1014,21 +1014,20 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
       
       // Create each event
       for (const event of events) {
-        // Randomly select an owner from available users, skip if no users loaded
+        // Randomly select an owner from available users, required field
         console.log('Bulk simple - Available owners:', availableOwners);
-        const randomOwnerGuid = availableOwners.length > 0 
-          ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-          : null;
+        if (availableOwners.length === 0) {
+          throw new Error('No users available - owner is required for quality processes');
+        }
+        const randomOwnerGuid = availableOwners[Math.floor(Math.random() * availableOwners.length)];
         console.log('Bulk simple - Selected random owner GUID:', randomOwnerGuid);
           
         const newEvent = {
           description: event.description,
           name: event.name,
-          ...(randomOwnerGuid && {
-            owner: {
-              guid: randomOwnerGuid
-            }
-          }),
+          owner: {
+            guid: randomOwnerGuid
+          },
           template: {
             guid: bulkCreationConfig.selectedTemplate,
             numberFormat: selectedTemplate?.numberFormats?.[0] ? {
@@ -1345,11 +1344,12 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
     try {
       for (const event of events) {
-        // Randomly select an owner from available users, skip if no users loaded
+        // Randomly select an owner from available users, required field
         console.log('Available owners:', availableOwners);
-        const randomOwnerGuid = availableOwners.length > 0 
-          ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-          : null;
+        if (availableOwners.length === 0) {
+          throw new Error('No users available - owner is required for quality processes');
+        }
+        const randomOwnerGuid = availableOwners[Math.floor(Math.random() * availableOwners.length)];
         console.log('Selected random owner GUID:', randomOwnerGuid);
           
         // Randomly select an item first so we can reference it in the description
@@ -1382,11 +1382,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         const newEvent = {
           description: itemDescription,
           name: event.name,
-          ...(randomOwnerGuid && {
-            owner: {
-              guid: randomOwnerGuid
-            }
-          }),
+          owner: {
+            guid: randomOwnerGuid
+          },
           template: {
             guid: templateGuid,
             numberFormat: templateData?.numberFormats?.[0] ? {
@@ -1556,21 +1554,21 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
 
     try {
-      // Randomly select an owner from available users, skip if no users loaded
+      // Randomly select an owner from available users, required field
       console.log('Single event - Available owners:', availableOwners);
-      const randomOwnerGuid = availableOwners.length > 0 
-        ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-        : null;
+      if (availableOwners.length === 0) {
+        alert('No users available - owner is required for quality processes. Please ensure users are loaded.');
+        return;
+      }
+      const randomOwnerGuid = availableOwners[Math.floor(Math.random() * availableOwners.length)];
       console.log('Single event - Selected random owner GUID:', randomOwnerGuid);
         
       const newEvent = {
         description: createFormData.description || "New Quality Process",
         name: createFormData.name,
-        ...(randomOwnerGuid && {
-          owner: {
-            guid: randomOwnerGuid // Randomly assigned user from workspace
-          }
-        }),
+        owner: {
+          guid: randomOwnerGuid // Randomly assigned user from workspace
+        },
         template: {
           guid: templateGuid,
           numberFormat: templateData?.numberFormats?.[0] ? {
