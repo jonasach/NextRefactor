@@ -1173,7 +1173,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         if (createdEvent?.guid && createdEvent.currentStep?.guid && allSteps.length > 0) {
           console.log(`Flyout - Looking for current step with GUID: ${createdEvent.currentStep.guid}`);
           // Only update the current step - Arena may not allow updating future steps
-          const currentStep = allSteps.find(step => step.guid === createdEvent.currentStep.guid);
+          const currentStep = allSteps.find(step => step.name === createdEvent.currentStep.name);
           console.log(`Flyout - Found current step:`, currentStep);
           
           if (currentStep && currentStep.attributes && currentStep.attributes.length > 0) {
@@ -1210,7 +1210,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   attributes: stepSpecificAttributesToUpdate
                 };
                 console.log(`Flyout - Updating current step ${currentStep.name} attributes for event ${event.name}:`, updatePayload);
-                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentStep.guid}`, updatePayload);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, updatePayload);
                 console.log(`Flyout - Successfully updated current step ${currentStep.name} attributes for event ${event.name}`);
               } catch (error) {
                 console.log(`Flyout - Failed to update current step ${currentStep.name} attributes for event ${event.name}:`, error);
