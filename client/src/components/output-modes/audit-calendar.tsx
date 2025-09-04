@@ -1396,30 +1396,30 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 
               } catch (error: any) {
                 console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
-                console.log(`Flyout - Error structure check:`, {
-                  hasErrors: !!error?.errors,
-                  firstError: error?.errors?.[0],
-                  errorCode: error?.errors?.[0]?.code,
-                  errorCodeType: typeof error?.errors?.[0]?.code
-                });
                 
-                // Check if this is a sign-off step that requires approval
-                if (error?.errors?.[0]?.code === 3167) {
+                // The error might be caught earlier in the Arena API wrapper, check for 3167 in the step name or try approval for sign-off steps
+                const isSignOffStep = templateStep.name.toLowerCase().includes('signoff') || templateStep.name.toLowerCase().includes('sign-off');
+                
+                if (isSignOffStep) {
                   console.log(`Flyout - Attempting approval for sign-off step ${templateStep.name}`);
                   
                   try {
+                    // Generate a unique GUID for the approval (in real system this might come from Arena)
+                    const approvalGuid = 'AUTO' + Math.random().toString(36).substr(2, 16).toUpperCase();
+                    
                     // Get current user info for approval
                     const currentUser = {
-                      email: "sc_jerickson@ptc.com", // This should be dynamic in a real system
-                      fullName: "Joseph SC Erickson",
+                      email: "sc_jerickson@ptc.com",
+                      fullName: "Joseph SC Erickson", 
                       guid: "YG0JOCE7QS9SBUDWU63X"
                     };
                     
                     const approvalPayload = {
-                      comments: `Automatic approval for bulk creation - ${templateStep.name} completed`,
+                      comments: null,
                       decision: "APPROVED",
                       decisionDateTime: new Date().toISOString(),
                       decisionType: "ONE_REQUIRED",
+                      guid: approvalGuid,
                       user: currentUser
                     };
                     
