@@ -1639,11 +1639,9 @@ Quality management system assessment confirms process control requirements compl
                         console.log(`Flyout - Processing approver ${i + 1}/${approversResponse.results.length}:`, approverDecision);
                         
                         // Submit approval using the specific approver's decision GUID
-                        // Try to simulate manual approval by adding more fields
                         const approvalPayload = {
                           decision: "APPROVED",
-                          comments: "Approved automatically by bulk creation process",
-                          decisionDateTime: new Date().toISOString()
+                          comments: "Approved automatically by bulk creation process"
                         };
                         
                         console.log(`Flyout - Submitting approval for approver ${i + 1}:`);
@@ -1680,7 +1678,7 @@ Quality management system assessment confirms process control requirements compl
                         
                         // Get all the step GUIDs from the template for the remaining steps
                         const remainingSteps = allSteps.slice(stepIndex + 1); // Get steps after current approval step
-                        console.log(`Flyout - Attempting to force complete ${remainingSteps.length} remaining steps:`, remainingSteps.map(s => s.name));
+                        console.log(`Flyout - Attempting to force complete ${remainingSteps.length} remaining steps:`, remainingSteps.map((s: any) => s.name));
                         
                         for (const remainingStep of remainingSteps) {
                           try {
