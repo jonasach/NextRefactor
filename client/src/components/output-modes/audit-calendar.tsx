@@ -1672,66 +1672,6 @@ Quality management system assessment confirms process control requirements compl
                         currentEventStepGuid = updatedProcessResponse.currentStep.guid;
                         currentEventStepName = updatedProcessResponse.currentStep.name;
                         console.log(`Flyout - Step automatically advanced to: ${currentEventStepName} (${currentEventStepGuid})`);
-                      } else {
-                        console.log(`Flyout - Step still did not advance after approval and wait time.`);
-                        console.log(`Flyout - TEMP FIX: Try complete then open for first step after approval`);
-                        
-                        // First, get the actual event step GUIDs from the created event
-                        console.log(`Flyout - Getting actual step GUIDs from created event`);
-                        const eventStepsResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}/steps`);
-                        console.log(`Flyout - Event steps response:`, eventStepsResponse);
-                        
-                        if (eventStepsResponse && eventStepsResponse.results) {
-                          // Get only the FIRST step after approval (Root Cause Analysis)
-                          const nextTemplateStep = allSteps[stepIndex + 1];
-                          
-                          if (nextTemplateStep) {
-                            console.log(`Flyout - Next template step after approval: ${nextTemplateStep.name}`);
-                            
-                            // Find the actual event step that matches this template step by name
-                            const eventStep = eventStepsResponse.results.find((s: any) => s.name === nextTemplateStep.name);
-                            
-                            if (eventStep) {
-                              try {
-                                console.log(`Flyout - Step 1: COMPLETE ${nextTemplateStep.name} with event GUID: ${eventStep.guid}`);
-                                
-                                // Step 1: Complete the step
-                                const completePayload = {
-                                  qualityProcess: {
-                                    guid: createdEvent.guid,
-                                    step: {
-                                      guid: eventStep.guid
-                                    }
-                                  },
-                                  complete: true,
-                                  comment: `Step ${nextTemplateStep.name} completed to advance workflow.`
-                                };
-                                
-                                const completeResponse = await arenaPost('qualityprocesses/statuschanges', completePayload);
-                                console.log(`Flyout - Complete result for ${nextTemplateStep.name}:`, completeResponse);
-                                
-                                // Small delay to let Arena process the completion
-                                await new Promise(resolve => setTimeout(resolve, 500));
-                                
-                                // Check where the workflow lands after just completing this step
-                                const checkProcessResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}`);
-                                console.log(`Flyout - Process state after complete only:`, checkProcessResponse);
-                                
-                              } catch (completeOpenError) {
-                                console.log(`Flyout - Complete+Open failed for ${nextTemplateStep.name}:`, completeOpenError);
-                              }
-                            } else {
-                              console.log(`Flyout - Could not find event step for template step: ${nextTemplateStep.name}`);
-                            }
-                          } else {
-                            console.log(`Flyout - No next step found after approval`);
-                          }
-                        } else {
-                          console.log(`Flyout - Could not get event steps for complete+open`);
-                        }
-                        
-                        console.log(`Flyout - Finished attempting to force complete all remaining steps`);
-                        break; // Exit the main step processing loop since we tried to complete everything
                       }
                       
                     } else {
