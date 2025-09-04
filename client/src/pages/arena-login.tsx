@@ -28,7 +28,7 @@ export default function ArenaLogin() {
 
     try {
       await arenaLogin(formData);
-      setLocation('/');
+      setLocation('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {

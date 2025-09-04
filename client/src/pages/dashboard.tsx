@@ -30,13 +30,23 @@ export default function Dashboard() {
   } = useArena();
 
   useEffect(() => {
+    // Always require fresh login - check both localStorage and Arena session
     const storedUser = localStorage.getItem("user");
-    if (!storedUser) {
-      setLocation("/arena-login");
+    if (!storedUser || !arenaSessionId) {
+      // Clear any stale data and redirect to login
+      localStorage.removeItem("user");
+      setLocation("/");
       return;
     }
-    setUser(JSON.parse(storedUser));
-  }, [setLocation]);
+    
+    try {
+      setUser(JSON.parse(storedUser));
+    } catch {
+      // Invalid stored data, force fresh login
+      localStorage.removeItem("user");
+      setLocation("/");
+    }
+  }, [setLocation, arenaSessionId]);
 
   // Auto-hide navigation on mobile/tablet for better UX
   useEffect(() => {

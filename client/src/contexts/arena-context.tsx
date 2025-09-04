@@ -41,19 +41,8 @@ interface ArenaProviderProps {
 export function ArenaProvider({ children }: ArenaProviderProps) {
   const queryClient = useQueryClient();
   
-  // Arena state - initialize from localStorage if available
-  const [arenaSessionId, setArenaSessionId] = useState<string | null>(() => {
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      try {
-        const user = JSON.parse(storedUser);
-        return user.arenaSessionId || null;
-      } catch {
-        return null;
-      }
-    }
-    return null;
-  });
+  // Arena state - always start with no session, require fresh login
+  const [arenaSessionId, setArenaSessionId] = useState<string | null>(null);
   const [selectedItemWorld, setSelectedItemWorld] = useState<any | null>(null);
   const [selectedGUID, setSelectedGUID] = useState<string | null>(null);
   const [showSettingsNav, setShowSettingsNav] = useState(false);

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
 import { AuditCalendar } from '@/components/output-modes/audit-calendar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,10 +8,22 @@ import { useQuery } from '@tanstack/react-query';
 import { useArena } from '@/contexts/arena-context';
 
 export function MobileCalendar() {
+  const [, setLocation] = useLocation();
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
   const [isInstallPromptVisible, setIsInstallPromptVisible] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const { arenaGet } = useArena();
+  const { arenaGet, arenaSessionId } = useArena();
+  
+  // Always require authentication for mobile app
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser || !arenaSessionId) {
+      // Clear any stale data and redirect to login
+      localStorage.removeItem("user");
+      setLocation("/");
+      return;
+    }
+  }, [setLocation, arenaSessionId]);
 
   // Fetch quality process templates
   const { data: templatesData, isLoading: templatesLoading } = useQuery({
