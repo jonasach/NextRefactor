@@ -647,6 +647,88 @@ PROCESS IMPROVEMENT REQUIREMENTS:
         return causes[Math.floor(Math.random() * causes.length)];
       }
       
+      // 5 Whys Analysis fields
+      if (fieldName.includes('5 whys') || fieldName.includes('5whys') || fieldName.includes('five whys')) {
+        const fiveWhysAnalyses = [
+          `5 Whys Root Cause Analysis:
+
+1. Why did the component fail?
+   - The component failed due to dimensional variation exceeding specification limits.
+
+2. Why did the dimensional variation occur?
+   - The machining process was not maintaining consistent tolerances during production.
+
+3. Why was the machining process inconsistent?
+   - The CNC machine cutting tools were worn beyond replacement intervals.
+
+4. Why were the cutting tools not replaced on schedule?
+   - The preventive maintenance schedule was not being followed properly.
+
+5. Why was the maintenance schedule not followed?
+   - The maintenance tracking system was outdated and operators were not properly trained on the new requirements.
+
+Root Cause: Inadequate maintenance management system and insufficient operator training on preventive maintenance procedures.`,
+
+          `5 Whys Root Cause Analysis:
+
+1. Why was the product rejected during quality inspection?
+   - Surface finish quality did not meet customer specifications.
+
+2. Why did the surface finish not meet specifications?
+   - The anodizing process parameters were not within control limits.
+
+3. Why were the anodizing parameters out of control?
+   - The bath chemistry was contaminated with excessive iron content.
+
+4. Why was the bath chemistry contaminated?
+   - The filtration system maintenance was overdue and not functioning properly.
+
+5. Why was the filtration maintenance overdue?
+   - The maintenance schedule was not properly communicated to the operations team, and there was no automated reminder system.
+
+Root Cause: Lack of systematic maintenance communication and automated tracking system for critical process equipment.`,
+
+          `5 Whys Root Cause Analysis:
+
+1. Why did the customer complaint occur?
+   - The delivered products had electrical performance issues in field operation.
+
+2. Why did the electrical performance issues occur?
+   - Solder joint reliability was compromised in the circuit board assemblies.
+
+3. Why was solder joint reliability compromised?
+   - The reflow temperature profile was not optimized for the lead-free solder alloy being used.
+
+4. Why was the temperature profile not optimized?
+   - The process engineering team was not aware of the solder alloy change from the supplier.
+
+5. Why was the engineering team not aware of the supplier change?
+   - The supplier change notification process does not include automatic engineering review for material composition changes.
+
+Root Cause: Inadequate supplier change management process lacking engineering review requirements for material specification changes.`,
+
+          `5 Whys Root Cause Analysis:
+
+1. Why was production delayed?
+   - Quality hold was placed on finished goods due to non-conforming test results.
+
+2. Why did the test results show non-conformance?
+   - The measurement equipment was providing inconsistent readings.
+
+3. Why was the measurement equipment providing inconsistent readings?
+   - The calibration of the measurement system had drifted over time.
+
+4. Why had the calibration drifted?
+   - The calibration interval was extended without proper validation study.
+
+5. Why was the calibration interval extended without validation?
+   - Cost reduction initiatives reduced calibration frequency without engineering assessment of the impact on measurement uncertainty.
+
+Root Cause: Inadequate change management process for cost reduction initiatives affecting quality-critical processes.`
+        ];
+        return fiveWhysAnalyses[Math.floor(Math.random() * fiveWhysAnalyses.length)];
+      }
+      
       // Containment action fields
       if (fieldName.includes('containment') || fieldName.includes('immediate')) {
         const actions = [
