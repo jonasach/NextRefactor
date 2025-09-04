@@ -111,7 +111,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     // Type-ahead search states
     supplierSearchTerm: '',
     // Step attribute values
-    stepAttributeValues: {} as Record<string, { value: string; random: boolean }>
+    stepAttributeValues: {} as Record<string, { value: string; random: boolean }>,
+    // Product/Company context for smart sample data
+    productCompanyType: ''
   });
   
   // Supplier selection state
@@ -288,7 +290,71 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
   // Get Step 1 attributes
   const stepAttributes = templateStepData || [];
   
-  // Random value generation function (similar to bulk item creation)
+  // Context-aware sample data generation based on product/company type
+  const getContextualSampleTexts = (productType: string): string[] => {
+    const type = productType.toLowerCase();
+    
+    if (type.includes('electronic') || type.includes('circuit') || type.includes('semiconductor')) {
+      return [
+        'PCB solder joint inspection completed',
+        'Component placement verification passed',
+        'Electrical test protocols verified',
+        'EMC compliance documentation reviewed',
+        'IC packaging quality assessed'
+      ];
+    } else if (type.includes('medical') || type.includes('pharmaceutical') || type.includes('healthcare')) {
+      return [
+        'FDA compliance documentation verified',
+        'Biocompatibility testing completed',
+        'Sterility validation protocols reviewed',
+        'Clinical trial data assessment finished',
+        'ISO 13485 audit requirements met'
+      ];
+    } else if (type.includes('automotive') || type.includes('vehicle') || type.includes('car')) {
+      return [
+        'IATF 16949 compliance verified',
+        'Crash test safety validation completed',
+        'Emissions testing protocols reviewed',
+        'Supply chain traceability confirmed',
+        'Automotive APQP milestone achieved'
+      ];
+    } else if (type.includes('aerospace') || type.includes('aviation') || type.includes('aircraft')) {
+      return [
+        'AS9100 quality standards verified',
+        'Flight safety critical analysis completed',
+        'FAA certification documentation reviewed',
+        'Material traceability requirements met',
+        'Aerospace PPAP approval obtained'
+      ];
+    } else if (type.includes('food') || type.includes('beverage') || type.includes('nutrition')) {
+      return [
+        'HACCP compliance verification completed',
+        'FDA food safety inspection passed',
+        'Nutritional labeling accuracy confirmed',
+        'Allergen control procedures validated',
+        'Shelf life testing protocols reviewed'
+      ];
+    } else if (type.includes('chemical') || type.includes('pharmaceutical') || type.includes('cosmetic')) {
+      return [
+        'Chemical safety data sheet updated',
+        'Batch purity analysis completed',
+        'Regulatory compliance documentation verified',
+        'Toxicology assessment protocols reviewed',
+        'Environmental impact study finished'
+      ];
+    } else {
+      // Default generic quality texts
+      return [
+        'Quality assessment completed',
+        'Standard compliance verified',
+        'Process validation successful',
+        'Documentation reviewed',
+        'Inspection results documented'
+      ];
+    }
+  };
+
+  // Random value generation function with context awareness
   const generateRandomStepValue = (attr: any): string => {
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
       if (attr.possibleValues && attr.possibleValues.length > 0) {
@@ -296,14 +362,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         return attr.possibleValues[randomIndex];
       }
     } else if (attr.fieldType === 'SINGLE_LINE_TEXT' || attr.fieldType === 'MULTI_LINE_TEXT') {
-      const sampleTexts = [
-        'Quality assessment completed',
-        'Standard compliance verified',
-        'Process validation successful',
-        'Documentation reviewed',
-        'Inspection results documented'
-      ];
-      return sampleTexts[Math.floor(Math.random() * sampleTexts.length)];
+      const contextualTexts = getContextualSampleTexts(bulkCreationConfig.productCompanyType);
+      return contextualTexts[Math.floor(Math.random() * contextualTexts.length)];
     } else if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
       return String(Math.floor(Math.random() * 100) + 1);
     } else if (attr.fieldType === 'BOOLEAN') {
@@ -3077,6 +3137,22 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+
+              {/* Product/Company Type Input */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Product/Company Type
+                </label>
+                <Input
+                  value={bulkCreationConfig.productCompanyType}
+                  onChange={(e) => setBulkCreationConfig(prev => ({ ...prev, productCompanyType: e.target.value }))}
+                  placeholder="e.g., Electronics, Medical Device, Automotive, Aerospace..."
+                  className="w-full"
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  This helps generate relevant sample data for your industry context
+                </p>
               </div>
 
               {/* Affected Items Section */}
