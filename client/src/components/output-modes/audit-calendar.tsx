@@ -1654,22 +1654,47 @@ Quality management system assessment confirms process control requirements compl
                         await new Promise(resolve => setTimeout(resolve, 200));
                       }
                       
-                      // After successful approval, get the current quality process state to see if it advanced
-                      console.log(`Flyout - Getting updated quality process state after approval`);
+                      // After all approvals, check if we need to manually advance the step
+                      console.log(`Flyout - Getting updated quality process state after all approvals`);
                       const updatedProcessResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}`);
                       console.log(`Flyout - Updated process state after approval:`, updatedProcessResponse);
                       
-                      // Update current step info from the updated process state
-                      if (updatedProcessResponse?.currentStep) {
+                      // Check if the step advanced automatically
+                      if (updatedProcessResponse?.currentStep?.guid !== currentEventStepGuid) {
+                        // Step advanced automatically
                         currentEventStepGuid = updatedProcessResponse.currentStep.guid;
                         currentEventStepName = updatedProcessResponse.currentStep.name;
-                        console.log(`Flyout - After approval, current step is now: ${currentEventStepName} (${currentEventStepGuid})`);
-                        
-                        // Continue with the loop - the approval should have advanced to the next step
-                        // We'll process the next step in the next iteration
+                        console.log(`Flyout - Step automatically advanced to: ${currentEventStepName} (${currentEventStepGuid})`);
                       } else {
-                        console.log(`Flyout - No current step found after approval - workflow may be complete`);
-                        break; // Exit if no current step (workflow complete)
+                        // Step didn't advance automatically, let's try to complete it manually
+                        console.log(`Flyout - Step did not advance automatically after approval. Attempting manual completion.`);
+                        
+                        try {
+                          const manualAdvancePayload = {
+                            qualityProcess: {
+                              guid: createdEvent.guid,
+                              step: {
+                                guid: currentEventStepGuid
+                              }
+                            },
+                            complete: true,
+                            comment: `Step ${templateStep.name} manually completed after approval.`
+                          };
+                          
+                          console.log(`Flyout - Attempting manual step completion after approval`);
+                          const manualAdvanceResponse = await arenaPost('qualityprocesses/statuschanges', manualAdvancePayload);
+                          console.log(`Flyout - Manual step completion result:`, manualAdvanceResponse);
+                          
+                          // Update step info from manual advancement
+                          if (manualAdvanceResponse?.qualityProcess?.currentStep) {
+                            currentEventStepGuid = manualAdvanceResponse.qualityProcess.currentStep.guid;
+                            currentEventStepName = manualAdvanceResponse.qualityProcess.currentStep.name;
+                            console.log(`Flyout - After manual completion, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
+                          }
+                        } catch (manualAdvanceError) {
+                          console.log(`Flyout - Manual step completion failed:`, manualAdvanceError);
+                          // Continue anyway - maybe the approval was sufficient
+                        }
                       }
                       
                     } else {
