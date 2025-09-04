@@ -1168,10 +1168,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         console.log(`Flyout - Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
         console.log(`Flyout - All step attributes (length: ${allStepAttributes.length}):`, allStepAttributes);
         
+        console.log(`Flyout - Current step from created event:`, createdEvent.currentStep);
+        
         if (createdEvent?.guid && createdEvent.currentStep?.guid && allSteps.length > 0) {
+          console.log(`Flyout - Looking for current step with GUID: ${createdEvent.currentStep.guid}`);
           // Only update the current step - Arena may not allow updating future steps
           const currentStep = allSteps.find(step => step.guid === createdEvent.currentStep.guid);
+          console.log(`Flyout - Found current step:`, currentStep);
+          
           if (currentStep && currentStep.attributes && currentStep.attributes.length > 0) {
+            console.log(`Flyout - Current step has ${currentStep.attributes.length} attributes`);
             
             // Find attributes for the current step only
             const stepSpecificAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
