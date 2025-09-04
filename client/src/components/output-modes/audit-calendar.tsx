@@ -461,176 +461,131 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           `Problem Description and Initial Assessment:
 
 ISSUE IDENTIFICATION:
-Customer complaint received regarding premature failure of MD1000-series components in field applications. Initial investigation reveals systematic quality control breakdown affecting multiple production batches manufactured between March 2024 and August 2024.
+Customer complaint received regarding premature failure of MD1000-series components in field applications. Investigation reveals quality control breakdown affecting production batches from March-August 2024.
 
 FAILURE MODE ANALYSIS:
-Primary Failure Characteristics:
-- Dimensional variation in critical interface dimensions (±0.005" vs ±0.002" specification)
-- Surface finish degradation exceeding Ra 125μin specification (measured values 180-220μin)
-- Material hardness deviation from HRC 58-62 specification (measured values HRC 52-57)
-- Premature wear patterns indicating inadequate heat treatment process control
+- Dimensional variation (±0.005" vs ±0.002" specification)
+- Surface finish degradation exceeding Ra 125μin specification
+- Material hardness deviation from HRC 58-62 specification
 
-ROOT CAUSE INVESTIGATION FINDINGS:
-Manufacturing Process Issues:
-1. CNC machining centers #3, #7, and #12 showing tool wear beyond replacement intervals
-2. Coolant contamination affecting surface finish quality in grinding operations
-3. Heat treatment furnace temperature calibration drift ±25°F over 6-month period
-4. Inadequate fixture design causing workpiece distortion during high-stress operations
+ROOT CAUSE INVESTIGATION:
+Manufacturing Issues:
+1. CNC machining centers showing tool wear beyond replacement intervals
+2. Coolant contamination affecting surface finish quality
+3. Heat treatment furnace temperature calibration drift ±25°F
+4. Inadequate fixture design causing workpiece distortion
 
 Quality Control Gaps:
-1. Incoming inspection sampling rate reduced from 10% to 2% without engineering approval
-2. Statistical process control charts not updated for revised tolerance specifications
-3. Final inspection checklist missing critical dimensional verification requirements
-4. Operator training records show 40% of personnel certification expired
+1. Incoming inspection sampling reduced from 10% to 2% without approval
+2. SPC charts not updated for revised tolerance specifications
+3. Final inspection checklist missing critical requirements
+4. 40% of personnel certification expired
 
-SUPPLIER IMPACT ASSESSMENT:
-Affected supplier facilities include primary machining contractor (Precision Manufacturing Inc.) and secondary heat treatment provider (Thermal Processing Corp.). Supplier audit findings documented in QA-2024-087 reveal systematic quality management system deficiencies requiring immediate corrective action.
+IMPACT ASSESSMENT:
+Field failure analysis indicates 2,847 potentially affected units shipped to 47 customer locations. Customer satisfaction declined from 4.6/5.0 to 3.2/5.0. Estimated warranty exposure $847,000.
 
-CUSTOMER IMPACT EVALUATION:
-Field failure analysis indicates 2,847 potentially affected units shipped to 47 customer locations across North American region. Customer satisfaction scores declined from 4.6/5.0 to 3.2/5.0 following initial failure reports. Estimated warranty exposure $847,000 with additional service costs $156,000.
+REGULATORY COMPLIANCE:
+FDA quality system regulation compliance review initiated. ISO 13485 certification audit accelerated. Regulatory notification requirements under 21 CFR 820.198 being evaluated.`,
 
-REGULATORY COMPLIANCE CONSIDERATIONS:
-FDA quality system regulation compliance review initiated due to medical device application impact. ISO 13485 certification audit accelerated to verify quality management system effectiveness. Regulatory notification requirements under 21 CFR 820.198 being evaluated for mandatory reporting.`,
-
-          `Comprehensive Defect Analysis Report:
+          `Defect Analysis Report:
 
 DEFECT CHARACTERIZATION:
-Surface finish anomalies identified on anodized aluminum components during final quality inspection. Defective parts exhibit pitting, discoloration, and dimensional inconsistencies affecting both aesthetic appearance and functional performance requirements.
-
-FAILURE INVESTIGATION METHODOLOGY:
-Systematic evaluation approach incorporating:
-- Metallurgical analysis using scanning electron microscopy (SEM)
-- Energy dispersive X-ray spectroscopy (EDS) for elemental composition
-- Surface profilometry measurement for Ra/Rz specifications
-- Cross-sectional examination of anodized layer thickness and uniformity
+Surface finish anomalies identified on anodized aluminum components. Defective parts exhibit pitting, discoloration, and dimensional inconsistencies affecting performance requirements.
 
 LABORATORY FINDINGS:
-Chemical Analysis Results:
-- Anodizing bath contamination detected: Iron content 47ppm (specification <10ppm)
-- Aluminum hydroxide precipitate formation affecting surface quality
+Chemical Analysis:
+- Anodizing bath contamination: Iron content 47ppm (specification <10ppm)
 - pH variance from 1.8-2.2 specification (measured values 2.8-3.4)
 - Temperature control instability ±8°C during anodizing process
 
-Physical Properties Impact:
+Physical Properties:
 - Anodized layer thickness variation 15-45μm (specification 25±5μm)
 - Corrosion resistance reduced by 60% in salt spray testing
-- Adhesion strength decreased from 2000psi to 1200psi specification
-- Surface hardness inconsistency affecting wear resistance performance
+- Adhesion strength decreased from 2000psi to 1200psi
 
-PROCESS CONTROL ASSESSMENT:
-Anodizing Line Investigation:
-1. Filtration system maintenance overdue by 3 months causing bath contamination
-2. Temperature monitoring calibration drift affecting process consistency
+PROCESS CONTROL ISSUES:
+1. Filtration system maintenance overdue by 3 months
+2. Temperature monitoring calibration drift
 3. Voltage regulation malfunction during high-production periods
-4. Inadequate pre-treatment cleaning procedures allowing surface contamination
+4. Inadequate pre-treatment cleaning procedures
 
 Quality Monitoring Deficiencies:
-1. SPC charts not maintained for critical process parameters
+1. SPC charts not maintained for critical parameters
 2. Bath chemistry analysis frequency reduced from daily to weekly
-3. Visual inspection lighting insufficient for defect detection
-4. Operator training inadequate for surface quality assessment
+3. Visual inspection lighting insufficient
+4. Operator training inadequate
 
-SUPPLIER QUALITY EVALUATION:
-Third-party anodizing contractor (Advanced Surface Technologies) audit reveals quality management system gaps including inadequate process documentation, insufficient preventive maintenance programs, and lack of statistical process control implementation.
-
-CORRECTIVE ACTION REQUIREMENTS:
-Immediate containment actions include 100% incoming inspection, supplier production hold, and customer notification protocol. Long-term improvements require anodizing process optimization, enhanced supplier oversight, and comprehensive quality system overhaul.`,
+CORRECTIVE ACTIONS:
+Immediate containment includes 100% inspection, supplier production hold, and customer notification. Long-term improvements require process optimization and enhanced supplier oversight.`,
 
           `Electrical Failure Investigation Summary:
 
 FAILURE MODE DESCRIPTION:
-Intermittent electrical failures detected in circuit board assemblies during environmental stress screening and customer field installations. Failure pattern indicates systematic reliability issues requiring comprehensive root cause analysis and corrective action implementation.
-
-FAILURE ANALYSIS METHODOLOGY:
-Multi-phase investigation approach:
-- Electrical performance testing under various environmental conditions
-- Microsectional analysis of solder joint integrity and intermetallic formation
-- Thermal cycling simulation with real-time resistance monitoring
-- X-ray inspection for internal defect identification and void analysis
+Intermittent electrical failures detected in circuit board assemblies during environmental stress screening and customer field installations. Failure pattern indicates systematic reliability issues requiring root cause analysis.
 
 TECHNICAL FINDINGS:
 Solder Joint Analysis:
 - Brittle intermetallic compound formation exceeding 5μm thickness specification
 - Thermal fatigue cracking in high-stress lead attachment points
-- Void content 12-18% (specification <5%) affecting thermal and electrical conductivity
-- Insufficient wetting angle indicating flux contamination or inadequate pre-heating
+- Void content 12-18% (specification <5%) affecting conductivity
+- Insufficient wetting angle indicating flux contamination
 
-Component Reliability Assessment:
-- Coefficient of thermal expansion mismatch between components and PCB substrate
-- Inadequate component placement accuracy affecting solder joint formation
-- Reflow temperature profile deviating from manufacturer specifications
-- Lead-free solder alloy composition variance affecting mechanical properties
+Component Reliability Issues:
+- Thermal expansion mismatch between components and PCB substrate
+- Inadequate component placement accuracy
+- Reflow temperature profile deviating from specifications
+- Lead-free solder alloy composition variance
 
 PROCESS CONTROL EVALUATION:
-Surface Mount Technology (SMT) Line Analysis:
 1. Reflow oven temperature profile validation overdue by 6 months
-2. Solder paste storage and handling procedures not following manufacturer guidelines
-3. Pick-and-place machine calibration affecting component placement accuracy
-4. Nitrogen atmosphere purity below specification during reflow process
+2. Solder paste storage procedures not following guidelines
+3. Pick-and-place machine calibration issues
+4. Nitrogen atmosphere purity below specification
 
 Quality Control Assessment:
-1. Automated optical inspection (AOI) programming inadequate for critical solder joints
-2. In-circuit testing coverage insufficient for detecting intermittent failures
-3. Environmental stress screening parameters not optimized for failure detection
-4. Statistical sampling plan inadequate for low-defect-rate failure modes
+1. AOI programming inadequate for critical solder joints
+2. In-circuit testing coverage insufficient
+3. Environmental stress screening parameters not optimized
+4. Statistical sampling plan inadequate
 
-ENVIRONMENTAL STRESS ANALYSIS:
-Accelerated life testing reveals failure acceleration factor of 2.5x under high-temperature, high-humidity conditions. Thermal shock testing demonstrates progressive degradation beginning at 200 cycles (specification requires 1000 cycles minimum).
-
-FIELD PERFORMANCE CORRELATION:
-Customer installation environments showing correlation between failure rates and ambient temperature variations exceeding ±10°C daily fluctuation. Geographic analysis indicates higher failure rates in coastal regions with elevated humidity and salt air exposure.
-
-SUPPLIER PARTNERSHIP ASSESSMENT:
-PCB assembly contractor (Electronic Manufacturing Solutions) quality management evaluation reveals process control deficiencies requiring enhanced supplier oversight, revised quality agreements, and mandatory process capability studies.`
+FIELD PERFORMANCE:
+Accelerated life testing reveals 2.5x failure acceleration under high-temperature, high-humidity conditions. Higher failure rates in coastal regions with elevated humidity and salt air exposure.`
         ];
         const generalProblems = [
           `Quality Non-Conformance Investigation:
 
 ISSUE SUMMARY:
-Quality specification deviation identified during final inspection requiring immediate containment and comprehensive corrective action. Non-conforming characteristics affect product performance and customer satisfaction requiring systematic investigation and resolution.
+Quality specification deviation identified during final inspection requiring immediate containment and corrective action. Non-conforming characteristics affect product performance and customer satisfaction.
 
 INSPECTION FINDINGS:
 Critical Dimension Analysis:
-- Dimensional measurements outside specification limits affecting fit and function
-- Surface finish requirements not meeting customer specifications
+- Dimensional measurements outside specification limits
+- Surface finish requirements not meeting specifications
 - Material properties deviation from engineering requirements
 - Assembly tolerances accumulating beyond acceptable limits
 
-Quality Control Process Review:
+Quality Control Process Issues:
 - Inspection procedures inadequate for detecting marginal non-conformances
-- Measurement system analysis revealing gage repeatability and reproducibility issues
-- Inspector training and certification records showing compliance gaps
-- Work instruction accuracy and completeness requiring immediate revision
+- Measurement system analysis revealing gage R&R issues
+- Inspector training and certification gaps
+- Work instruction accuracy requiring revision
 
-CONTAINMENT ACTIONS IMPLEMENTED:
+CONTAINMENT ACTIONS:
 Immediate Response:
 1. Production line shutdown until corrective action completion
-2. All finished goods inventory segregated pending re-inspection
-3. Customer notification initiated for potentially affected shipments
-4. Enhanced inspection protocols activated for all subsequent production
-
-Quality Assurance Enhancement:
-1. 100% inspection implemented for critical characteristics
-2. Additional inspection points established throughout production process
-3. Measurement equipment calibration verification completed
-4. Inspector competency assessment and re-certification initiated
+2. Finished goods inventory segregated pending re-inspection
+3. Customer notification for potentially affected shipments
+4. Enhanced inspection protocols activated
 
 IMPACT ASSESSMENT:
 Production Impact:
-- Manufacturing efficiency reduced 25% due to enhanced inspection requirements
-- Delivery schedule delays affecting 12 customer orders
-- Rework and scrap costs estimated $73,000 for affected inventory
-- Labor productivity impact requiring overtime authorization
-
-Customer Relationship Management:
-- Proactive customer communication preventing complaint escalation
-- Technical support response team mobilized for field assistance
-- Customer satisfaction monitoring increased frequency
-- Service level agreement compliance maintained through expedited corrective action
+- Manufacturing efficiency reduced 25%
+- Delivery delays affecting 12 customer orders
+- Rework and scrap costs estimated $73,000
+- Labor productivity impact requiring overtime
 
 CORRECTIVE ACTION PLANNING:
-Root Cause Analysis:
-- Process capability study initiated for affected manufacturing operations
+- Process capability study initiated
 - Supplier quality assessment scheduled within 30 days
 - Quality management system audit focusing on inspection effectiveness
 - Training needs analysis for all quality personnel
@@ -638,58 +593,42 @@ Root Cause Analysis:
 Long-term Prevention:
 - Statistical process control implementation for critical parameters
 - Preventive maintenance program enhancement
-- Quality planning integration with product development process
-- Continuous improvement culture development through quality awareness training`,
+- Quality planning integration with product development process`,
 
           `Manufacturing Process Deviation Analysis:
 
 PROCESS CONTROL ASSESSMENT:
-Systematic evaluation of manufacturing process parameters reveals significant drift from established control limits affecting product quality and consistency. Statistical process control data indicates increasing variability requiring immediate investigation and corrective action.
+Systematic evaluation of manufacturing process parameters reveals significant drift from established control limits affecting product quality and consistency. SPC data indicates increasing variability requiring immediate investigation.
 
 PARAMETER DEVIATION ANALYSIS:
 Temperature Control Issues:
 - Process temperature variance ±15°C from specification (±5°C maximum allowed)
 - Heating element degradation affecting zone temperature uniformity
-- Thermal sensor calibration drift documented over 3-month period
-- Inadequate temperature control system maintenance contributing to instability
+- Thermal sensor calibration drift over 3-month period
+- Inadequate temperature control system maintenance
 
 Pressure and Flow Rate Monitoring:
 - Hydraulic pressure fluctuation exceeding ±10% specification limits
 - Flow rate inconsistency affecting material distribution uniformity
 - System leakage contributing to pressure instability
-- Inadequate preventive maintenance schedule for hydraulic components
 
 QUALITY IMPACT EVALUATION:
 Product Characteristic Variation:
-- Dimensional tolerance capability index (Cpk) degraded from 1.67 to 0.89
+- Dimensional tolerance Cpk degraded from 1.67 to 0.89
 - Surface finish consistency affected by process parameter instability
 - Material properties variation exceeding specification ranges
-- Assembly fit issues requiring manual adjustment increasing labor costs
+- Assembly fit issues requiring manual adjustment
 
 Customer Quality Metrics:
 - First-pass yield reduction from 97.2% to 91.4% over 6-month period
 - Customer complaint rate increased 340% compared to previous year
-- Return merchandise authorization requests elevated to unacceptable levels
 - Customer audit findings requiring immediate corrective action response
 
 PROCESS IMPROVEMENT REQUIREMENTS:
-Equipment Reliability Enhancement:
-1. Predictive maintenance program implementation for critical equipment
+1. Predictive maintenance program implementation
 2. Real-time process monitoring system installation
 3. Automatic process control system upgrade
-4. Equipment calibration frequency optimization
-
-Operator Training and Competency:
-1. Process parameter awareness training for all production personnel
-2. Statistical process control interpretation skills development
-3. Problem-solving methodology training implementation
-4. Quality consciousness culture development initiative
-
-SUPPLIER INTEGRATION ASSESSMENT:
-Material quality consistency evaluation reveals incoming material specification compliance requiring enhanced supplier quality agreements, increased inspection frequency, and supplier development program implementation.
-
-REGULATORY COMPLIANCE VERIFICATION:
-Quality management system assessment confirms process control requirements compliance while identifying improvement opportunities for enhanced customer satisfaction and regulatory adherence.`
+4. Process parameter awareness training for production personnel`
         ];
         
         const problems = templateName.includes('capa') || templateName.includes('corrective') ? capaProblems : generalProblems;
