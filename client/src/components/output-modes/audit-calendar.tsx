@@ -1132,8 +1132,8 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
               const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
               if (!attribute) return null;
               
-              // Use random value if checkbox is checked, otherwise use the entered value
-              const value = config.random ? 
+              // Use random value if checkbox is checked (default), otherwise use the entered value
+              const value = (config.random ?? true) ? 
                 generateRandomStepValue(attribute) : 
                 config.value;
               
@@ -1474,33 +1474,44 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
           }
         }
         
-        // Update Step 1 attributes if any are configured
-        console.log(`Checking Step 1 attributes for event ${event.name}:`);
+        // Update all step attributes if any are configured
+        console.log(`Checking all step attributes for event ${event.name}:`);
         console.log(`Created event GUID:`, createdEvent?.guid);
-        console.log(`Current step GUID:`, createdEvent?.currentStep?.guid);
+        console.log(`Template steps:`, allSteps);
         console.log(`Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
         
-        if (createdEvent?.guid && createdEvent.currentStep?.guid) {
-          const stepAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
-            .filter(([_, config]) => config.value.trim() !== '' || config.random)
-            .reduce((acc, [attrGuid, config]) => {
-              // Use random value if checkbox is checked, otherwise use the entered value
-              if (config.random) {
+        if (createdEvent?.guid && allSteps.length > 0) {
+          // Group attributes by step and update each step separately
+          for (const step of allSteps) {
+            if (!step.guid || !step.attributes || step.attributes.length === 0) continue;
+            
+            // Find attributes for this specific step
+            const stepSpecificAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
+              .filter(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
-                acc[attrGuid] = generateRandomStepValue(attribute);
-              } else {
-                acc[attrGuid] = config.value;
+                return attribute && attribute.stepGuid === step.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
+              })
+              .reduce((acc, [attrGuid, config]) => {
+                const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
+                if (!attribute) return acc;
+                
+                // Use random value if checkbox is checked (default), otherwise use the entered value
+                const value = (config.random ?? true) ? 
+                  generateRandomStepValue(attribute) : 
+                  config.value;
+                
+                acc[attribute.apiName] = value;
+                return acc;
+              }, {} as Record<string, string>);
+            
+            if (Object.keys(stepSpecificAttributesToUpdate).length > 0) {
+              try {
+                console.log(`Updating step ${step.name} attributes for event ${event.name}:`, stepSpecificAttributesToUpdate);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${step.guid}`, stepSpecificAttributesToUpdate);
+                console.log(`Successfully updated step ${step.name} attributes for event ${event.name}`);
+              } catch (error) {
+                console.log(`Failed to update step ${step.name} attributes for event ${event.name}:`, error);
               }
-              return acc;
-            }, {} as Record<string, string>);
-          
-          if (Object.keys(stepAttributesToUpdate).length > 0) {
-            try {
-              console.log(`Updating Step 1 attributes for sample event ${event.name}:`, stepAttributesToUpdate);
-              await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${createdEvent.currentStep.guid}`, stepAttributesToUpdate);
-              console.log(`Successfully updated Step 1 attributes for sample event ${event.name}`);
-            } catch (error) {
-              console.log(`Failed to update Step 1 attributes for sample event ${event.name}:`, error);
             }
           }
         }
@@ -3437,7 +3448,7 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                                     <div className="flex items-center space-x-2">
                                       <Checkbox
                                         id={`random-${attr.guid}`}
-                                        checked={bulkCreationConfig.stepAttributeValues[attr.guid]?.random || false}
+                                        checked={bulkCreationConfig.stepAttributeValues[attr.guid]?.random ?? true}
                                         onCheckedChange={(checked) => 
                                           setBulkCreationConfig(prev => ({
                                             ...prev,
