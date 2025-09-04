@@ -1496,8 +1496,9 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         // Update all step attributes if any are configured
         console.log(`Checking all step attributes for event ${event.name}:`);
         console.log(`Created event GUID:`, createdEvent?.guid);
-        console.log(`Template steps:`, allSteps);
+        console.log(`Template steps (length: ${allSteps.length}):`, allSteps);
         console.log(`Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
+        console.log(`All step attributes (length: ${allStepAttributes.length}):`, allStepAttributes);
         
         if (createdEvent?.guid && allSteps.length > 0) {
           // Group attributes by step and update each step separately
