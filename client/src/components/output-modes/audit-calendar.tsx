@@ -1647,11 +1647,28 @@ Quality management system assessment confirms process control requirements compl
                       const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}/decisions/${approverDecision.guid}`, approvalPayload);
                       console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
                       
-                      // Update current step info if the approval response contains next step info
-                      if (approvalResponse?.currentStep) {
-                        currentEventStepGuid = approvalResponse.currentStep.guid;
-                        currentEventStepName = approvalResponse.currentStep.name;
-                        console.log(`Flyout - After approval, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
+                      // After successful approval, we need to advance to the next step
+                      // First, advance the step using the standard step advancement API
+                      const advanceAfterApprovalPayload = {
+                        qualityProcess: {
+                          guid: createdEvent.guid,
+                          step: {
+                            guid: currentEventStepGuid
+                          }
+                        },
+                        complete: true,
+                        comment: `Step ${templateStep.name} approved and completed automatically by bulk creation.`
+                      };
+                      
+                      console.log(`Flyout - Advancing step after approval for ${templateStep.name}`);
+                      const advanceAfterApprovalResponse = await arenaPost('qualityprocesses/statuschanges', advanceAfterApprovalPayload);
+                      console.log(`Flyout - Successfully advanced after approval:`, advanceAfterApprovalResponse);
+                      
+                      // Update current step info for next iteration
+                      if (advanceAfterApprovalResponse?.qualityProcess?.currentStep) {
+                        currentEventStepGuid = advanceAfterApprovalResponse.qualityProcess.currentStep.guid;
+                        currentEventStepName = advanceAfterApprovalResponse.qualityProcess.currentStep.name;
+                        console.log(`Flyout - After approval advancement, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
                       } else {
                         // Fallback: use template step order
                         const nextTemplateStep = allSteps[stepIndex + 1];
