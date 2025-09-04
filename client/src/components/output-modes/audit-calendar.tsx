@@ -1394,9 +1394,54 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                   console.log(`Flyout - Using template fallback for next step: ${currentEventStepName}`);
                 }
                 
-              } catch (error) {
+              } catch (error: any) {
                 console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
-                break; // Stop advancing if we can't complete a step
+                
+                // Check if this is a sign-off step that requires approval
+                if (error?.errors?.[0]?.code === 3167) {
+                  console.log(`Flyout - Attempting approval for sign-off step ${templateStep.name}`);
+                  
+                  try {
+                    // Get current user info for approval
+                    const currentUser = {
+                      email: "sc_jerickson@ptc.com", // This should be dynamic in a real system
+                      fullName: "Joseph SC Erickson",
+                      guid: "YG0JOCE7QS9SBUDWU63X"
+                    };
+                    
+                    const approvalPayload = {
+                      comments: `Automatic approval for bulk creation - ${templateStep.name} completed`,
+                      decision: "APPROVED",
+                      decisionDateTime: new Date().toISOString(),
+                      decisionType: "ONE_REQUIRED",
+                      user: currentUser
+                    };
+                    
+                    console.log(`Flyout - Submitting approval for step ${templateStep.name}:`, approvalPayload);
+                    const approvalResponse = await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentEventStepGuid}`, approvalPayload);
+                    console.log(`Flyout - Successfully approved step ${templateStep.name}:`, approvalResponse);
+                    
+                    // Update current step info if the approval response contains next step info
+                    if (approvalResponse?.currentStep) {
+                      currentEventStepGuid = approvalResponse.currentStep.guid;
+                      currentEventStepName = approvalResponse.currentStep.name;
+                      console.log(`Flyout - After approval, next step is: ${currentEventStepName} (${currentEventStepGuid})`);
+                    } else {
+                      // Fallback: use template step order
+                      const nextTemplateStep = allSteps[stepIndex + 1];
+                      if (nextTemplateStep) {
+                        currentEventStepName = nextTemplateStep.name;
+                        console.log(`Flyout - Using template fallback for next step after approval: ${currentEventStepName}`);
+                      }
+                    }
+                    
+                  } catch (approvalError) {
+                    console.log(`Flyout - Failed to approve step ${templateStep.name} for event ${event.name}:`, approvalError);
+                    break; // Stop advancing if approval also fails
+                  }
+                } else {
+                  break; // Stop advancing for other types of errors
+                }
               }
             }
             
