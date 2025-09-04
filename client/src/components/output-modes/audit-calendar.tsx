@@ -1168,16 +1168,16 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         console.log(`Flyout - Bulk config step attribute values:`, bulkCreationConfig.stepAttributeValues);
         console.log(`Flyout - All step attributes (length: ${allStepAttributes.length}):`, allStepAttributes);
         
-        if (createdEvent?.guid && allSteps.length > 0) {
-          // Group attributes by step and update each step separately
-          for (const step of allSteps) {
-            if (!step.guid || !step.attributes || step.attributes.length === 0) continue;
+        if (createdEvent?.guid && createdEvent.currentStep?.guid && allSteps.length > 0) {
+          // Only update the current step - Arena may not allow updating future steps
+          const currentStep = allSteps.find(step => step.guid === createdEvent.currentStep.guid);
+          if (currentStep && currentStep.attributes && currentStep.attributes.length > 0) {
             
-            // Find attributes for this specific step
+            // Find attributes for the current step only
             const stepSpecificAttributesToUpdate = Object.entries(bulkCreationConfig.stepAttributeValues)
               .filter(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
-                return attribute && attribute.stepGuid === step.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
+                return attribute && attribute.stepGuid === currentStep.guid && ((config.value && config.value.trim() !== '') || (config.random ?? true));
               })
               .map(([attrGuid, config]) => {
                 const attribute = allStepAttributes.find((attr: any) => attr.guid === attrGuid);
@@ -1203,11 +1203,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
                 const updatePayload = {
                   attributes: stepSpecificAttributesToUpdate
                 };
-                console.log(`Flyout - Updating step ${step.name} attributes for event ${event.name}:`, updatePayload);
-                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${step.guid}`, updatePayload);
-                console.log(`Flyout - Successfully updated step ${step.name} attributes for event ${event.name}`);
+                console.log(`Flyout - Updating current step ${currentStep.name} attributes for event ${event.name}:`, updatePayload);
+                await arenaPut(`qualityprocesses/${createdEvent.guid}/steps/${currentStep.guid}`, updatePayload);
+                console.log(`Flyout - Successfully updated current step ${currentStep.name} attributes for event ${event.name}`);
               } catch (error) {
-                console.log(`Flyout - Failed to update step ${step.name} attributes for event ${event.name}:`, error);
+                console.log(`Flyout - Failed to update current step ${currentStep.name} attributes for event ${event.name}:`, error);
               }
             }
           }
