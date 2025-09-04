@@ -1676,37 +1676,53 @@ Quality management system assessment confirms process control requirements compl
                         console.log(`Flyout - Step still did not advance after approval and wait time.`);
                         console.log(`Flyout - TEMP FIX: Force completing all remaining steps without edits`);
                         
-                        // Get all the step GUIDs from the template for the remaining steps
-                        const remainingSteps = allSteps.slice(stepIndex + 1); // Get steps after current approval step
-                        console.log(`Flyout - Attempting to force complete ${remainingSteps.length} remaining steps:`, remainingSteps.map((s: any) => s.name));
+                        // First, get the actual event step GUIDs from the created event
+                        console.log(`Flyout - Getting actual step GUIDs from created event`);
+                        const eventStepsResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}/steps`);
+                        console.log(`Flyout - Event steps response:`, eventStepsResponse);
                         
-                        for (const remainingStep of remainingSteps) {
-                          try {
-                            console.log(`Flyout - Force completing step: ${remainingStep.name}`);
-                            
-                            // Try to complete the step directly without any attribute updates
-                            const forceCompletePayload = {
-                              qualityProcess: {
-                                guid: createdEvent.guid,
-                                step: {
-                                  guid: remainingStep.guid // Use template step GUID directly
-                                }
-                              },
-                              complete: true,
-                              comment: `Step ${remainingStep.name} force completed after approval bypass.`
-                            };
-                            
-                            console.log(`Flyout - Force complete payload for ${remainingStep.name}:`, forceCompletePayload);
-                            const forceCompleteResponse = await arenaPost('qualityprocesses/statuschanges', forceCompletePayload);
-                            console.log(`Flyout - Force complete result for ${remainingStep.name}:`, forceCompleteResponse);
-                            
-                            // Small delay between force completions
-                            await new Promise(resolve => setTimeout(resolve, 300));
-                            
-                          } catch (forceCompleteError) {
-                            console.log(`Flyout - Force complete failed for ${remainingStep.name}:`, forceCompleteError);
-                            // Continue trying other steps even if one fails
+                        if (eventStepsResponse && eventStepsResponse.results) {
+                          // Get the remaining template steps
+                          const remainingTemplateSteps = allSteps.slice(stepIndex + 1);
+                          console.log(`Flyout - Remaining template steps:`, remainingTemplateSteps.map((s: any) => s.name));
+                          
+                          for (const templateStep of remainingTemplateSteps) {
+                            try {
+                              // Find the actual event step that matches this template step by name
+                              const eventStep = eventStepsResponse.results.find((s: any) => s.name === templateStep.name);
+                              
+                              if (eventStep) {
+                                console.log(`Flyout - Force completing step: ${templateStep.name} with event GUID: ${eventStep.guid}`);
+                                
+                                // Try to complete the step using the ACTUAL event step GUID
+                                const forceCompletePayload = {
+                                  qualityProcess: {
+                                    guid: createdEvent.guid,
+                                    step: {
+                                      guid: eventStep.guid // Use actual event step GUID
+                                    }
+                                  },
+                                  complete: true,
+                                  comment: `Step ${templateStep.name} force completed after approval bypass.`
+                                };
+                                
+                                console.log(`Flyout - Force complete payload for ${templateStep.name}:`, forceCompletePayload);
+                                const forceCompleteResponse = await arenaPost('qualityprocesses/statuschanges', forceCompletePayload);
+                                console.log(`Flyout - Force complete result for ${templateStep.name}:`, forceCompleteResponse);
+                                
+                                // Small delay between force completions
+                                await new Promise(resolve => setTimeout(resolve, 300));
+                              } else {
+                                console.log(`Flyout - Could not find event step for template step: ${templateStep.name}`);
+                              }
+                              
+                            } catch (forceCompleteError) {
+                              console.log(`Flyout - Force complete failed for ${templateStep.name}:`, forceCompleteError);
+                              // Continue trying other steps even if one fails
+                            }
                           }
+                        } else {
+                          console.log(`Flyout - Could not get event steps for force completion`);
                         }
                         
                         console.log(`Flyout - Finished attempting to force complete all remaining steps`);
