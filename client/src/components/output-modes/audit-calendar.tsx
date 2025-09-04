@@ -1339,10 +1339,10 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
 
     try {
       for (const event of events) {
-        // Randomly select an owner from available users, fallback to Sam Erickson if no users loaded
+        // Randomly select an owner from available users, skip if no users loaded
         const randomOwnerGuid = availableOwners.length > 0 
           ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-          : "8QATYLNB9EVEXGZIG0FE";
+          : null;
           
         // Randomly select an item first so we can reference it in the description
         const randomItem = availableItems.length > 0 
@@ -1374,9 +1374,11 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
         const newEvent = {
           description: itemDescription,
           name: event.name,
-          owner: {
-            guid: randomOwnerGuid
-          },
+          ...(randomOwnerGuid && {
+            owner: {
+              guid: randomOwnerGuid
+            }
+          }),
           template: {
             guid: templateGuid,
             numberFormat: templateData?.numberFormats?.[0] ? {
@@ -1544,17 +1546,19 @@ export function AuditCalendar({ className = '', templateGuid }: AuditCalendarPro
     }
 
     try {
-      // Randomly select an owner from available users, fallback to Sam Erickson if no users loaded
+      // Randomly select an owner from available users, skip if no users loaded
       const randomOwnerGuid = availableOwners.length > 0 
         ? availableOwners[Math.floor(Math.random() * availableOwners.length)]
-        : "8QATYLNB9EVEXGZIG0FE";
+        : null;
         
       const newEvent = {
         description: createFormData.description || "New Quality Process",
         name: createFormData.name,
-        owner: {
-          guid: randomOwnerGuid // Randomly assigned user from workspace
-        },
+        ...(randomOwnerGuid && {
+          owner: {
+            guid: randomOwnerGuid // Randomly assigned user from workspace
+          }
+        }),
         template: {
           guid: templateGuid,
           numberFormat: templateData?.numberFormats?.[0] ? {
