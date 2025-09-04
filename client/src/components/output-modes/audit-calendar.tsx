@@ -1674,7 +1674,7 @@ Quality management system assessment confirms process control requirements compl
                         console.log(`Flyout - Step automatically advanced to: ${currentEventStepName} (${currentEventStepGuid})`);
                       } else {
                         console.log(`Flyout - Step still did not advance after approval and wait time.`);
-                        console.log(`Flyout - TEMP FIX: Force completing all remaining steps without edits`);
+                        console.log(`Flyout - TEMP FIX: Try complete then open for first step after approval`);
                         
                         // First, get the actual event step GUIDs from the created event
                         console.log(`Flyout - Getting actual step GUIDs from created event`);
@@ -1682,47 +1682,69 @@ Quality management system assessment confirms process control requirements compl
                         console.log(`Flyout - Event steps response:`, eventStepsResponse);
                         
                         if (eventStepsResponse && eventStepsResponse.results) {
-                          // Get the remaining template steps
-                          const remainingTemplateSteps = allSteps.slice(stepIndex + 1);
-                          console.log(`Flyout - Remaining template steps:`, remainingTemplateSteps.map((s: any) => s.name));
+                          // Get only the FIRST step after approval (Root Cause Analysis)
+                          const nextTemplateStep = allSteps[stepIndex + 1];
                           
-                          for (const templateStep of remainingTemplateSteps) {
-                            try {
-                              // Find the actual event step that matches this template step by name
-                              const eventStep = eventStepsResponse.results.find((s: any) => s.name === templateStep.name);
-                              
-                              if (eventStep) {
-                                console.log(`Flyout - Force completing step: ${templateStep.name} with event GUID: ${eventStep.guid}`);
+                          if (nextTemplateStep) {
+                            console.log(`Flyout - Next template step after approval: ${nextTemplateStep.name}`);
+                            
+                            // Find the actual event step that matches this template step by name
+                            const eventStep = eventStepsResponse.results.find((s: any) => s.name === nextTemplateStep.name);
+                            
+                            if (eventStep) {
+                              try {
+                                console.log(`Flyout - Step 1: COMPLETE ${nextTemplateStep.name} with event GUID: ${eventStep.guid}`);
                                 
-                                // Try to complete the step using the ACTUAL event step GUID
-                                const forceCompletePayload = {
+                                // Step 1: Complete the step
+                                const completePayload = {
                                   qualityProcess: {
                                     guid: createdEvent.guid,
                                     step: {
-                                      guid: eventStep.guid // Use actual event step GUID
+                                      guid: eventStep.guid
                                     }
                                   },
                                   complete: true,
-                                  comment: `Step ${templateStep.name} force completed after approval bypass.`
+                                  comment: `Step ${nextTemplateStep.name} completed to advance workflow.`
                                 };
                                 
-                                console.log(`Flyout - Force complete payload for ${templateStep.name}:`, forceCompletePayload);
-                                const forceCompleteResponse = await arenaPost('qualityprocesses/statuschanges', forceCompletePayload);
-                                console.log(`Flyout - Force complete result for ${templateStep.name}:`, forceCompleteResponse);
+                                const completeResponse = await arenaPost('qualityprocesses/statuschanges', completePayload);
+                                console.log(`Flyout - Complete result for ${nextTemplateStep.name}:`, completeResponse);
                                 
-                                // Small delay between force completions
-                                await new Promise(resolve => setTimeout(resolve, 300));
-                              } else {
-                                console.log(`Flyout - Could not find event step for template step: ${templateStep.name}`);
+                                // Small delay
+                                await new Promise(resolve => setTimeout(resolve, 500));
+                                
+                                console.log(`Flyout - Step 2: OPEN ${nextTemplateStep.name} with same event GUID: ${eventStep.guid}`);
+                                
+                                // Step 2: Open the same step
+                                const openPayload = {
+                                  qualityProcess: {
+                                    guid: createdEvent.guid,
+                                    step: {
+                                      guid: eventStep.guid
+                                    }
+                                  },
+                                  complete: false,
+                                  comment: `Step ${nextTemplateStep.name} reopened to make it current step.`
+                                };
+                                
+                                const openResponse = await arenaPost('qualityprocesses/statuschanges', openPayload);
+                                console.log(`Flyout - Open result for ${nextTemplateStep.name}:`, openResponse);
+                                
+                                // Check if this made it the current step
+                                const checkProcessResponse = await arenaGet(`qualityprocesses/${createdEvent.guid}`);
+                                console.log(`Flyout - Process state after complete+open:`, checkProcessResponse);
+                                
+                              } catch (completeOpenError) {
+                                console.log(`Flyout - Complete+Open failed for ${nextTemplateStep.name}:`, completeOpenError);
                               }
-                              
-                            } catch (forceCompleteError) {
-                              console.log(`Flyout - Force complete failed for ${templateStep.name}:`, forceCompleteError);
-                              // Continue trying other steps even if one fails
+                            } else {
+                              console.log(`Flyout - Could not find event step for template step: ${nextTemplateStep.name}`);
                             }
+                          } else {
+                            console.log(`Flyout - No next step found after approval`);
                           }
                         } else {
-                          console.log(`Flyout - Could not get event steps for force completion`);
+                          console.log(`Flyout - Could not get event steps for complete+open`);
                         }
                         
                         console.log(`Flyout - Finished attempting to force complete all remaining steps`);
