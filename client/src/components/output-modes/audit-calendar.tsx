@@ -3981,46 +3981,77 @@ Root Cause: Inadequate change management process for cost reduction initiatives 
                     </div>
                   </div>
 
-                  {/* Month Selection */}
+                  {/* Month Selection - Multi-select Dropdown */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
                       Select Months for Event Creation
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      {Object.entries({
-                        january: 'January',
-                        february: 'February', 
-                        march: 'March',
-                        april: 'April',
-                        may: 'May',
-                        june: 'June',
-                        july: 'July',
-                        august: 'August',
-                        september: 'September',
-                        october: 'October',
-                        november: 'November',
-                        december: 'December'
-                      }).map(([key, label]) => (
-                        <div key={key} className="flex items-center space-x-2">
-                          <Checkbox 
-                            id={key}
-                            checked={bulkCreationConfig.selectedMonths[key as keyof typeof bulkCreationConfig.selectedMonths]}
-                            onCheckedChange={(checked) => 
-                              setBulkCreationConfig(prev => ({ 
-                                ...prev, 
-                                selectedMonths: { 
-                                  ...prev.selectedMonths, 
-                                  [key]: !!checked 
-                                } 
-                              }))
-                            }
-                          />
-                          <label htmlFor={key} className="text-sm text-gray-700 dark:text-gray-300">
-                            {label}
-                          </label>
+                    <Select 
+                      value={Object.values(bulkCreationConfig.selectedMonths).filter(Boolean).length > 0 ? 
+                        Object.entries(bulkCreationConfig.selectedMonths).filter(([_, value]) => value).map(([key]) => key).join(',') : ''} 
+                      onValueChange={(value) => {
+                        const selectedKeys = value ? value.split(',') : [];
+                        const newSelectedMonths = {
+                          january: false, february: false, march: false, april: false,
+                          may: false, june: false, july: false, august: false,
+                          september: false, october: false, november: false, december: false
+                        };
+                        selectedKeys.forEach(key => {
+                          if (key in newSelectedMonths) {
+                            newSelectedMonths[key as keyof typeof newSelectedMonths] = true;
+                          }
+                        });
+                        setBulkCreationConfig(prev => ({ ...prev, selectedMonths: newSelectedMonths }));
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select months">
+                          {Object.values(bulkCreationConfig.selectedMonths).filter(Boolean).length > 0 
+                            ? `${Object.values(bulkCreationConfig.selectedMonths).filter(Boolean).length} months selected`
+                            : 'Select months'
+                          }
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <div className="p-2">
+                          <div className="grid grid-cols-2 gap-2">
+                            {Object.entries({
+                              january: 'January',
+                              february: 'February', 
+                              march: 'March',
+                              april: 'April',
+                              may: 'May',
+                              june: 'June',
+                              july: 'July',
+                              august: 'August',
+                              september: 'September',
+                              october: 'October',
+                              november: 'November',
+                              december: 'December'
+                            }).map(([key, label]) => (
+                              <div key={key} className="flex items-center space-x-2">
+                                <Checkbox 
+                                  id={`creation-month-${key}`}
+                                  checked={bulkCreationConfig.selectedMonths[key as keyof typeof bulkCreationConfig.selectedMonths]}
+                                  onCheckedChange={(checked) => 
+                                    setBulkCreationConfig(prev => ({ 
+                                      ...prev, 
+                                      selectedMonths: { 
+                                        ...prev.selectedMonths, 
+                                        [key]: !!checked 
+                                      } 
+                                    }))
+                                  }
+                                />
+                                <label htmlFor={`creation-month-${key}`} className="text-xs text-gray-700 dark:text-gray-300">
+                                  {label}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </CollapsibleContent>
               </Collapsible>
