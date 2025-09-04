@@ -1687,11 +1687,6 @@ Quality management system assessment confirms process control requirements compl
                   break; // Stop advancing for other types of errors
                 }
               }
-            } catch (error: any) {
-              console.log(`Flyout - Failed to advance step ${templateStep.name} for event ${event.name}:`, error);
-              // For non-signoff steps, just log and break
-              break;
-            }
             
             // Small delay between step operations
             await new Promise(resolve => setTimeout(resolve, 200));
