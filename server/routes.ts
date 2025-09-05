@@ -327,6 +327,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const createdItems = [];
       const errors = [];
+      
+      // Get category information to fetch the correct number format
+      let categoryNumberFormat = null;
+      if (items.length > 0) {
+        try {
+          const categoryGuid = items[0].categoryGuid;
+          const categoryResponse = await fetch(`https://api.arenasolutions.com/v1/settings/items/categories/${categoryGuid}`, {
+            headers: {
+              'arena_session_id': arenaSessionId,
+              'Content-Type': 'application/json',
+            }
+          });
+          
+          if (categoryResponse.ok) {
+            const categoryData = await categoryResponse.json();
+            if (categoryData.numberingSequencePrefixDefault) {
+              categoryNumberFormat = categoryData.numberingSequencePrefixDefault;
+              console.log('Using category number format:', categoryNumberFormat);
+            }
+          }
+        } catch (error) {
+          console.log('Could not fetch category number format, using default');
+        }
+      }
 
       // Create each item sequentially to avoid overwhelming Arena API
       for (let i = 0; i < items.length; i++) {
@@ -343,15 +367,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
           let numberFormat = null;
           if (item.attributes.number) {
             const numberValue = item.attributes.number;
-            numberFormat = {
-              guid: "K2M5AXZNLQ9I1K01LWNH",
-              fields: [
-                {
-                  guid: "ZH1KPCE205M9SBRTME0V", 
-                  value: numberValue
-                }
-              ]
-            };
+            
+            if (categoryNumberFormat) {
+              // Use the category's number format
+              numberFormat = {
+                guid: categoryNumberFormat.guid,
+                fields: [
+                  {
+                    guid: categoryNumberFormat.guid, // Some Arena APIs use the same GUID for both
+                    value: numberValue
+                  }
+                ]
+              };
+            } else {
+              // Fallback to default (this might still fail)
+              numberFormat = {
+                guid: "K2M5AXZNLQ9I1K01LWNH",
+                fields: [
+                  {
+                    guid: "ZH1KPCE205M9SBRTME0V", 
+                    value: numberValue
+                  }
+                ]
+              };
+            }
+            
             delete item.attributes.number; // Remove from attributes so it doesn't go in additionalAttributes
             console.log('Number format being sent:', JSON.stringify(numberFormat, null, 2));
           }
