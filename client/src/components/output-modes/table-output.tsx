@@ -1051,12 +1051,13 @@ export function TableOutput() {
           </div>
         ) : viewMode === 'table' ? (
           // Table View
-          <div className="h-full">
-            <div className="h-[750px] w-full border rounded-md overflow-auto">
-                <Table className="min-w-full w-max">
-                <TableHeader className="sticky top-0 z-20 bg-white dark:bg-gray-950 shadow-sm border-b border-gray-200 dark:border-gray-700">
+          <div className="h-full overflow-hidden flex flex-col">
+            <div className="flex-1 overflow-auto border rounded-md">
+                <Table className="min-w-full w-max relative">
+                <TableHeader className="sticky top-0 z-20 bg-white dark:bg-gray-950 shadow-sm border-b border-gray-200 dark:border-gray-700"
+                  style={{ position: 'sticky', top: '0px' }}>
                   <TableRow>
-                    <TableHead className="w-[50px] sticky left-0 z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                    <TableHead className="w-[50px] sticky left-0 z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '0px' }}>
                       <Checkbox 
                         checked={items.length > 0 && items.every((item: ArenaItem) => selectedItems.has(item.guid))}
                         onCheckedChange={(checked) => handleSelectAll(!!checked, items)}
@@ -1066,24 +1067,24 @@ export function TableOutput() {
                     </TableHead>
                     {isItemsMode && (
                       <>
-                        <TableHead className="w-[60px] sticky left-[50px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[60px] sticky left-[50px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '50px' }}>
                           <div className="flex justify-center">
                             <Component className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[60px] sticky left-[110px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[60px] sticky left-[110px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '110px' }}>
                           <div className="flex justify-center">
                             <Boxes className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[50px] sticky left-[170px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[50px] sticky left-[170px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '170px' }}>
                           <div className="flex justify-center">
                             <Triangle className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
                       </>
                     )}
-                    <TableHead className={`w-[160px] sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`}>
+                    <TableHead className={`w-[160px] sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`} style={{ position: 'sticky', top: '0px', left: isItemsMode ? '220px' : '50px' }}>
                       <button
                         onClick={() => handleSort('number')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1095,7 +1096,7 @@ export function TableOutput() {
                     </TableHead>
                     {isItemsMode ? (
                       <>
-                        <TableHead>
+                        <TableHead style={{ position: 'sticky', top: '0px' }}>
                           <button
                             onClick={() => handleSort('name')}
                             className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1105,7 +1106,7 @@ export function TableOutput() {
                             {getSortIcon('name')}
                           </button>
                         </TableHead>
-                        <TableHead className="w-[250px]">
+                        <TableHead className="w-[250px]" style={{ position: 'sticky', top: '0px' }}>
                           <button
                             onClick={() => handleSort('description')}
                             className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1118,7 +1119,7 @@ export function TableOutput() {
                       </>
                     ) : (
                       <>
-                        <TableHead>
+                        <TableHead style={{ position: 'sticky', top: '0px' }}>
                           <button
                             onClick={() => handleSort('title')}
                             className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1128,7 +1129,7 @@ export function TableOutput() {
                             {getSortIcon('title')}
                           </button>
                         </TableHead>
-                        <TableHead className="w-[140px]">
+                        <TableHead className="w-[140px]" style={{ position: 'sticky', top: '0px' }}>
                           <button
                             onClick={() => handleSort('implementationStatus')}
                             className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1138,7 +1139,7 @@ export function TableOutput() {
                             {getSortIcon('implementationStatus')}
                           </button>
                         </TableHead>
-                        <TableHead className="w-[140px]">
+                        <TableHead className="w-[140px]" style={{ position: 'sticky', top: '0px' }}>
                           <button
                             onClick={() => handleSort('lifecycleStatus')}
                             className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1148,12 +1149,12 @@ export function TableOutput() {
                             {getSortIcon('lifecycleStatus')}
                           </button>
                         </TableHead>
-                        <TableHead className="w-[200px]">
+                        <TableHead className="w-[200px]" style={{ position: 'sticky', top: '0px' }}>
                           Workflow Progress
                         </TableHead>
                       </>
                     )}
-                    <TableHead className="hidden md:table-cell">
+                    <TableHead className="hidden md:table-cell" style={{ position: 'sticky', top: '0px' }}>
                       <button
                         onClick={() => handleSort('category')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
@@ -1163,7 +1164,7 @@ export function TableOutput() {
                         {getSortIcon('category')}
                       </button>
                     </TableHead>
-                    <TableHead className="hidden lg:table-cell w-[100px]">
+                    <TableHead className="hidden lg:table-cell w-[100px]" style={{ position: 'sticky', top: '0px' }}>
                       <button
                         onClick={() => handleSort('creationDateTime')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
