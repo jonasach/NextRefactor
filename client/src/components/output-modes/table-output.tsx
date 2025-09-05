@@ -1051,12 +1051,10 @@ export function TableOutput() {
           </div>
         ) : viewMode === 'table' ? (
           // Table View
-          <div className="h-full flex flex-col">
-            {/* Fixed Header */}
-            <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 z-10 shadow-sm">
-              <Table className="min-w-full w-max table-fixed">
-                <TableHeader>
-                  <TableRow>
+          <div className="h-full overflow-auto">
+            <Table className="min-w-full w-max">
+              <TableHeader className="sticky top-0 z-20 bg-white dark:bg-gray-950 shadow-sm">
+                <TableRow>
                     <TableHead className="w-[50px] sticky left-0 z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '0px' }}>
                       <Checkbox 
                         checked={items.length > 0 && items.every((item: ArenaItem) => selectedItems.has(item.guid))}
@@ -1274,12 +1272,6 @@ export function TableOutput() {
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
-              </Table>
-            </div>
-            
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-auto border rounded-b-md">
-              <Table className="min-w-full w-max table-fixed">
                 <TableBody>
                   {items.map((item: ArenaItem) => (
                     <TableRow
@@ -1734,8 +1726,7 @@ export function TableOutput() {
                     </TableRow>
                   ))}
                 </TableBody>
-                </Table>
-            </div>
+              </Table>
           </div>
         ) : viewMode === 'cards' ? (
           // Cards View
