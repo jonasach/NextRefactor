@@ -26,10 +26,14 @@ export default function ArenaLogin() {
     setIsLoading(true);
     setError('');
 
+    console.log('Frontend: Starting login with data:', formData);
+
     try {
-      await arenaLogin(formData);
+      const result = await arenaLogin(formData);
+      console.log('Frontend: Login successful, result:', result);
       setLocation('/dashboard');
     } catch (err) {
+      console.error('Frontend: Login failed with error:', err);
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
       setIsLoading(false);
