@@ -363,38 +363,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('Item has number field:', item.attributes.number);
           }
           
-          // Extract number field if present and format for Arena
-          let numberFormat = null;
+          // Remove number field if present - let Arena auto-generate numbers
           if (item.attributes.number) {
-            const numberValue = item.attributes.number;
-            
-            if (categoryNumberFormat) {
-              // Use the category's number format
-              numberFormat = {
-                guid: categoryNumberFormat.guid,
-                fields: [
-                  {
-                    guid: categoryNumberFormat.guid, // Some Arena APIs use the same GUID for both
-                    value: numberValue
-                  }
-                ]
-              };
-            } else {
-              // Fallback to default (this might still fail)
-              numberFormat = {
-                guid: "K2M5AXZNLQ9I1K01LWNH",
-                fields: [
-                  {
-                    guid: "ZH1KPCE205M9SBRTME0V", 
-                    value: numberValue
-                  }
-                ]
-              };
-            }
-            
-            delete item.attributes.number; // Remove from attributes so it doesn't go in additionalAttributes
-            console.log('Number format being sent:', JSON.stringify(numberFormat, null, 2));
+            console.log('Removing number field - Arena will auto-generate:', item.attributes.number);
+            delete item.attributes.number; // Remove from attributes
           }
+          
+          // No numberFormat will be sent - Arena will use category default
           
           // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
@@ -417,8 +392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const requestBody = {
             category: { guid: item.categoryGuid },
             ...standardFields,
-            ...(additionalAttributes.length > 0 && { additionalAttributes }),
-            ...(numberFormat && { numberFormat })
+            ...(additionalAttributes.length > 0 && { additionalAttributes })
           };
           
           console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));

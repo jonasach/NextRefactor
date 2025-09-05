@@ -1,0 +1,217 @@
+"count": 3,
+    "results": [
+        {
+            "apiName": "L3N6BZ1UDFWJ2L13Y6ET",
+            "guid": "L3N6BZ1UDFWJ2L13Y6ET",
+            "maxLength": null,
+            "maxSeqLength": null,
+            "name": "Code",
+            "order": 1,
+            "possibleValues": [
+                {
+                    "description": "Antenna",
+                    "value": "105"
+                },
+                {
+                    "description": "Potentiometer",
+                    "value": "106"
+                },
+                {
+                    "description": "Battery/Charger",
+                    "value": "110"
+                },
+                {
+                    "description": "Cable",
+                    "value": "115"
+                },
+                {
+                    "description": "Capacitor",
+                    "value": "120"
+                },
+                {
+                    "description": "Connector",
+                    "value": "125"
+                },
+                {
+                    "description": "Crystal",
+                    "value": "130"
+                },
+                {
+                    "description": "Detector",
+                    "value": "135"
+                },
+                {
+                    "description": "Diode",
+                    "value": "140"
+                },
+                {
+                    "description": "Fuse",
+                    "value": "145"
+                },
+                {
+                    "description": "IC",
+                    "value": "150"
+                },
+                {
+                    "description": "Inductor",
+                    "value": "155"
+                },
+                {
+                    "description": "Misc. Electrical",
+                    "value": "160"
+                },
+                {
+                    "description": "Oscillator",
+                    "value": "165"
+                },
+                {
+                    "description": "Power Control",
+                    "value": "170"
+                },
+                {
+                    "description": "Printed Circuit Board",
+                    "value": "175"
+                },
+                {
+                    "description": "Resistor",
+                    "value": "180"
+                },
+                {
+                    "description": "Switch",
+                    "value": "185"
+                },
+                {
+                    "description": "Transducer",
+                    "value": "190"
+                },
+                {
+                    "description": "Transformer",
+                    "value": "192"
+                },
+                {
+                    "description": "Transistor",
+                    "value": "195"
+                }
+            ],
+            "preDefinedCodeList": null,
+            "type": "VALUE_LIST",
+            "value": null,
+            "zeroPadding": null
+        },
+        {
+            "apiName": "FXH05TVO79QDWFVXS089",
+            "guid": "FXH05TVO79QDWFVXS089",
+            "maxLength": null,
+            "maxSeqLength": null,
+            "name": null,
+            "order": 2,
+            "possibleValues": [],
+            "preDefinedCodeList": null,
+            "type": "DELIMITER",
+            "value": "-",
+            "zeroPadding": null
+        },
+        {
+            "apiName": "GYI16UWP8AREXGWYT19Z",
+            "guid": "GYI16UWP8AREXGWYT19Z",
+            "maxLength": null,
+            "maxSeqLength": 5,
+            "name": "Number",
+            "order": 3,
+            "possibleValues": [],
+            "preDefinedCodeList": {
+                "guid": "L3N6BZ1UDFWJ2L13Y6ET",
+                "name": "Code",
+                "nextValues": [
+                    {
+                        "nextNumber": 21,
+                        "value": "105"
+                    },
+                    {
+                        "nextNumber": 15,
+                        "value": "195"
+                    },
+                    {
+                        "nextNumber": 2,
+                        "value": "170"
+                    },
+                    {
+                        "nextNumber": 969,
+                        "value": "160"
+                    },
+                    {
+                        "nextNumber": 13,
+                        "value": "150"
+                    },
+                    {
+                        "nextNumber": 38,
+                        "value": "140"
+                    },
+                    {
+                        "nextNumber": 1,
+                        "value": "130"
+                    },
+                    {
+                        "nextNumber": 89,
+                        "value": "120"
+                    },
+                    {
+                        "nextNumber": 36,
+                        "value": "110"
+                    },
+                    {
+                        "nextNumber": 8,
+                        "value": "190"
+                    },
+                    {
+                        "nextNumber": 29,
+                        "value": "185"
+                    },
+                    {
+                        "nextNumber": 24,
+                        "value": "180"
+                    },
+                    {
+                        "nextNumber": 28,
+                        "value": "175"
+                    },
+                    {
+                        "nextNumber": 5,
+                        "value": "165"
+                    },
+                    {
+                        "nextNumber": 2,
+                        "value": "155"
+                    },
+                    {
+                        "nextNumber": 2,
+                        "value": "145"
+                    },
+                    {
+                        "nextNumber": 1,
+                        "value": "135"
+                    },
+                    {
+                        "nextNumber": 125,
+                        "value": "125"
+                    },
+                    {
+                        "nextNumber": 19,
+                        "value": "115"
+                    },
+                    {
+                        "nextNumber": 1,
+                        "value": "192"
+                    },
+                    {
+                        "nextNumber": 23,
+                        "value": "106"
+                    }
+                ]
+            },
+            "type": "AUTO_SEQUENCE",
+            "value": null,
+            "zeroPadding": true
+        }
+    ]
+}
