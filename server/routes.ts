@@ -328,8 +328,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const createdItems = [];
       const errors = [];
       
-      // Get category information to fetch the correct number format
-      let categoryNumberFormat = null;
+      // Get category information and number format fields
+      let numberFormatFields = null;
       if (items.length > 0) {
         try {
           const categoryGuid = items[0].categoryGuid;
@@ -343,12 +343,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (categoryResponse.ok) {
             const categoryData = await categoryResponse.json();
             if (categoryData.numberingSequencePrefixDefault) {
-              categoryNumberFormat = categoryData.numberingSequencePrefixDefault;
-              console.log('Using category number format:', categoryNumberFormat);
+              const numberFormatGuid = categoryData.numberingSequencePrefixDefault.guid;
+              console.log('Found number format GUID:', numberFormatGuid);
+              
+              // Fetch the number format fields
+              const fieldsResponse = await fetch(`https://api.arenasolutions.com/v1/settings/items/numberformats/${numberFormatGuid}/fields`, {
+                headers: {
+                  'arena_session_id': arenaSessionId,
+                  'Content-Type': 'application/json',
+                }
+              });
+              
+              if (fieldsResponse.ok) {
+                const fieldsData = await fieldsResponse.json();
+                numberFormatFields = {
+                  guid: numberFormatGuid,
+                  fields: fieldsData.results || []
+                };
+                console.log('Number format fields:', JSON.stringify(numberFormatFields, null, 2));
+              }
             }
           }
         } catch (error) {
-          console.log('Could not fetch category number format, using default');
+          console.log('Could not fetch number format details:', error);
         }
       }
 
@@ -363,13 +380,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('Item has number field:', item.attributes.number);
           }
           
-          // Remove number field if present - let Arena auto-generate numbers
-          if (item.attributes.number) {
-            console.log('Removing number field - Arena will auto-generate:', item.attributes.number);
+          // Handle number field with proper multi-field format
+          let numberFormat = null;
+          if (item.attributes.number && numberFormatFields) {
+            const userNumber = item.attributes.number;
+            console.log('Building number format for:', userNumber);
+            
+            // Build the fields array based on the number format definition
+            const fields = numberFormatFields.fields.map((field: any) => {
+              if (field.type === 'VALUE_LIST') {
+                // For VALUE_LIST fields, extract the code part from user input
+                // For now, just use a default value or the first available option
+                const defaultValue = field.possibleValues?.[0]?.value || '160';
+                return {
+                  guid: field.guid,
+                  value: defaultValue
+                };
+              } else if (field.type === 'DELIMITER') {
+                // Use the predefined delimiter value
+                return {
+                  guid: field.guid,
+                  value: field.value
+                };
+              } else if (field.type === 'AUTO_SEQUENCE') {
+                // Let Arena auto-generate the sequence number
+                return {
+                  guid: field.guid,
+                  value: null
+                };
+              } else {
+                // For other field types, try to use the user input or null
+                return {
+                  guid: field.guid,
+                  value: null
+                };
+              }
+            });
+            
+            numberFormat = {
+              guid: numberFormatFields.guid,
+              fields: fields
+            };
+            
             delete item.attributes.number; // Remove from attributes
+            console.log('Number format being sent:', JSON.stringify(numberFormat, null, 2));
+          } else if (item.attributes.number) {
+            console.log('Removing number field - no format fields available, Arena will auto-generate:', item.attributes.number);
+            delete item.attributes.number;
           }
-          
-          // No numberFormat will be sent - Arena will use category default
           
           // Separate custom attributes from standard fields using the GUID mapping
           const standardFields: Record<string, any> = {};
@@ -392,7 +450,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const requestBody = {
             category: { guid: item.categoryGuid },
             ...standardFields,
-            ...(additionalAttributes.length > 0 && { additionalAttributes })
+            ...(additionalAttributes.length > 0 && { additionalAttributes }),
+            ...(numberFormat && { numberFormat })
           };
           
           console.log('Arena item creation request body:', JSON.stringify(requestBody, null, 2));
