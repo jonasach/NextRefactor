@@ -55,8 +55,6 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
   // Arena login mutation
   const arenaLoginMutation = useMutation({
     mutationFn: async (credentials: { email: string; password: string; workspaceId: string }) => {
-      console.log('Arena Context: Making login request with credentials:', { ...credentials, password: '***' });
-      
       const response = await fetch('/api/arena/login', {
         method: 'POST',
         headers: {
@@ -65,17 +63,12 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
         body: JSON.stringify(credentials),
       });
 
-      console.log('Arena Context: Response status:', response.status, 'ok:', response.ok);
-
       if (!response.ok) {
         const error = await response.json();
-        console.error('Arena Context: Login failed, error response:', error);
         throw new Error(error.message || 'Login failed');
       }
 
       const data = await response.json();
-      console.log('Arena Context: Login successful, response data:', data);
-      
       setArenaSessionId(data.arenaSessionId);
       
       // Store Arena session info in localStorage for dashboard compatibility
@@ -86,17 +79,12 @@ export function ArenaProvider({ children }: ArenaProviderProps) {
         arenaSessionId: data.arenaSessionId
       };
       localStorage.setItem('user', JSON.stringify(arenaUser));
-      console.log('Arena Context: Stored user in localStorage:', arenaUser);
       
       return data;
     },
-    onSuccess: (data) => {
-      console.log('Arena Context: Login mutation onSuccess called with data:', data);
+    onSuccess: () => {
       // Invalidate Arena-related queries
       queryClient.invalidateQueries({ queryKey: ['arena'] });
-    },
-    onError: (error) => {
-      console.error('Arena Context: Login mutation onError called with error:', error);
     },
   });
 
