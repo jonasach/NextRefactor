@@ -231,9 +231,18 @@ export function TableOutput() {
       setSelectedItems(new Set());
       setIsBulkDeleteOpen(false);
       
-      // Refetch the data to update the table
+      // Refetch the data to update the table - use the correct query key pattern
       queryClient.invalidateQueries({ 
-        queryKey: ['arena', 'items', selectedGUID] 
+        queryKey: ['arena-items', selectedGUID] 
+      });
+      
+      // Also invalidate any category-specific queries
+      queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          const queryKey = query.queryKey;
+          return Array.isArray(queryKey) && 
+                 (queryKey.includes('arena-items') || queryKey.includes('arena-get'));
+        }
       });
     },
     onError: (error: any) => {
