@@ -26,6 +26,7 @@ import { FileOutput } from './file-output';
 import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { WorkflowProgressMonitor } from '@/components/ui/workflow-progress-monitor';
 
 // Format date from ISO string to MM/DD/YYYY
 const formatDate = (dateString: string | undefined) => {
@@ -1147,6 +1148,9 @@ export function TableOutput() {
                             {getSortIcon('lifecycleStatus')}
                           </button>
                         </TableHead>
+                        <TableHead className="w-[200px]">
+                          Workflow Progress
+                        </TableHead>
                       </>
                     )}
                     <TableHead className="hidden md:table-cell">
@@ -1372,6 +1376,12 @@ export function TableOutput() {
                             <Badge variant="outline" className="text-xs">
                               {(item as any).lifecycleStatus?.type?.replace('_', ' ') || 'N/A'}
                             </Badge>
+                          </TableCell>
+                          <TableCell className="max-w-[200px]">
+                            <WorkflowProgressMonitor 
+                              currentStatus={(item as any).lifecycleStatus?.type}
+                              className="justify-center"
+                            />
                           </TableCell>
                         </>
                       )}
