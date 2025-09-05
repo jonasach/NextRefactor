@@ -2317,6 +2317,92 @@ export function TableOutput() {
                   />
                 </div>
 
+                {/* Number Field */}
+                <div className="border rounded-lg p-3 space-y-2 bg-blue-50 dark:bg-blue-950/30">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-medium text-blue-700 dark:text-blue-300">Item Number</Label>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="random-number"
+                        checked={bulkCreationConfig.attributes.number?.random ?? true}
+                        onCheckedChange={(checked) => 
+                          setBulkCreationConfig(prev => ({
+                            ...prev,
+                            attributes: {
+                              ...prev.attributes,
+                              number: {
+                                ...prev.attributes.number,
+                                random: !!checked
+                              }
+                            }
+                          }))
+                        }
+                      />
+                      <Label htmlFor="random-number" className="text-xs text-gray-500">Random</Label>
+                    </div>
+                  </div>
+                  
+                  <Input
+                    type="text"
+                    placeholder="Enter item number pattern (e.g., MA-20003)"
+                    value={bulkCreationConfig.attributes.number?.value || ''}
+                    onChange={(e) => setBulkCreationConfig(prev => ({
+                      ...prev,
+                      attributes: {
+                        ...prev.attributes,
+                        number: {
+                          ...prev.attributes.number,
+                          value: e.target.value
+                        }
+                      }
+                    }))}
+                    data-testid="input-number"
+                  />
+                </div>
+
+                {/* Name Field */}
+                <div className="border rounded-lg p-3 space-y-2 bg-green-50 dark:bg-green-950/30">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-medium text-green-700 dark:text-green-300">Item Name</Label>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="random-name"
+                        checked={bulkCreationConfig.attributes.name?.random ?? true}
+                        onCheckedChange={(checked) => 
+                          setBulkCreationConfig(prev => ({
+                            ...prev,
+                            attributes: {
+                              ...prev.attributes,
+                              name: {
+                                ...prev.attributes.name,
+                                random: !!checked
+                              }
+                            }
+                          }))
+                        }
+                      />
+                      <Label htmlFor="random-name" className="text-xs text-gray-500">Random</Label>
+                    </div>
+                  </div>
+                  
+                  <Input
+                    type="text"
+                    placeholder="Enter item name pattern (e.g., Equipment Item)"
+                    value={bulkCreationConfig.attributes.name?.value || ''}
+                    onChange={(e) => setBulkCreationConfig(prev => ({
+                      ...prev,
+                      attributes: {
+                        ...prev.attributes,
+                        name: {
+                          ...prev.attributes.name,
+                          value: e.target.value
+                        }
+                      }
+                    }))}
+                    data-testid="input-name"
+                  />
+                </div>
+
                 {/* Item Category Selection */}
                 <div>
                   <Label className="text-sm font-medium text-gray-700 dark:text-gray-300">Item Category</Label>
@@ -2340,51 +2426,6 @@ export function TableOutput() {
                     </SelectContent>
                   </Select>
                 </div>
-
-                {/* Number Field */}
-                {bulkCreationConfig.selectedCategoryGuid && (
-                  <div className="border rounded-lg p-3 space-y-2 bg-blue-50 dark:bg-blue-950/30">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-xs font-medium text-blue-700 dark:text-blue-300">Item Number</Label>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox
-                          id="random-number"
-                          checked={bulkCreationConfig.attributes.number?.random ?? true}
-                          onCheckedChange={(checked) => 
-                            setBulkCreationConfig(prev => ({
-                              ...prev,
-                              attributes: {
-                                ...prev.attributes,
-                                number: {
-                                  ...prev.attributes.number,
-                                  random: !!checked
-                                }
-                              }
-                            }))
-                          }
-                        />
-                        <Label htmlFor="random-number" className="text-xs text-gray-500">Random</Label>
-                      </div>
-                    </div>
-                    
-                    <Input
-                      type="text"
-                      placeholder="Enter item number pattern (e.g., ASSET-000123)"
-                      value={bulkCreationConfig.attributes.number?.value || ''}
-                      onChange={(e) => setBulkCreationConfig(prev => ({
-                        ...prev,
-                        attributes: {
-                          ...prev.attributes,
-                          number: {
-                            ...prev.attributes.number,
-                            value: e.target.value
-                          }
-                        }
-                      }))}
-                      data-testid="input-number"
-                    />
-                  </div>
-                )}
 
                 {/* Attributes Section */}
                 {bulkCreationConfig.selectedCategoryGuid && categoryAttributes?.results && (
