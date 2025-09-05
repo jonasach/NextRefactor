@@ -635,7 +635,9 @@ export function TableOutput() {
           itemAttributes.name = equipmentName;
         }
         if (!itemAttributes.description) {
-          itemAttributes.description = equipmentDescription;
+          // Instead of using the same description for all items, randomize it like other fields
+          const descriptions = ['High-quality component', 'Standard specification', 'Advanced design', 'Premium material', 'Professional-grade equipment', 'Certified quality assurance'];
+          itemAttributes.description = descriptions[Math.floor(Math.random() * descriptions.length)];
         }
         
         itemsToCreate.push({
