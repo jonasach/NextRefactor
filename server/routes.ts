@@ -331,10 +331,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if any items have number fields
       const hasNumberFields = items.some(item => item.attributes.number);
       console.log('Items with number fields:', hasNumberFields);
+      console.log('Sample item attributes:', Object.keys(items[0]?.attributes || {}));
       
       // Get category information and number format fields
       let numberFormatFields = null;
       if (items.length > 0 && hasNumberFields) {
+        console.log('Proceeding to fetch number format fields...');
         try {
           const categoryGuid = items[0].categoryGuid;
           console.log('Fetching category info for:', categoryGuid);
