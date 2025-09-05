@@ -425,7 +425,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           if (categoryResponse.ok) {
             const categoryData = await categoryResponse.json();
-            console.log('Category data:', JSON.stringify(categoryData.numberingSequencePrefixDefault, null, 2));
+            console.log('Full category response:', JSON.stringify(categoryData, null, 2));
+            console.log('Category data numberingSequencePrefixDefault:', JSON.stringify(categoryData.numberingSequencePrefixDefault, null, 2));
             
             if (categoryData.numberingSequencePrefixDefault) {
               const numberFormatGuid = categoryData.numberingSequencePrefixDefault.guid;
