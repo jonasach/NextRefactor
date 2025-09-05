@@ -324,6 +324,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Bulk deleting items:', itemGuids.length);
+      console.log('Item GUIDs to delete:', itemGuids);
       
       const deletedItems = [];
       const errors = [];
@@ -372,7 +373,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         errors
       };
 
-      console.log('Bulk deletion completed:', result);
+      console.log('Bulk deletion completed:', JSON.stringify(result, null, 2));
       res.status(200).json(result);
 
     } catch (error) {
