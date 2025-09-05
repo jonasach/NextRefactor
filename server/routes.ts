@@ -555,7 +555,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
               });
             } else {
               // Standard field - add directly to request body
-              standardFields[apiName] = value;
+              let fieldValue = value;
+              
+              // Special handling for 'name' field
+              if (apiName === 'name') {
+                // If name is null/empty and we have a number, use the number as name
+                if ((!value || value.trim() === '') && numberFormat && numberFormat.fields && numberFormat.fields.length > 0) {
+                  // Get the generated number value from the first number format field
+                  fieldValue = numberFormat.fields[0].value;
+                } else if (value && typeof value === 'string') {
+                  // If name has content, treat it like a random field and add sequence number
+                  // Check if it already has a number pattern
+                  const match = value.match(/^(.*?)(\d+)$/);
+                  if (match) {
+                    const [, prefix, numberPart] = match;
+                    const baseNumber = parseInt(numberPart, 10);
+                    const incrementedNumber = baseNumber + i;
+                    const paddedNumber = String(incrementedNumber).padStart(numberPart.length, '0');
+                    fieldValue = `${prefix}${paddedNumber}`;
+                  } else if (i > 0) {
+                    // Add sequence number if this is not the first item
+                    fieldValue = `${value} ${i + 1}`;
+                  }
+                  // If i === 0, use the original value as is
+                }
+              }
+              
+              standardFields[apiName] = fieldValue;
             }
           }
           
