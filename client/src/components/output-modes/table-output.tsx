@@ -66,6 +66,15 @@ interface ArenaItem {
   };
   assemblyType?: string;
   inAssembly?: boolean;
+  implementationStatus?: string;
+  lifecycleStatus?: {
+    type: string;
+  };
+  submissionDateTime?: string;
+  modifiedBom?: boolean;
+  modifiedFiles?: boolean;
+  modifiedSourcing?: boolean;
+  modifiedSpecs?: boolean;
   url?: {
     app?: string;
   };
@@ -1350,9 +1359,9 @@ export function TableOutput() {
                             <Badge 
                               variant="outline"
                               className={`text-xs ${
-                                item.implementationStatus === 'CANCELLED' ? 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900 dark:text-red-200 dark:border-red-700' :
+                                (item.implementationStatus === 'CANCELLED' || item.implementationStatus === 'CANCELED') ? 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900 dark:text-red-200 dark:border-red-700' :
                                 item.implementationStatus === 'NOT_STARTED' ? 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900 dark:text-blue-200 dark:border-blue-700' :
-                                item.implementationStatus === 'IN_PROGRESS' ? 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-200 dark:border-green-700' :
+                                (item.implementationStatus === 'IN_PROGRESS' || item.implementationStatus === 'IN PROGRESS') ? 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-200 dark:border-green-700' :
                                 'bg-gray-100 text-gray-800 border-gray-300 dark:bg-gray-800 dark:text-gray-200 dark:border-gray-600'
                               }`}
                             >
