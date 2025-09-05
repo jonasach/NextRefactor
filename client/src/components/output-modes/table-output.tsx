@@ -1054,7 +1054,7 @@ export function TableOutput() {
           <div className="h-full">
             <div className="h-[750px] w-full border rounded-md overflow-auto">
                 <Table className="min-w-full w-max">
-                <TableHeader>
+                <TableHeader className="sticky top-0 z-10 bg-white dark:bg-gray-950">
                   <TableRow>
                     <TableHead className="w-[50px] sticky left-0 z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                       <Checkbox 
