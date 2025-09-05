@@ -149,6 +149,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, password, workspaceId } = arenaLoginSchema.parse(req.body);
       
+      console.log('Arena login attempt for:', email);
+      
       const response = await fetch('https://api.arenasolutions.com/v1/login', {
         method: 'POST',
         headers: {
@@ -158,21 +160,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       const data = await response.json();
+      console.log('Arena API response status:', response.status);
+      console.log('Arena API response data:', data);
       
-      if (response.status === 400) {
+      if (!response.ok) {
+        console.log('Arena login failed with status:', response.status);
         return res.status(400).json({
-          status: 400,
-          errors: [
-            {
-              code: 4001,
-              message: "The username, password or workspace ID is not valid or you are not allowed to log in due to IP restriction.",
-            }
-          ],
+          message: "The username, password or workspace ID is not valid or you are not allowed to log in due to IP restriction.",
+          errors: data.errors || [{
+            code: 4001,
+            message: "Authentication failed"
+          }]
         });
       }
       
-      res.status(response.status).json(data);
+      // Successful login - ensure we return the expected format
+      console.log('Arena login successful');
+      res.status(200).json({
+        arenaSessionId: data.arenaSessionId,
+        ...data
+      });
     } catch (error) {
+      console.error('Arena login error:', error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid request data", errors: error.errors });
       }
