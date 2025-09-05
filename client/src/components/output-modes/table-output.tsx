@@ -350,7 +350,7 @@ export function TableOutput() {
 
 
   // Random value generation functions
-  const generateRandomValue = (attr: any, exampleValue?: string): string => {
+  const generateRandomValue = (attr: any, exampleValue?: string): any => {
     if (attr.fieldType === 'DROP_DOWN' || attr.fieldType === 'FIXED_DROP_DOWN') {
       if (attr.possibleValues && attr.possibleValues.length > 0) {
         const randomIndex = Math.floor(Math.random() * attr.possibleValues.length);
@@ -373,7 +373,7 @@ export function TableOutput() {
     }
     
     if (attr.fieldType === 'BOOLEAN') {
-      return Math.random() > 0.5 ? 'true' : 'false';
+      return Math.random() > 0.5 ? true : false;
     }
     
     if (attr.fieldType === 'NUMBER' || attr.fieldType === 'POSITIVE_DOUBLE') {
