@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2 } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
+import workspaceImage from '@assets/generated_images/Professional_PLM_workspace_scene_b17b0804.png';
 
 export default function ArenaLogin() {
   const [, setLocation] = useLocation();
@@ -45,91 +46,114 @@ export default function ArenaLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">
-            Arena PLM Login
-          </CardTitle>
-          <CardDescription className="text-center">
-            Sign in to access your Arena PLM workspace
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                placeholder="your.email@company.com"
-                required
-                disabled={isLoading}
-                data-testid="input-email"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                required
-                disabled={isLoading}
-                data-testid="input-password"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="workspaceId">Workspace ID</Label>
-              <Input
-                id="workspaceId"
-                name="workspaceId"
-                type="text"
-                value={formData.workspaceId}
-                onChange={handleInputChange}
-                placeholder="Your Arena workspace ID"
-                required
-                disabled={isLoading}
-                data-testid="input-workspace-id"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={isLoading}
-              data-testid="button-login"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                'Sign In'
+    <div className="min-h-screen bg-background flex">
+      {/* Left side - Login Form */}
+      <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
+        <Card className="w-full max-w-md">
+          <CardHeader className="space-y-1">
+            <CardTitle className="text-2xl font-bold text-center">
+              Arena PLM Login
+            </CardTitle>
+            <CardDescription className="text-center">
+              Sign in to access your Arena PLM workspace
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <Alert variant="destructive">
+                  <AlertDescription>{error}</AlertDescription>
+                </Alert>
               )}
-            </Button>
-          </form>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            <p>Need help accessing Arena PLM?</p>
-            <p className="mt-1">Contact your system administrator</p>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="your.email@company.com"
+                  required
+                  disabled={isLoading}
+                  data-testid="input-email"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  required
+                  disabled={isLoading}
+                  data-testid="input-password"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="workspaceId">Workspace ID</Label>
+                <Input
+                  id="workspaceId"
+                  name="workspaceId"
+                  type="text"
+                  value={formData.workspaceId}
+                  onChange={handleInputChange}
+                  placeholder="Your Arena workspace ID"
+                  required
+                  disabled={isLoading}
+                  data-testid="input-workspace-id"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={isLoading}
+                data-testid="button-login"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Signing in...
+                  </>
+                ) : (
+                  'Sign In'
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 text-center text-sm text-muted-foreground">
+              <p>Need help accessing Arena PLM?</p>
+              <p className="mt-1">Contact your system administrator</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Right side - Image */}
+      <div className="hidden lg:flex flex-1 relative">
+        <img
+          src={workspaceImage}
+          alt="Professional PLM workspace"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20" />
+        <div className="relative z-10 flex flex-col justify-end p-8 text-white">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold">
+              Product Lifecycle Management
+            </h2>
+            <p className="text-lg opacity-90">
+              Streamline your product development with Arena PLM
+            </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }
