@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2 } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
 import workspaceImage from '@assets/generated_images/Professional_PLM_workspace_scene_b17b0804.png';
+import arenaLogo from '@assets/image_1757073133427.png';
 
 export default function ArenaLogin() {
   const [, setLocation] = useLocation();
@@ -49,15 +50,25 @@ export default function ArenaLogin() {
     <div className="min-h-screen bg-background flex">
       {/* Left side - Login Form */}
       <div className="flex-1 flex items-center justify-center p-4 lg:p-8">
-        <Card className="w-full max-w-md">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center">
-              Arena PLM Login
-            </CardTitle>
-            <CardDescription className="text-center">
-              Sign in to access your Arena PLM workspace
-            </CardDescription>
-          </CardHeader>
+        <div className="w-full max-w-md space-y-6">
+          {/* Arena Logo */}
+          <div className="flex justify-center">
+            <img
+              src={arenaLogo}
+              alt="Arena PLM"
+              className="h-12 w-auto"
+            />
+          </div>
+          
+          <Card className="w-full">
+            <CardHeader className="space-y-1">
+              <CardTitle className="text-2xl font-bold text-center">
+                Arena PLM Login
+              </CardTitle>
+              <CardDescription className="text-center">
+                Sign in to access your Arena PLM workspace
+              </CardDescription>
+            </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
@@ -132,7 +143,8 @@ export default function ArenaLogin() {
               <p className="mt-1">Contact your system administrator</p>
             </div>
           </CardContent>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       {/* Right side - Image */}
