@@ -333,6 +333,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (items.length > 0) {
         try {
           const categoryGuid = items[0].categoryGuid;
+          console.log('Fetching category info for:', categoryGuid);
+          
           const categoryResponse = await fetch(`https://api.arenasolutions.com/v1/settings/items/categories/${categoryGuid}`, {
             headers: {
               'arena_session_id': arenaSessionId,
@@ -340,8 +342,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           });
           
+          console.log('Category response status:', categoryResponse.status);
+          
           if (categoryResponse.ok) {
             const categoryData = await categoryResponse.json();
+            console.log('Category data:', JSON.stringify(categoryData.numberingSequencePrefixDefault, null, 2));
+            
             if (categoryData.numberingSequencePrefixDefault) {
               const numberFormatGuid = categoryData.numberingSequencePrefixDefault.guid;
               console.log('Found number format GUID:', numberFormatGuid);
@@ -354,6 +360,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 }
               });
               
+              console.log('Number format fields response status:', fieldsResponse.status);
+              
               if (fieldsResponse.ok) {
                 const fieldsData = await fieldsResponse.json();
                 numberFormatFields = {
@@ -361,8 +369,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   fields: fieldsData.results || []
                 };
                 console.log('Number format fields:', JSON.stringify(numberFormatFields, null, 2));
+              } else {
+                console.log('Failed to fetch number format fields:', await fieldsResponse.text());
               }
+            } else {
+              console.log('No numberingSequencePrefixDefault found in category data');
             }
+          } else {
+            console.log('Failed to fetch category:', await categoryResponse.text());
           }
         } catch (error) {
           console.log('Could not fetch number format details:', error.message);
