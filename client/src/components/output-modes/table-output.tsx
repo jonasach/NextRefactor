@@ -476,6 +476,25 @@ export function TableOutput() {
           }
         });
         
+        // Auto-populate required fields when random data is enabled
+        const isRandomDataEnabled = Object.values(bulkCreationConfig.attributes).some((config: any) => config.random);
+        if (isRandomDataEnabled && categoryAttributes?.results) {
+          // Find all required fields that aren't already populated
+          categoryAttributes.results.forEach((attr: any) => {
+            if (attr.required && !itemAttributes[attr.apiName]) {
+              const randomValue = generateRandomValue(attr);
+              if (randomValue) {
+                if (attr.custom) {
+                  attributeGuidMap[attr.apiName] = attr.guid;
+                  itemAttributes[attr.apiName] = randomValue;
+                } else {
+                  itemAttributes[attr.apiName] = randomValue;
+                }
+              }
+            }
+          });
+        }
+        
         // Generate realistic name and description based on equipment type and number
         const equipmentType = itemAttributes['DVFY3QSGEJ0I1KZ1FONV'] || '';
         const itemNumber = itemAttributes.number || '';
