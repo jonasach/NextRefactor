@@ -630,9 +630,13 @@ export function TableOutput() {
         
         const equipmentDescription = getEquipmentDescription(equipmentType);
         
-        // Override name and description with equipment-specific values
-        itemAttributes.name = equipmentName;
-        itemAttributes.description = equipmentDescription;
+        // Only override name and description if they weren't explicitly set by the user
+        if (!itemAttributes.name) {
+          itemAttributes.name = equipmentName;
+        }
+        if (!itemAttributes.description) {
+          itemAttributes.description = equipmentDescription;
+        }
         
         itemsToCreate.push({
           categoryGuid: bulkCreationConfig.selectedCategoryGuid,
