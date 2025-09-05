@@ -1054,9 +1054,9 @@ export function TableOutput() {
           <div className="h-full">
             <div className="h-[750px] w-full border rounded-md overflow-auto">
                 <Table className="min-w-full w-max">
-                <TableHeader className="sticky top-0 z-10 bg-white dark:bg-gray-950">
+                <TableHeader className="sticky top-0 z-20 bg-white dark:bg-gray-950 shadow-sm border-b border-gray-200 dark:border-gray-700">
                   <TableRow>
-                    <TableHead className="w-[50px] sticky left-0 z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                    <TableHead className="w-[50px] sticky left-0 z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                       <Checkbox 
                         checked={items.length > 0 && items.every((item: ArenaItem) => selectedItems.has(item.guid))}
                         onCheckedChange={(checked) => handleSelectAll(!!checked, items)}
@@ -1066,24 +1066,24 @@ export function TableOutput() {
                     </TableHead>
                     {isItemsMode && (
                       <>
-                        <TableHead className="w-[60px] sticky left-[50px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[60px] sticky left-[50px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Component className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[60px] sticky left-[110px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[60px] sticky left-[110px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Boxes className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
-                        <TableHead className="w-[50px] sticky left-[170px] z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
+                        <TableHead className="w-[50px] sticky left-[170px] z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700">
                           <div className="flex justify-center">
                             <Triangle className="h-4 w-4 text-muted-foreground" />
                           </div>
                         </TableHead>
                       </>
                     )}
-                    <TableHead className={`w-[160px] sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-10 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`}>
+                    <TableHead className={`w-[160px] sticky ${isItemsMode ? 'left-[220px]' : 'left-[50px]'} z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700`}>
                       <button
                         onClick={() => handleSort('number')}
                         className="flex items-center gap-1 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
