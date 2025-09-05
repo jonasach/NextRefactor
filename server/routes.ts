@@ -426,7 +426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (categoryResponse.ok) {
             const categoryData = await categoryResponse.json();
             console.log('Full category response:', JSON.stringify(categoryData, null, 2));
-            console.log('Category data numberingSequencePrefixDefault:', JSON.stringify(categoryData.numberingSequencePrefixDefault, null, 2));
+            console.log('Category data numberFormat:', JSON.stringify(categoryData.numberFormat, null, 2));
             
             if (categoryData.numberFormat) {
               const numberFormatGuid = categoryData.numberFormat.guid;
@@ -453,7 +453,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 console.log('Failed to fetch number format fields:', await fieldsResponse.text());
               }
             } else {
-              console.log('No numberingSequencePrefixDefault found in category data');
+              console.log('No numberFormat found in category data');
             }
           } else {
             console.log('Failed to fetch category:', await categoryResponse.text());
