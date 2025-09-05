@@ -31,7 +31,10 @@ export default function ArenaLogin() {
     try {
       const result = await arenaLogin(formData);
       console.log('Frontend: Login successful, result:', result);
-      setLocation('/dashboard');
+      // Small delay to ensure Arena context state updates before navigation
+      setTimeout(() => {
+        setLocation('/dashboard');
+      }, 100);
     } catch (err) {
       console.error('Frontend: Login failed with error:', err);
       setError(err instanceof Error ? err.message : 'Login failed');
