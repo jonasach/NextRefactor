@@ -387,10 +387,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log('Building number format for:', userNumber);
             
             // Build the fields array based on the number format definition
-            const fields = numberFormatFields.fields.map((field: any) => {
-              if (field.type === 'VALUE_LIST') {
-                // For VALUE_LIST fields, extract the code part from user input
-                // For now, just use a default value or the first available option
+            const fields = numberFormatFields.fields.map((field: any, index: number) => {
+              if (field.type === 'FREE_TEXT') {
+                // For FREE_TEXT fields, use the user input with sequential suffix for uniqueness
+                return {
+                  guid: field.guid,
+                  value: `${userNumber}-${String(i + 1).padStart(3, '0')}`
+                };
+              } else if (field.type === 'VALUE_LIST') {
+                // For VALUE_LIST fields, use first available option
                 const defaultValue = field.possibleValues?.[0]?.value || '160';
                 return {
                   guid: field.guid,
