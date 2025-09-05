@@ -328,9 +328,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const createdItems = [];
       const errors = [];
       
+      // Check if any items have number fields
+      const hasNumberFields = items.some(item => item.attributes.number);
+      console.log('Items with number fields:', hasNumberFields);
+      
       // Get category information and number format fields
       let numberFormatFields = null;
-      if (items.length > 0) {
+      if (items.length > 0 && hasNumberFields) {
         try {
           const categoryGuid = items[0].categoryGuid;
           console.log('Fetching category info for:', categoryGuid);
