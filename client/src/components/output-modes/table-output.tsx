@@ -1054,7 +1054,7 @@ export function TableOutput() {
           <div className="h-full flex flex-col">
             {/* Fixed Header */}
             <div className="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-950 z-10 shadow-sm">
-              <Table className="min-w-full w-max">
+              <Table className="min-w-full w-max table-fixed">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[50px] sticky left-0 z-30 bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-700" style={{ position: 'sticky', top: '0px', left: '0px' }}>
@@ -1279,7 +1279,7 @@ export function TableOutput() {
             
             {/* Scrollable Body */}
             <div className="flex-1 overflow-auto border rounded-b-md">
-              <Table className="min-w-full w-max">
+              <Table className="min-w-full w-max table-fixed">
                 <TableBody>
                   {items.map((item: ArenaItem) => (
                     <TableRow
