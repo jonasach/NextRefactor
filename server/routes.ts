@@ -365,7 +365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
         } catch (error) {
-          console.log('Could not fetch number format details:', error);
+          console.log('Could not fetch number format details:', error.message);
         }
       }
 
@@ -443,7 +443,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             delete item.attributes.number; // Remove from attributes
             console.log('Number format being sent:', JSON.stringify(numberFormat, null, 2));
           } else if (item.attributes.number) {
-            console.log('Removing number field - no format fields available, Arena will auto-generate:', item.attributes.number);
+            console.log('No number format fields available - removing number field, Arena will auto-generate:', item.attributes.number);
             delete item.attributes.number;
           }
           
