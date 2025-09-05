@@ -205,12 +205,21 @@ export function TableOutput() {
   // Bulk delete mutation
   const bulkDeleteMutation = useMutation({
     mutationFn: async (itemGuids: string[]) => {
-      const response = await apiRequest('/api/arena/bulk-delete-items', 'POST', {
-        itemGuids
-      }, {
-        'arena-session-id': arenaSessionId || ''
+      const response = await fetch('/api/arena/bulk-delete-items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena-session-id': arenaSessionId || ''
+        },
+        body: JSON.stringify({ itemGuids })
       });
-      return response;
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Delete failed' }));
+        throw new Error(errorData.message || `HTTP ${response.status}`);
+      }
+
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
