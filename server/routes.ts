@@ -559,7 +559,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               
               // Special handling for 'name' field
               if (apiName === 'name') {
-                // If name is null/empty and we have a number, use the number as name
+                // If name is null/empty and we have a number, use the generated number as name
                 if ((!value || value.trim() === '') && numberFormat && numberFormat.fields && numberFormat.fields.length > 0) {
                   // Get the generated number value from the first number format field
                   fieldValue = numberFormat.fields[0].value;
@@ -578,6 +578,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     fieldValue = `${value} ${i + 1}`;
                   }
                   // If i === 0, use the original value as is
+                }
+                
+                // Special case: if the name matches the original number pattern, 
+                // make it sequence with the actual generated numbers
+                if (value && numberFormat && numberFormat.fields && numberFormat.fields.length > 0) {
+                  const originalNumber = items[0].attributes.number;
+                  if (value === originalNumber || value.startsWith(originalNumber.replace(/\d+$/, ''))) {
+                    fieldValue = numberFormat.fields[0].value;
+                  }
                 }
               }
               
