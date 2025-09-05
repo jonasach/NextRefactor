@@ -1055,6 +1055,19 @@ export function TableOutput() {
               <Plus className="h-4 w-4 md:mr-1" />
               <span className="hidden md:inline">Bulk Create</span>
             </Button>
+
+            {/* Bulk Delete Button */}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleBulkDelete}
+              disabled={selectedItems.size === 0}
+              className="border-red-300 text-red-700 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+              data-testid="button-bulk-delete"
+            >
+              <X className="h-4 w-4 md:mr-1" />
+              <span className="hidden md:inline">Delete ({selectedItems.size})</span>
+            </Button>
             
             {/* View Toggle */}
             <div className="flex items-center gap-1 bg-white border rounded-lg p-1">
@@ -2596,6 +2609,50 @@ export function TableOutput() {
                     className="flex-1 bg-green-600 hover:bg-green-700"
                   >
                     Create {bulkCreationConfig.rowCount} Items
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Bulk Delete Confirmation Dialog */}
+      {isBulkDeleteOpen && (
+        <>
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 transition-opacity duration-300"
+            onClick={() => setIsBulkDeleteOpen(false)}
+          />
+          
+          {/* Dialog */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 shadow-xl max-w-md w-full">
+              <div className="px-6 py-4 border-b border-red-100 dark:border-gray-600 bg-red-50 dark:bg-gray-800">
+                <h3 className="text-lg font-semibold text-red-800 dark:text-red-300">Confirm Bulk Delete</h3>
+              </div>
+              
+              <div className="p-6">
+                <p className="text-gray-700 dark:text-gray-300 mb-4">
+                  Are you sure you want to delete <strong>{selectedItems.size} item(s)</strong>? This action cannot be undone.
+                </p>
+                
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsBulkDeleteOpen(false)}
+                    className="flex-1"
+                    disabled={bulkDeleteMutation.isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={confirmBulkDelete}
+                    disabled={bulkDeleteMutation.isPending}
+                    className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    {bulkDeleteMutation.isPending ? 'Deleting...' : `Delete ${selectedItems.size} Items`}
                   </Button>
                 </div>
               </div>
