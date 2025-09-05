@@ -1784,17 +1784,6 @@ export function TableOutput() {
                         </h4>
                       </div>
 
-                      {/* Workflow Progress for Changes */}
-                      {isChangesMode && (
-                        <div className="py-2">
-                          <div className="text-xs text-muted-foreground mb-1">Workflow Progress</div>
-                          <WorkflowProgressMonitor 
-                            currentStatus={(item as any).lifecycleStatus?.type}
-                            className="justify-start"
-                          />
-                        </div>
-                      )}
-
                       {/* Dates and Revision */}
                       <div className="space-y-2">
                         <div className="flex justify-between text-xs text-muted-foreground">
