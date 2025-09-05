@@ -309,6 +309,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk item deletion endpoint
+  app.post("/api/arena/bulk-delete-items", async (req: Request, res: Response) => {
+    try {
+      const arenaSessionId = req.headers['arena-session-id'] as string;
+      const { itemGuids } = req.body;
+
+      if (!arenaSessionId) {
+        return res.status(400).json({ message: 'Arena session ID is required' });
+      }
+
+      if (!itemGuids || !Array.isArray(itemGuids) || itemGuids.length === 0) {
+        return res.status(400).json({ message: 'Item GUIDs array is required' });
+      }
+
+      console.log('Bulk deleting items:', itemGuids.length);
+      
+      const deletedItems = [];
+      const errors = [];
+
+      for (let i = 0; i < itemGuids.length; i++) {
+        const itemGuid = itemGuids[i];
+        console.log(`Deleting item ${i + 1}/${itemGuids.length}: ${itemGuid}`);
+
+        try {
+          const response = await fetch(`https://api.arenasolutions.com/v1/items/${itemGuid}`, {
+            method: 'DELETE',
+            headers: {
+              'arena_session_id': arenaSessionId,
+              'Content-Type': 'application/json',
+            }
+          });
+
+          console.log(`Delete response status for ${itemGuid}:`, response.status);
+
+          if (response.status === 204 || response.status === 200) {
+            console.log(`Successfully deleted item: ${itemGuid}`);
+            deletedItems.push(itemGuid);
+          } else {
+            const errorText = await response.text();
+            console.log(`Failed to delete item ${itemGuid}:`, response.status, errorText);
+            errors.push({
+              itemGuid,
+              status: response.status,
+              error: errorText || 'Delete failed'
+            });
+          }
+
+        } catch (itemError) {
+          console.error(`Error deleting item ${itemGuid}:`, itemError);
+          errors.push({
+            itemGuid,
+            error: itemError instanceof Error ? itemError.message : 'Unknown error'
+          });
+        }
+      }
+
+      const result = {
+        success: deletedItems.length,
+        failed: errors.length,
+        deletedItems,
+        errors
+      };
+
+      console.log('Bulk deletion completed:', result);
+      res.status(200).json(result);
+
+    } catch (error) {
+      console.error('Bulk deletion error:', error);
+      res.status(500).json({ message: "Failed to delete items" });
+    }
+  });
+
   // Bulk item creation endpoint
   app.post("/api/arena/bulk-create-items", async (req: Request, res: Response) => {
     try {

@@ -182,7 +182,61 @@ export function TableOutput() {
       setEditedAttributes({});
     }
   };
+
+  // Handle bulk delete
+  const handleBulkDelete = () => {
+    const selectedGuids = Array.from(selectedItems);
+    if (selectedGuids.length === 0) {
+      toast({
+        title: "No Items Selected",
+        description: "Please select items to delete first.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setIsBulkDeleteOpen(true);
+  };
+
+  const confirmBulkDelete = () => {
+    const selectedGuids = Array.from(selectedItems);
+    bulkDeleteMutation.mutate(selectedGuids);
+  };
   
+  // Bulk delete mutation
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async (itemGuids: string[]) => {
+      const response = await apiRequest('/api/arena/bulk-delete-items', 'POST', {
+        itemGuids
+      }, {
+        'arena-session-id': arenaSessionId || ''
+      });
+      return response;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Bulk Delete Complete",
+        description: `Successfully deleted ${data.success} item(s). ${data.failed > 0 ? `${data.failed} failed.` : ''}`,
+      });
+      
+      // Clear selections and close dialog
+      setSelectedItems(new Set());
+      setIsBulkDeleteOpen(false);
+      
+      // Refetch the data to update the table
+      queryClient.invalidateQueries({ 
+        queryKey: ['arena', 'items', selectedGUID] 
+      });
+    },
+    onError: (error: any) => {
+      console.error('Bulk delete error:', error);
+      toast({
+        title: "Bulk Delete Failed",
+        description: error.message || "Failed to delete items",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Save mutation
   const saveMutation = useMutation({
     mutationFn: async (itemGuid: string) => {
@@ -318,6 +372,7 @@ export function TableOutput() {
   
   // Bulk creation state
   const [isBulkCreationOpen, setIsBulkCreationOpen] = useState(false);
+  const [isBulkDeleteOpen, setIsBulkDeleteOpen] = useState(false);
   const [bulkCreationConfig, setBulkCreationConfig] = useState({
     selectedCategoryGuid: '',
     rowCount: 1,
