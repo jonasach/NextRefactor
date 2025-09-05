@@ -579,15 +579,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   }
                   // If i === 0, use the original value as is
                 }
-                
-                // Special case: if the name matches the original number pattern, 
-                // make it sequence with the actual generated numbers
-                if (value && numberFormat && numberFormat.fields && numberFormat.fields.length > 0) {
-                  const originalNumber = items[0].attributes.number;
-                  if (value === originalNumber || value.startsWith(originalNumber.replace(/\d+$/, ''))) {
-                    fieldValue = numberFormat.fields[0].value;
-                  }
-                }
               }
               
               standardFields[apiName] = fieldValue;
