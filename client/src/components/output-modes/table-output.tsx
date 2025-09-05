@@ -477,7 +477,11 @@ export function TableOutput() {
         });
         
         // Auto-populate required fields when random data is enabled
-        const isRandomDataEnabled = Object.values(bulkCreationConfig.attributes).some((config: any) => config.random);
+        // Random is enabled by default (checkboxes default to true), so check if ANY random checkbox is enabled
+        const isRandomDataEnabled = Object.values(bulkCreationConfig.attributes).some((config: any) => 
+          config.random !== false // Default is true, so anything not explicitly false means random is enabled
+        ) || Object.keys(bulkCreationConfig.attributes).length === 0; // If no attributes configured, default to random mode
+        
         if (isRandomDataEnabled && categoryAttributes?.results) {
           // Find all required fields that aren't already populated
           categoryAttributes.results.forEach((attr: any) => {
