@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GitBranch, FileText, User, Calendar, Tag, ArrowRight, Play, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useArena } from '@/contexts/arena-context';
 
 interface FlowNode {
   id: string;
@@ -20,6 +22,19 @@ interface QualityTreeViewProps {
 }
 
 export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
+  const { arenaGet, arenaSessionId } = useArena();
+  
+  // Get template details if we have a template GUID
+  const mainProcess = data?.[0];
+  const templateGuid = mainProcess?.template?.guid;
+  
+  const { data: templateData } = useQuery({
+    queryKey: ['quality-template', templateGuid],
+    queryFn: () => arenaGet(`settings/qualityprocesses/templates/${templateGuid}`),
+    enabled: !!templateGuid && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   // Transform quality data into flow chart structure
   const flowData = useMemo(() => {
     if (!data || data.length === 0) return [];
@@ -28,44 +43,98 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     const mainProcess = data[0];
     if (!mainProcess) return [];
 
-    // Extract steps from the quality process template
-    const templateSteps = mainProcess.template?.steps || mainProcess.steps || [];
+    console.log('Quality Process Data:', mainProcess);
+
+    // Get the template data which contains the steps definition  
+    // Try to get steps from fetched template data, then fallback to process data
+    let templateSteps = templateData?.steps || mainProcess.template?.steps || mainProcess.steps || [];
+    
+    console.log('Template Steps:', templateSteps);
+    console.log('Template Data:', templateData);
     
     const nodes: FlowNode[] = [
-      // Main process node (starting point)
+      // Main process node (starting point) - show the actual event
       {
         id: mainProcess.guid || 'main',
-        name: mainProcess.name || mainProcess.title || 'Quality Process',
+        name: mainProcess.number || mainProcess.name || 'Quality Event',
         type: 'process',
         status: mainProcess.status?.toLowerCase() || 'in-progress',
-        assignee: mainProcess.owner?.fullName || mainProcess.creator?.fullName,
+        assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
         data: mainProcess,
         position: { x: 50, y: 50 }
       }
     ];
 
-    // Add step nodes flowing horizontally
-    templateSteps.forEach((step: any, index: number) => {
-      nodes.push({
-        id: step.guid || `step-${index}`,
-        name: step.name || `Step ${index + 1}`,
-        type: 'step',
-        status: index === 0 ? 'in-progress' : 'pending',
-        assignee: step.assignee || 'Quality Team',
-        data: step,
-        position: { x: 300 + (index * 250), y: 50 }
-      });
-    });
+    // Add step nodes flowing horizontally - use actual template steps
+    if (templateSteps && templateSteps.length > 0) {
+      templateSteps.forEach((step: any, index: number) => {
+        // Determine step status based on current step and process status
+        let stepStatus = 'pending';
+        if (mainProcess.currentStep?.guid === step.guid) {
+          stepStatus = mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress';
+        } else if (mainProcess.status?.toLowerCase() === 'completed') {
+          stepStatus = 'completed';
+        }
 
-    // Add completion node
-    if (templateSteps.length > 0) {
+        nodes.push({
+          id: step.guid || `step-${index}`,
+          name: step.name || `Step ${index + 1}`,
+          type: 'step',
+          status: stepStatus,
+          assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
+          data: step,
+          position: { x: 250 + (index * 200), y: 50 }
+        });
+      });
+
+      // Add completion node
       nodes.push({
         id: 'completion',
-        name: 'Process Complete',
+        name: 'Complete',
         type: 'end',
-        status: 'pending',
-        position: { x: 300 + (templateSteps.length * 250), y: 50 }
+        status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
+        position: { x: 250 + (templateSteps.length * 200), y: 50 }
       });
+    } else {
+      // If no template steps, create a simplified flow with current step
+      if (mainProcess.currentStep) {
+        nodes.push({
+          id: mainProcess.currentStep.guid || 'current-step',
+          name: mainProcess.currentStep.name || 'Current Step',
+          type: 'step',
+          status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress',
+          assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0] || 'Team',
+          data: mainProcess.currentStep,
+          position: { x: 250, y: 50 }
+        });
+
+        // Add a few common quality process steps for visual flow
+        const commonSteps = [
+          { name: 'Investigation', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' },
+          { name: 'Root Cause Analysis', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' },
+          { name: 'Corrective Action', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' }
+        ];
+
+        commonSteps.forEach((step, index) => {
+          nodes.push({
+            id: `common-step-${index}`,
+            name: step.name,
+            type: 'step',
+            status: step.status,
+            assignee: 'Team',
+            data: { name: step.name },
+            position: { x: 450 + (index * 200), y: 50 }
+          });
+        });
+
+        nodes.push({
+          id: 'completion',
+          name: 'Complete',
+          type: 'end',
+          status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
+          position: { x: 450 + (commonSteps.length * 200), y: 50 }
+        });
+      }
     }
 
     return nodes;
@@ -138,10 +207,10 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   };
 
   const renderConnector = (fromNode: FlowNode, toNode: FlowNode) => {
-    const startX = fromNode.position.x + 120; // Node width
-    const startY = fromNode.position.y + 40; // Half node height
+    const startX = fromNode.position.x + 144; // Node width (36 * 4 = 144px)
+    const startY = fromNode.position.y + 48; // Half node height (24 * 2 = 48px)
     const endX = toNode.position.x;
-    const endY = toNode.position.y + 40;
+    const endY = toNode.position.y + 48;
     
     return (
       <svg
@@ -187,7 +256,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       <Card
         key={node.id}
         className={cn(
-          "absolute w-32 h-20 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 z-20",
+          "absolute w-36 h-24 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 z-20",
           colors.border,
           colors.bg
         )}
@@ -246,7 +315,15 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         <div className="flex items-center gap-2 mb-6">
           <GitBranch className="h-5 w-5 text-blue-600" />
           <h3 className="text-lg font-semibold">Quality Process Flow</h3>
-          <Badge variant="secondary">{flowData[0]?.name || 'Process'}</Badge>
+          <Badge variant="secondary" className="text-sm font-medium">
+            {data[0]?.name || data[0]?.title || 'Quality Event'} 
+            {data[0]?.number && ` (${data[0].number})`}
+          </Badge>
+          {data[0]?.status && (
+            <Badge variant={data[0].status.toLowerCase() === 'completed' ? 'outline' : 'default'}>
+              {data[0].status}
+            </Badge>
+          )}
         </div>
         
         <div 
