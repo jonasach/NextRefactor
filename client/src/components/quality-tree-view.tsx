@@ -506,60 +506,66 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
             className="absolute top-0 left-0 pointer-events-none z-10"
             style={{ width: '100%', height: '100%' }}
           >
-            {/* Connect root to all steps */}
+            {/* Draw all connections systematically */}
             {(() => {
+              const allConnections: JSX.Element[] = [];
+              
+              // 1. Connect root to ALL steps
               const rootNode = flowData.find(n => n.type === 'process');
               const stepNodes = flowData.filter(n => n.type === 'step');
               
-              if (!rootNode || !stepNodes.length) return null;
+              if (rootNode && stepNodes.length > 0) {
+                stepNodes.forEach(stepNode => {
+                  allConnections.push(
+                    <g key={`root-to-${stepNode.id}`}>
+                      <line
+                        x1={rootNode.position.x + 200}
+                        y1={rootNode.position.y + 12}
+                        x2={stepNode.position.x}
+                        y2={stepNode.position.y + 12}
+                        stroke="#6b7280"
+                        strokeWidth="2"
+                      />
+                      <circle
+                        cx={stepNode.position.x - 4}
+                        cy={stepNode.position.y + 12}
+                        r="2"
+                        fill="#6b7280"
+                      />
+                    </g>
+                  );
+                });
+              }
               
-              return stepNodes.map(stepNode => (
-                <g key={`root-to-${stepNode.id}`}>
-                  <line
-                    x1={rootNode.position.x + 200}
-                    y1={rootNode.position.y + 12}
-                    x2={stepNode.position.x}
-                    y2={stepNode.position.y + 12}
-                    stroke="#94a3b8"
-                    strokeWidth="2"
-                  />
-                  <circle
-                    cx={stepNode.position.x - 4}
-                    cy={stepNode.position.y + 12}
-                    r="2"
-                    fill="#94a3b8"
-                  />
-                </g>
-              ));
-            })()}
-            
-            {/* Connect steps to their affected items */}
-            {(() => {
-              const stepNodes = flowData.filter(n => n.type === 'step');
-              
-              return stepNodes.map(stepNode => {
-                const affectedNodes = flowData.filter(n => n.id.startsWith(`${stepNode.id}-affected`));
+              // 2. Connect each step to ALL its affected items  
+              stepNodes.forEach(stepNode => {
+                const affectedNodes = flowData.filter(n => 
+                  n.type === 'affected' && n.id.startsWith(`${stepNode.id}-affected`)
+                );
                 
-                return affectedNodes.map(affectedNode => (
-                  <g key={`step-to-${affectedNode.id}`}>
-                    <line
-                      x1={stepNode.position.x + 200}
-                      y1={stepNode.position.y + 12}
-                      x2={affectedNode.position.x}
-                      y2={affectedNode.position.y + 12}
-                      stroke="#cbd5e1"
-                      strokeWidth="1"
-                      strokeDasharray="4,2"
-                    />
-                    <circle
-                      cx={affectedNode.position.x - 4}
-                      cy={affectedNode.position.y + 12}
-                      r="2"
-                      fill="#cbd5e1"
-                    />
-                  </g>
-                ));
-              }).flat();
+                affectedNodes.forEach(affectedNode => {
+                  allConnections.push(
+                    <g key={`step-to-${affectedNode.id}`}>
+                      <line
+                        x1={stepNode.position.x + 200}
+                        y1={stepNode.position.y + 12}
+                        x2={affectedNode.position.x}
+                        y2={affectedNode.position.y + 12}
+                        stroke="#6b7280"
+                        strokeWidth="2"
+                      />
+                      <circle
+                        cx={affectedNode.position.x - 4}
+                        cy={affectedNode.position.y + 12}
+                        r="2"
+                        fill="#6b7280"
+                      />
+                    </g>
+                  );
+                });
+              });
+              
+              return allConnections;
             })()}
           </svg>
           
