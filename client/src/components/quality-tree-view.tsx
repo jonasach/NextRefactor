@@ -231,7 +231,13 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
             // Generate display name based on type and available details
             let displayName = `${affectedItem.affected?.type || 'Item'} ${affectedIndex + 1}`;
             if (itemDetails) {
-              displayName = itemDetails.name || itemDetails.title || itemDetails.number || displayName;
+              const name = itemDetails.name || itemDetails.title || displayName;
+              const number = itemDetails.number;
+              if (number && number !== name) {
+                displayName = `${number}, ${name}`;
+              } else {
+                displayName = name;
+              }
             }
             
             nodes.push({
@@ -425,6 +431,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   }
 
   // Calculate the bounds for the flow chart
+  const minX = Math.min(...flowData.map(node => node.position.x)) - 50;
+  const minY = Math.min(...flowData.map(node => node.position.y)) - 50;
   const maxX = Math.max(...flowData.map(node => node.position.x + 300));
   const maxY = Math.max(...flowData.map(node => node.position.y + 40));
 
@@ -482,11 +490,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           <div
             className="relative origin-top-left"
             style={{
-              width: Math.max(maxX + 100, 1400),
-              height: Math.max(maxY + 100, 600),
+              width: Math.max(maxX - minX + 200, 1400),
+              height: Math.max(maxY - minY + 200, 600),
               minHeight: '600px',
               minWidth: '1400px',
-              transform: `scale(${zoom}) translate(${panX}px, ${panY}px)`
+              transform: `scale(${zoom}) translate(${panX - minX}px, ${panY - minY}px)`
             }}
           >
           {/* Render decision tree connectors */}
