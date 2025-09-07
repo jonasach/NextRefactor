@@ -135,11 +135,11 @@ export function ListNav() {
     }
   };
   
-  // Filter and sort items based on both search terms
+  // Filter and sort items based on PRIMARY search term only (secondary search is for items, not categories)
   const filteredAndSortedResults = useMemo(() => {
     let results = arenaData?.results || [];
     
-    // Filter by primary search term
+    // Filter by primary search term only
     if (searchTerm.trim()) {
       const searchLower = searchTerm.toLowerCase();
       results = results.filter((item: ArenaListItem) => {
@@ -156,22 +156,7 @@ export function ListNav() {
       });
     }
     
-    // Filter by secondary search term (additional filtering)
-    if (secondarySearchTerm.trim()) {
-      const secondarySearchLower = secondarySearchTerm.toLowerCase();
-      results = results.filter((item: ArenaListItem) => {
-        const searchableText = [
-          item.name,
-          item.number,
-          item.title,
-          item.shortName,
-          item.description,
-          typeof item.category === 'string' ? item.category : item.category?.name
-        ].filter(Boolean).join(' ').toLowerCase();
-        
-        return searchableText.includes(secondarySearchLower);
-      });
-    }
+    // Note: secondarySearchTerm is NOT used here - it's only for filtering items within categories
     
     // Sort results alphabetically by name
     return results.sort((a: ArenaListItem, b: ArenaListItem) => {
@@ -179,7 +164,7 @@ export function ListNav() {
       const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
-  }, [arenaData?.results, searchTerm, secondarySearchTerm]);
+  }, [arenaData?.results, searchTerm]);
 
   if (!selectedItemWorld) {
     return (
