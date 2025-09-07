@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save, Edit, Triangle } from 'lucide-react';
+import { Search, Package, AlertCircle, ChevronLeft, ChevronRight, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, TableIcon, Grid, ArrowUpDown, ArrowUp, ArrowDown, FileText as SingleIcon, SkipBack, SkipForward, Plus, Settings, Boxes, Component, Save, Edit, Triangle, GitBranch, Type } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
@@ -27,6 +27,7 @@ import { useArena } from '@/contexts/arena-context';
 import { useScreenSize } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { WorkflowProgressMonitor } from '@/components/ui/workflow-progress-monitor';
+import { QualityTreeView } from '@/components/quality-tree-view';
 
 // Format date from ISO string to MM/DD/YYYY
 const formatDate = (dateString: string | undefined) => {
@@ -136,7 +137,8 @@ export function QualityTableOutput() {
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'single'>('table');
+  const [viewMode, setViewMode] = useState<'table' | 'cards' | 'single' | 'tree'>('table');
+  const [showButtonText, setShowButtonText] = useState(true); // Quality-specific: toggle for button text
   const [sortConfig, setSortConfig] = useState<{
     key: keyof ArenaItem | null;
     direction: 'asc' | 'desc';
@@ -1097,7 +1099,7 @@ export function QualityTableOutput() {
               data-testid="button-view-table"
             >
               <TableIcon className="h-4 w-4 mr-1" />
-              {screenSize !== 'mobile' && 'Table'}
+              {screenSize !== 'mobile' && showButtonText && 'Table'}
             </Button>
             <Button
               variant={viewMode === 'cards' ? 'default' : 'ghost'}
@@ -1107,7 +1109,7 @@ export function QualityTableOutput() {
               data-testid="button-view-cards"
             >
               <Grid className="h-4 w-4 mr-1" />
-              {screenSize !== 'mobile' && 'Cards'}
+              {screenSize !== 'mobile' && showButtonText && 'Cards'}
             </Button>
             <Button
               variant={viewMode === 'single' ? 'default' : 'ghost'}
@@ -1117,7 +1119,31 @@ export function QualityTableOutput() {
               data-testid="button-view-single"
             >
               <SingleIcon className="h-4 w-4 mr-1" />
-              {screenSize !== 'mobile' && 'Single'}
+              {screenSize !== 'mobile' && showButtonText && 'Single'}
+            </Button>
+            <Button
+              variant={viewMode === 'tree' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('tree')}
+              className="h-8 px-3"
+              data-testid="button-view-tree"
+            >
+              <GitBranch className="h-4 w-4 mr-1" />
+              {screenSize !== 'mobile' && showButtonText && 'Tree'}
+            </Button>
+          </div>
+          
+          {/* Quality-specific: Button Text Toggle */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowButtonText(!showButtonText)}
+              className="h-8 px-3"
+              data-testid="button-toggle-text"
+            >
+              <Type className="h-4 w-4 mr-1" />
+              {screenSize !== 'mobile' && (showButtonText ? 'Hide Text' : 'Show Text')}
             </Button>
           </div>
           </div>
@@ -1158,6 +1184,15 @@ export function QualityTableOutput() {
               </CardContent>
             </Card>
           </div>
+        ) : viewMode === 'tree' ? (
+          // Quality Tree View - Shows quality process relationships
+          <QualityTreeView 
+            data={items} 
+            onItemSelect={(item) => {
+              setSelectedItemGuid(item.guid);
+              setIsDetailOpen(true);
+            }}
+          />
         ) : viewMode === 'table' ? (
           // Table View
           <div className="h-full overflow-auto">
