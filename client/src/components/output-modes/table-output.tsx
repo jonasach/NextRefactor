@@ -781,7 +781,26 @@ export function TableOutput() {
           console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID, searchTerm ? `with search: ${searchTerm}` : '');
         }
         
-        const response = await arenaGet(endpoint);
+        let response;
+        if (searchTerm.trim() && selectedItemWorld?.arenaEndPoint === 'settings/items/categories') {
+          // For search requests, use direct fetch to avoid URL transformation issues
+          console.log('TableOutput: Using direct fetch for search with encoded criteria');
+          const fetchResponse = await fetch(`/api/arena/get?endpoint=${encodeURIComponent(endpoint)}`, {
+            headers: {
+              'arena-session-id': arenaSessionId || '',
+            }
+          });
+          
+          if (!fetchResponse.ok) {
+            throw new Error(`Search failed: ${fetchResponse.status}`);
+          }
+          
+          response = await fetchResponse.json();
+        } else {
+          // Use normal arenaGet for non-search requests
+          response = await arenaGet(endpoint);
+        }
+        
         console.log('TableOutput: Fetched category items:', selectedGUID, response);
         return response;
       } catch (error) {
