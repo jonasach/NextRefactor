@@ -386,7 +386,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     return (
       <Card
         key={node.id}
-        className="absolute cursor-pointer transition-all duration-200 hover:opacity-90 z-20 rounded-full px-4 py-1.5 bg-gray-800 dark:bg-gray-700 text-white border border-gray-600"
+        className="absolute cursor-pointer transition-all duration-200 hover:opacity-90 z-20 rounded-full px-3 py-0.5 bg-gray-800 dark:bg-gray-700 text-white border border-gray-600"
         style={{
           left: `${node.position.x}px`,
           top: `${node.position.y}px`,
@@ -399,10 +399,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           }
         }}
       >
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          {node.status === 'completed' && <span className="text-green-400">✓</span>}
-          {node.status === 'in-progress' && <span className="text-orange-400">⏳</span>}
-          {node.status === 'pending' && <span className="text-gray-400">○</span>}
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          {getNodeIcon(node)}
+          {node.status === 'completed' && <span className="text-green-400 text-sm">✓</span>}
+          {node.status === 'in-progress' && <span className="text-orange-400 text-sm">⏳</span>}
+          {node.status === 'pending' && <span className="text-gray-400 text-sm">○</span>}
           <span className="text-sm font-medium text-white">
             {node.name}
           </span>
@@ -427,10 +428,14 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   const maxX = Math.max(...flowData.map(node => node.position.x + 300));
   const maxY = Math.max(...flowData.map(node => node.position.y + 40));
 
+  const [zoom, setZoom] = React.useState(1);
+  const [panX, setPanX] = React.useState(0);
+  const [panY, setPanY] = React.useState(0);
+
   return (
-    <div className="h-full overflow-auto bg-gray-50 dark:bg-gray-900">
-      <div className="p-4">
-        <div className="flex items-center gap-2 mb-6">
+    <div className="h-full overflow-hidden bg-gray-50 dark:bg-gray-900">
+      <div className="p-4 h-full flex flex-col">
+        <div className="flex items-center gap-2 mb-4">
           <h3 className="text-lg font-semibold">Quality Process Flow</h3>
           <Badge variant="secondary" className="text-sm font-medium">
             {data[0]?.name || data[0]?.title || 'Quality Event'} 
@@ -441,25 +446,47 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               {data[0].status}
             </Badge>
           )}
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+              className="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+            >
+              −
+            </button>
+            <span className="text-xs font-mono w-12 text-center">{Math.round(zoom * 100)}%</span>
+            <button
+              onClick={() => setZoom(Math.min(2, zoom + 0.25))}
+              className="px-2 py-1 text-xs bg-gray-200 dark:bg-gray-700 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+            >
+              +
+            </button>
+            <button
+              onClick={() => { setZoom(1); setPanX(0); setPanY(0); }}
+              className="px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
+            >
+              Reset
+            </button>
+          </div>
         </div>
         
         <div 
-          className="relative bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg overflow-auto"
-          style={{
-            width: '100%',
-            height: '700px',
-            maxWidth: '100%',
-            overflowX: 'auto',
-            overflowY: 'auto'
+          className="relative bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg overflow-auto flex-1"
+          onWheel={(e) => {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              const delta = e.deltaY > 0 ? -0.1 : 0.1;
+              setZoom(Math.max(0.5, Math.min(2, zoom + delta)));
+            }
           }}
         >
           <div
-            className="relative"
+            className="relative origin-top-left"
             style={{
               width: Math.max(maxX + 100, 1400),
               height: Math.max(maxY + 100, 600),
               minHeight: '600px',
-              minWidth: '1400px'
+              minWidth: '1400px',
+              transform: `scale(${zoom}) translate(${panX}px, ${panY}px)`
             }}
           >
           {/* Render decision tree connectors */}
@@ -478,14 +505,14 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                   >
                     <line
                       x1={node.position.x + 200}
-                      y1={node.position.y + 15}
+                      y1={node.position.y + 12}
                       x2={stepNode.position.x}
-                      y2={stepNode.position.y + 15}
+                      y2={stepNode.position.y + 12}
                       stroke="#94a3b8"
                       strokeWidth="2"
                     />
                     <polygon
-                      points={`${stepNode.position.x - 8},${stepNode.position.y + 9} ${stepNode.position.x - 8},${stepNode.position.y + 21} ${stepNode.position.x + 2},${stepNode.position.y + 15}`}
+                      points={`${stepNode.position.x - 8},${stepNode.position.y + 6} ${stepNode.position.x - 8},${stepNode.position.y + 18} ${stepNode.position.x + 2},${stepNode.position.y + 12}`}
                       fill="#94a3b8"
                     />
                   </svg>
@@ -505,15 +532,15 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                   >
                     <line
                       x1={node.position.x + 200}
-                      y1={node.position.y + 15}
+                      y1={node.position.y + 12}
                       x2={affectedNode.position.x}
-                      y2={affectedNode.position.y + 15}
+                      y2={affectedNode.position.y + 12}
                       stroke="#cbd5e1"
                       strokeWidth="1"
                       strokeDasharray="4,2"
                     />
                     <polygon
-                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 9} ${affectedNode.position.x - 6},${affectedNode.position.y + 21} ${affectedNode.position.x + 2},${affectedNode.position.y + 15}`}
+                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 6} ${affectedNode.position.x - 6},${affectedNode.position.y + 18} ${affectedNode.position.x + 2},${affectedNode.position.y + 12}`}
                       fill="#cbd5e1"
                     />
                   </svg>
