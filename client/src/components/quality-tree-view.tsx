@@ -316,7 +316,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           >
           {/* Render decision tree connectors */}
           {flowData.map((node) => {
-            const connections = [];
+            const connections: JSX.Element[] = [];
             
             // Connect root to level 1 steps
             if (node.type === 'process') {
