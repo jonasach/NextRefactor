@@ -497,67 +497,67 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               transform: `scale(${zoom}) translate(${panX - minX}px, ${panY - minY}px)`
             }}
           >
-          {/* Render decision tree connectors */}
-          {flowData.map((node) => {
-            const connections: JSX.Element[] = [];
+          {/* Render all connections */}
+          <svg
+            className="absolute top-0 left-0 pointer-events-none z-10"
+            style={{ width: '100%', height: '100%' }}
+          >
+            {/* Connect root to all steps */}
+            {(() => {
+              const rootNode = flowData.find(n => n.type === 'process');
+              const stepNodes = flowData.filter(n => n.type === 'step');
+              
+              if (!rootNode || !stepNodes.length) return null;
+              
+              return stepNodes.map(stepNode => (
+                <g key={`root-to-${stepNode.id}`}>
+                  <line
+                    x1={rootNode.position.x + 200}
+                    y1={rootNode.position.y + 12}
+                    x2={stepNode.position.x}
+                    y2={stepNode.position.y + 12}
+                    stroke="#94a3b8"
+                    strokeWidth="2"
+                  />
+                  <circle
+                    cx={stepNode.position.x - 4}
+                    cy={stepNode.position.y + 12}
+                    r="2"
+                    fill="#94a3b8"
+                  />
+                </g>
+              ));
+            })()}
             
-            // Connect root to level 1 steps
-            if (node.type === 'process') {
-              const level1Nodes = flowData.filter(n => n.type === 'step');
-              level1Nodes.forEach(stepNode => {
-                connections.push(
-                  <svg
-                    key={`root-${stepNode.id}`}
-                    className="absolute top-0 left-0 pointer-events-none z-10"
-                    style={{ width: '100%', height: '100%' }}
-                  >
+            {/* Connect steps to their affected items */}
+            {(() => {
+              const stepNodes = flowData.filter(n => n.type === 'step');
+              
+              return stepNodes.map(stepNode => {
+                const affectedNodes = flowData.filter(n => n.id.startsWith(`${stepNode.id}-affected`));
+                
+                return affectedNodes.map(affectedNode => (
+                  <g key={`step-to-${affectedNode.id}`}>
                     <line
-                      x1={node.position.x + 200}
-                      y1={node.position.y + 12}
-                      x2={stepNode.position.x}
-                      y2={stepNode.position.y + 12}
-                      stroke="#94a3b8"
-                      strokeWidth="2"
-                    />
-                    <polygon
-                      points={`${stepNode.position.x - 8},${stepNode.position.y + 6} ${stepNode.position.x - 8},${stepNode.position.y + 18} ${stepNode.position.x + 2},${stepNode.position.y + 12}`}
-                      fill="#94a3b8"
-                    />
-                  </svg>
-                );
-              });
-            }
-            
-            // Connect level 1 steps to level 2 affected items
-            if (node.type === 'step') {
-              const affectedNodes = flowData.filter(n => n.id.startsWith(`${node.id}-affected`));
-              affectedNodes.forEach(affectedNode => {
-                connections.push(
-                  <svg
-                    key={`step-${affectedNode.id}`}
-                    className="absolute top-0 left-0 pointer-events-none z-10"
-                    style={{ width: '100%', height: '100%' }}
-                  >
-                    <line
-                      x1={node.position.x + 200}
-                      y1={node.position.y + 12}
+                      x1={stepNode.position.x + 200}
+                      y1={stepNode.position.y + 12}
                       x2={affectedNode.position.x}
                       y2={affectedNode.position.y + 12}
                       stroke="#cbd5e1"
                       strokeWidth="1"
                       strokeDasharray="4,2"
                     />
-                    <polygon
-                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 6} ${affectedNode.position.x - 6},${affectedNode.position.y + 18} ${affectedNode.position.x + 2},${affectedNode.position.y + 12}`}
+                    <circle
+                      cx={affectedNode.position.x - 4}
+                      cy={affectedNode.position.y + 12}
+                      r="2"
                       fill="#cbd5e1"
                     />
-                  </svg>
-                );
-              });
-            }
-            
-            return connections;
-          }).flat()}
+                  </g>
+                ));
+              }).flat();
+            })()}
+          </svg>
           
             {/* Render nodes */}
             {flowData.map(renderNode)}
