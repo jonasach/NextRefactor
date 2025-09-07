@@ -1,13 +1,21 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { GitBranch, FileText, User, Calendar, Tag, ArrowRight, Play, CheckCircle, Clock, AlertCircle, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
-import { MdMemory, MdSync, MdVerifiedUser, MdBusiness } from 'react-icons/md';
-import { FaFolder, FaCogs } from 'react-icons/fa';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react';
+import { 
+  FcApproval, 
+  FcElectronics, 
+  FcDocument, 
+  FcFolder, 
+  FcSynchronize, 
+  FcInspection, 
+  FcBusinessman,
+  FcSettings
+} from 'react-icons/fc';
+import { GitBranch } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useArena } from '@/contexts/arena-context';
-import { Button } from '@/components/ui/button';
 
 interface FlowNode {
   id: string;
@@ -73,7 +81,9 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           try {
             const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepInstanceGuid}/affected`);
             affectedResults[stepInstanceGuid] = result?.results || [];
+            console.log(`Found ${result?.results?.length || 0} affected items for step instance ${stepInstanceGuid}`);
           } catch (error) {
+            console.log(`No affected items found for step instance ${stepInstanceGuid}`, error);
             affectedResults[stepInstanceGuid] = [];
           }
         })
@@ -85,74 +95,16 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch detailed information for each affected item
-  const { data: allAffectedDetails } = useQuery({
-    queryKey: ['arena-quality-affected-details', allAffectedItems],
-    queryFn: async () => {
-      if (!allAffectedItems) return {};
-      
-      const detailsResults: Record<string, any> = {};
-      
-      // Get all unique affected items across all steps
-      const allItems: Array<{item: any, stepGuid: string}> = [];
-      Object.entries(allAffectedItems).forEach(([stepGuid, items]: [string, any[]]) => {
-        items.forEach(item => {
-          allItems.push({item, stepGuid});
-        });
-      });
-      
-      // Fetch details for each affected item based on its type
-      await Promise.all(
-        allItems.map(async ({item, stepGuid}) => {
-          try {
-            const key = `${stepGuid}-${item.guid}`;
-            const itemType = item.type;
-            let endpoint = '';
-            
-            switch (itemType) {
-              case 'ITEM':
-                endpoint = `items/${item.guid}`;
-                break;
-              case 'FILE':
-                endpoint = `files/${item.guid}`;
-                break;
-              case 'QUALITY':
-                endpoint = `qualityprocesses/${item.guid}`;
-                break;
-              case 'CHANGE':
-                endpoint = `changes/${item.guid}`;
-                break;
-              case 'SUPPLIER':
-                endpoint = `suppliers/${item.guid}`;
-                break;
-              case 'EQUIPMENT':
-                endpoint = `equipment/${item.guid}`;
-                break;
-              default:
-                // Try items endpoint as fallback
-                endpoint = `items/${item.guid}`;
-            }
-            
-            if (endpoint) {
-              const details = await arenaGet(endpoint);
-              detailsResults[key] = details;
-            }
-          } catch (error) {
-            console.log('Failed to fetch item details:', error);
-          }
-        })
-      );
-      
-      return detailsResults;
-    },
-    enabled: !!allAffectedItems && Object.keys(allAffectedItems).length > 0 && !!arenaSessionId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  });
-
   // Generate flow data
   const flowData = useMemo(() => {
     if (!data || !data.length) return [];
 
+    console.log('Template GUID:', templateGuid);
+    console.log('Template Steps:', templateWithSteps?.steps || []);
+    console.log('Template Steps Length:', templateWithSteps?.steps?.length);
+    console.log('Main Process Template:', { active: templateWithSteps?.active, guid: templateWithSteps?.guid });
+    console.log('Main Process Steps:', processSteps?.results);
+    
     const flowNodes: FlowNode[] = [];
     
     // Main process node (root)
@@ -169,13 +121,17 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     
     // Map template steps to their instances and create nodes
     templateSteps.forEach((templateStep: any, index: number) => {
-      // Find corresponding step instance
+      // Find corresponding step instance by matching template step name with step instance name
       const stepInstance = stepInstances.find((instance: any) => 
         instance.template?.name === templateStep.name || instance.name === templateStep.name
       );
       
       const stepInstanceGuid = stepInstance?.guid;
+      
+      console.log(`Step ${templateStep.name}: stepInstance found:`, !!stepInstance, 'stepInstance.guid:', stepInstanceGuid);
+      
       const affectedItems = stepInstanceGuid ? (allAffectedItems?.[stepInstanceGuid] || []) : [];
+      console.log(`Step ${templateStep.name}: affected items count:`, affectedItems.length);
       
       // Step node
       flowNodes.push({
@@ -188,50 +144,40 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       
       // Add affected item nodes
       affectedItems.forEach((affected: any, affectedIndex: number) => {
-        const detailKey = `${stepInstanceGuid}-${affected.guid}`;
-        const itemDetails = allAffectedDetails?.[detailKey] || affected;
-        
-        // Format the affected item name using the detailed information
-        let affectedName = '';
-        
-        if (itemDetails.number && itemDetails.name) {
-          // Use detailed number and name
-          affectedName = `${itemDetails.number}, ${itemDetails.name}`;
-        } else if (affected.number && affected.name) {
-          // Fallback to affected item's basic info
-          affectedName = `${affected.number}, ${affected.name}`;
-        } else {
-          // Last resort fallback
-          affectedName = `${affected.guid}`;
+        // Format the affected item name - use the basic affected item data which works
+        let affectedName = `${affected.number || 'Unknown'}, ${affected.name || ''}`.trim();
+        if (affectedName.endsWith(',')) {
+          affectedName = affectedName.slice(0, -1);
         }
         
         flowNodes.push({
           id: `${templateStep.guid}-affected-${affectedIndex}`,
           name: affectedName,
           type: 'affected',
-          data: { affected, details: itemDetails },
+          data: { affected, details: affected },
           position: { x: 750, y: -170 + (index * 120) + (affectedIndex * 60) }
         });
       });
     });
     
+    console.log('Generated nodes:', flowNodes.length, flowNodes);
     return flowNodes;
-  }, [data, mainProcess, templateWithSteps, stepInstances, allAffectedItems, allAffectedDetails]);
+  }, [data, mainProcess, templateWithSteps, stepInstances, allAffectedItems]);
 
   const getNodeIcon = (node: FlowNode) => {
-    if (node.type === 'process') return <CheckCircle className="text-lg text-green-400" />;
+    if (node.type === 'process') return <FcApproval className="text-lg" />;
     if (node.type === 'step') return <GitBranch className="text-lg text-gray-400" />;
     
     // For affected items, use type-specific icons
     const itemType = node.data?.affected?.type || 'UNKNOWN';
     switch (itemType) {
-      case 'ITEM': return <MdMemory className="text-lg text-blue-400" />;
-      case 'FILE': return <FaFolder className="text-lg text-yellow-400" />;
-      case 'QUALITY': return <CheckCircle className="text-lg text-green-400" />;
-      case 'CHANGE': return <MdSync className="text-lg text-purple-400" />;
-      case 'SUPPLIER': return <MdBusiness className="text-lg text-orange-400" />;
-      case 'EQUIPMENT': return <FaCogs className="text-lg text-gray-400" />;
-      default: return <FileText className="text-lg text-gray-400" />;
+      case 'ITEM': return <FcElectronics className="text-lg" />;
+      case 'FILE': return <FcFolder className="text-lg" />;
+      case 'QUALITY': return <FcApproval className="text-lg" />;
+      case 'CHANGE': return <FcSynchronize className="text-lg" />;
+      case 'SUPPLIER': return <FcBusinessman className="text-lg" />;
+      case 'EQUIPMENT': return <FcSettings className="text-lg" />;
+      default: return <FcDocument className="text-lg" />;
     }
   };
 
