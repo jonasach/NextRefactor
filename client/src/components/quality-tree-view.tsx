@@ -2,11 +2,14 @@ import React, { useMemo, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { GitBranch } from 'lucide-react';
 import { useArena } from '@/contexts/arena-context';
+import 'orgchart/dist/css/jquery.orgchart.css';
+import $ from 'jquery';
+import 'orgchart';
 
-// Google Charts type declaration
+// Extend jQuery interface for orgchart
 declare global {
-  interface Window {
-    google: any;
+  interface JQuery {
+    orgchart(options?: any): JQuery;
   }
 }
 
@@ -34,137 +37,151 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Load Google Charts and draw chart
-  useEffect(() => {
-    if (!data?.length || !templateWithSteps?.steps?.length || !chartRef.current) return;
+  // Build chart data in OrgChart format
+  const chartData = useMemo(() => {
+    if (!data?.length || !templateWithSteps?.steps?.length) return null;
 
-    const loadGoogleCharts = () => {
-      if (window.google && window.google.visualization) {
-        drawChart();
-        return;
-      }
-
-      // Load Google Charts script
-      const script = document.createElement('script');
-      script.src = 'https://www.gstatic.com/charts/loader.js';
-      script.onload = () => {
-        window.google.charts.load('current', { packages: ['orgchart'] });
-        window.google.charts.setOnLoadCallback(drawChart);
-      };
-      document.head.appendChild(script);
+    // Build hierarchical data structure for OrgChart
+    const orgData = {
+      id: mainProcess.guid,
+      name: mainProcess.number || 'Quality Process',
+      title: 'Main Process',
+      className: 'main-process',
+      children: templateWithSteps.steps.map((step: any, index: number) => ({
+        id: step.guid,
+        name: step.name,
+        title: 'Process Step',
+        className: `process-step step-${index % 6}`,
+      }))
     };
 
-    const drawChart = () => {
-      const data = new window.google.visualization.DataTable();
-      data.addColumn('string', 'Name');
-      data.addColumn('string', 'Parent');
-      data.addColumn('string', 'ToolTip');
+    return orgData;
+  }, [data, templateWithSteps, mainProcess]);
 
-      // Prepare chart data: parent process + child steps
-      const chartData = [];
+  // Initialize OrgChart when data is ready
+  useEffect(() => {
+    if (!chartData || !chartRef.current) return;
+
+    // Clear any existing chart
+    $(chartRef.current).empty();
+
+    // Add custom CSS for pill-shaped nodes
+    const style = document.createElement('style');
+    style.textContent = `
+      .orgchart {
+        background: #0f172a !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
       
-      // Root node - main process
-      chartData.push([
-        {
-          v: mainProcess.guid,
-          f: `<div style="
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); 
-            color: white; 
-            padding: 12px 16px; 
-            border-radius: 12px; 
-            font-weight: bold; 
-            font-size: 16px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
-            border: 2px solid #3b82f6;
-            min-width: 200px;
-            text-align: center;
-          ">
-            🏭 ${mainProcess.number || 'Quality Process'}
-            <div style="font-size: 12px; font-weight: normal; opacity: 0.9; margin-top: 4px;">
-              Main Process
-            </div>
-          </div>`
-        },
-        '',
-        `Quality Process: ${mainProcess.name || mainProcess.number}`
-      ]);
-
-      // Child nodes - process steps with different colors based on type
-      templateWithSteps.steps.forEach((step: any, index: number) => {
-        const colors = [
-          { bg: 'linear-gradient(135deg, #059669 0%, #047857 100%)', border: '#10b981' }, // Green
-          { bg: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)', border: '#ef4444' }, // Red  
-          { bg: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)', border: '#8b5cf6' }, // Purple
-          { bg: 'linear-gradient(135deg, #ea580c 0%, #c2410c 100%)', border: '#f97316' }, // Orange
-          { bg: 'linear-gradient(135deg, #0891b2 0%, #0e7490 100%)', border: '#06b6d4' }, // Cyan
-          { bg: 'linear-gradient(135deg, #4338ca 0%, #3730a3 100%)', border: '#6366f1' }  // Indigo
-        ];
-        const color = colors[index % colors.length];
-        
-        chartData.push([
-          {
-            v: step.guid,
-            f: `<div style="
-              background: ${color.bg}; 
-              color: white; 
-              padding: 10px 14px; 
-              border-radius: 8px; 
-              font-weight: 600; 
-              font-size: 14px;
-              box-shadow: 0 3px 8px rgba(0,0,0,0.2);
-              border: 2px solid ${color.border};
-              min-width: 180px;
-              text-align: center;
-            ">
-              🔧 ${step.name}
-            </div>`
-          },
-          mainProcess.guid,
-          `Process Step: ${step.name}`
-        ]);
-      });
-
-      data.addRows(chartData);
-
-      // Chart options
-      const options = {
-        allowHtml: true,
-        allowCollapse: true,
-        backgroundColor: '#0f172a',
-        nodeClass: 'org-chart-node',
-        selectedNodeClass: 'org-chart-selected',
-        size: 'large'
-      };
-
-      // Draw chart
-      const chart = new window.google.visualization.OrgChart(chartRef.current);
+      .orgchart .node {
+        background: #1f2937 !important;
+        border: none !important;
+        border-radius: 20px !important;
+        padding: 8px 16px !important;
+        color: white !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+        min-width: 200px !important;
+        transition: all 0.2s ease !important;
+      }
       
-      // Add click handler for nodes
-      window.google.visualization.events.addListener(chart, 'select', () => {
-        const selection = chart.getSelection();
-        if (selection.length > 0) {
-          const selectedRow = selection[0].row;
-          const nodeId = data.getValue(selectedRow, 0);
+      .orgchart .node:hover {
+        background: #374151 !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+      }
+      
+      .orgchart .node.main-process {
+        background: #1e40af !important;
+        padding: 12px 20px !important;
+        font-size: 16px !important;
+        font-weight: bold !important;
+      }
+      
+      .orgchart .node.main-process:hover {
+        background: #2563eb !important;
+      }
+      
+      .orgchart .node .title {
+        color: rgba(255,255,255,0.8) !important;
+        font-size: 12px !important;
+        font-weight: normal !important;
+        margin-top: 4px !important;
+      }
+      
+      .orgchart .node::before {
+        content: "✓" !important;
+        display: inline-block !important;
+        background: #10b981 !important;
+        color: white !important;
+        border-radius: 50% !important;
+        width: 20px !important;
+        height: 20px !important;
+        line-height: 20px !important;
+        text-align: center !important;
+        font-size: 14px !important;
+        font-weight: bold !important;
+        margin-right: 8px !important;
+        vertical-align: middle !important;
+      }
+      
+      .orgchart .node.process-step.step-0::before { background: #10b981 !important; }
+      .orgchart .node.process-step.step-1::before { background: #f59e0b !important; }
+      .orgchart .node.process-step.step-2::before { background: #8b5cf6 !important; }
+      .orgchart .node.process-step.step-3::before { background: #ef4444 !important; }
+      .orgchart .node.process-step.step-4::before { background: #06b6d4 !important; }
+      .orgchart .node.process-step.step-5::before { background: #f97316 !important; }
+      
+      .orgchart .lines .topLine, 
+      .orgchart .lines .rightLine, 
+      .orgchart .lines .leftLine, 
+      .orgchart .lines .downLine {
+        border-color: #6b7280 !important;
+        border-width: 2px !important;
+      }
+      
+      .orgchart .lines .downLine {
+        background-color: #6b7280 !important;
+        height: 2px !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Initialize OrgChart
+    const $chart = $(chartRef.current).orgchart({
+      data: chartData,
+      nodeTemplate: function(data: any) {
+        return `
+          <div class="title">${data.title}</div>
+          <div class="content">${data.name}</div>
+        `;
+      },
+      createNode: function($node: any, data: any) {
+        $node.on('click', function(event: any) {
+          event.preventDefault();
           
           // Find the corresponding data object
           let selectedData;
-          if (nodeId === mainProcess.guid) {
+          if (data.id === mainProcess.guid) {
             selectedData = mainProcess;
           } else {
-            selectedData = templateWithSteps.steps.find((s: any) => s.guid === nodeId);
+            selectedData = templateWithSteps?.steps.find((s: any) => s.guid === data.id);
           }
           
           if (onItemSelect && selectedData) {
             onItemSelect(selectedData);
           }
-        }
-      });
+        });
+      },
+      pan: true,
+      zoom: true
+    });
 
-      chart.draw(data, options);
+    // Cleanup function
+    return () => {
+      $chart.destroy?.();
+      document.head.removeChild(style);
     };
-
-    loadGoogleCharts();
-  }, [data, templateWithSteps, mainProcess, onItemSelect]);
+  }, [chartData, mainProcess, templateWithSteps, onItemSelect]);
 
   if (!data || !data.length) {
     return (
@@ -177,37 +194,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     );
   }
 
-  // Add CSS styles for Google Charts
-  useEffect(() => {
-    const style = document.createElement('style');
-    style.textContent = `
-      .google-visualization-orgchart-table {
-        background: transparent !important;
-      }
-      .google-visualization-orgchart-node {
-        border: none !important;
-        background: transparent !important;
-      }
-      .google-visualization-orgchart-node-medium {
-        border: none !important;
-      }
-      .google-visualization-orgchart-connectors {
-        stroke: #6b7280 !important;
-        stroke-width: 2px !important;
-      }
-    `;
-    document.head.appendChild(style);
-    
-    return () => {
-      document.head.removeChild(style);
-    };
-  }, []);
-
   return (
-    <div className="w-full h-full bg-gray-950 p-4">
+    <div className="w-full h-full bg-gray-950">
       <div 
         ref={chartRef} 
-        className="w-full h-full"
+        className="w-full h-full p-4"
         style={{ 
           minHeight: '400px',
           background: '#0f172a'
