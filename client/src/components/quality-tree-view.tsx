@@ -69,7 +69,18 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
   // Build chart data in Google Charts format
   const chartData = useMemo(() => {
-    if (!data?.length || !templateWithSteps?.steps?.length) return null;
+    console.log('Building chartData with:', {
+      hasData: !!data?.length,
+      hasTemplateSteps: !!templateWithSteps?.steps?.length,
+      mainProcess: mainProcess?.number,
+      stepInstances: stepInstances?.length,
+      allAffectedItems: allAffectedItems ? Object.keys(allAffectedItems).length : 0
+    });
+
+    if (!data?.length || !templateWithSteps?.steps?.length) {
+      console.log('No data or template steps, returning null');
+      return null;
+    }
 
     const rows: any[] = [];
     
@@ -112,6 +123,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       });
     });
 
+    console.log('Built chart data with', rows.length, 'rows:', rows);
     return rows;
   }, [data, templateWithSteps, mainProcess, stepInstances, allAffectedItems]);
 
@@ -148,12 +160,17 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       const options = {
         allowHtml: true,
         allowCollapse: false,
-        nodeClass: 'quality-node',
-        selectedNodeClass: 'quality-node-selected',
         size: 'large'
       };
 
       const chart = new google.visualization.OrgChart(chartRef.current);
+      
+      console.log('About to draw chart with data:', data.getNumberOfRows(), 'rows');
+      console.log('Chart container:', chartRef.current);
+      
+      chart.draw(data, options);
+      
+      console.log('Chart drawn, checking for nodes...');
       
       // Add click handler
       google.visualization.events.addListener(chart, 'select', () => {
@@ -180,141 +197,12 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         }
       });
 
-      chart.draw(data, options);
-
-      // Use MutationObserver to style nodes as they're created
-      const observer = new MutationObserver((mutations) => {
-        mutations.forEach((mutation) => {
-          mutation.addedNodes.forEach((node) => {
-            if (node.nodeType === Node.ELEMENT_NODE) {
-              const element = node as HTMLElement;
-              
-              // Find all divs that could be chart nodes
-              const allDivs = element.tagName === 'DIV' ? [element] : element.querySelectorAll('div');
-              
-              allDivs.forEach((div: any) => {
-                // Check if this looks like a chart node (has text content)
-                if (div.textContent && div.textContent.trim() && 
-                    !div.classList.contains('styled-node')) {
-                  
-                  console.log('Found potential node:', div.textContent, div);
-                  
-                  // Apply pill styling
-                  div.style.cssText = `
-                    background: #1f2937 !important;
-                    border: 2px solid #374151 !important;
-                    border-radius: 25px !important;
-                    color: white !important;
-                    padding: 12px 20px !important;
-                    font-size: 14px !important;
-                    font-weight: 600 !important;
-                    min-width: 200px !important;
-                    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-                    text-align: center !important;
-                    display: block !important;
-                    opacity: 1 !important;
-                    visibility: visible !important;
-                    height: auto !important;
-                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-                    cursor: pointer !important;
-                    position: relative !important;
-                  `;
-                  
-                  // Add checkmark
-                  if (!div.querySelector('.checkmark')) {
-                    const checkmark = document.createElement('span');
-                    checkmark.className = 'checkmark';
-                    checkmark.innerHTML = '✓';
-                    checkmark.style.cssText = `
-                      display: inline-block !important;
-                      width: 20px !important;
-                      height: 20px !important;
-                      background: #10b981 !important;
-                      color: white !important;
-                      border-radius: 50% !important;
-                      text-align: center !important;
-                      line-height: 20px !important;
-                      font-size: 14px !important;
-                      font-weight: bold !important;
-                      margin-right: 10px !important;
-                      vertical-align: middle !important;
-                    `;
-                    div.insertBefore(checkmark, div.firstChild);
-                  }
-                  
-                  // Mark as styled to avoid re-processing
-                  div.classList.add('styled-node');
-                }
-              });
-            }
-          });
-        });
-      });
-
-      // Start observing the chart container
-      if (chartRef.current) {
-        observer.observe(chartRef.current, {
-          childList: true,
-          subtree: true
-        });
-      }
-
-      // Also try to style any existing nodes immediately
+      // Simple timeout to check if chart rendered
       setTimeout(() => {
-        const allDivs = chartRef.current?.querySelectorAll('div');
-        console.log('Found divs after chart draw:', allDivs?.length);
-        
-        allDivs?.forEach((div: any) => {
-          if (div.textContent && div.textContent.trim() && 
-              !div.classList.contains('styled-node')) {
-            
-            console.log('Styling existing node:', div.textContent, div);
-            
-            div.style.cssText = `
-              background: #1f2937 !important;
-              border: 2px solid #374151 !important;
-              border-radius: 25px !important;
-              color: white !important;
-              padding: 12px 20px !important;
-              font-size: 14px !important;
-              font-weight: 600 !important;
-              min-width: 200px !important;
-              box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-              text-align: center !important;
-              display: block !important;
-              opacity: 1 !important;
-              visibility: visible !important;
-              height: auto !important;
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-              cursor: pointer !important;
-            `;
-            
-            // Add checkmark
-            if (!div.querySelector('.checkmark')) {
-              const checkmark = document.createElement('span');
-              checkmark.className = 'checkmark';
-              checkmark.innerHTML = '✓';
-              checkmark.style.cssText = `
-                display: inline-block !important;
-                width: 20px !important;
-                height: 20px !important;
-                background: #10b981 !important;
-                color: white !important;
-                border-radius: 50% !important;
-                text-align: center !important;
-                line-height: 20px !important;
-                font-size: 14px !important;
-                font-weight: bold !important;
-                margin-right: 10px !important;
-                vertical-align: middle !important;
-              `;
-              div.insertBefore(checkmark, div.firstChild);
-            }
-            
-            div.classList.add('styled-node');
-          }
-        });
-      }, 50);
+        const allElements = chartRef.current?.querySelectorAll('*');
+        console.log('Found all elements after chart draw:', allElements?.length);
+        console.log('Chart container innerHTML:', chartRef.current?.innerHTML?.substring(0, 200));
+      }, 100);
     };
 
     loadGoogleCharts();
