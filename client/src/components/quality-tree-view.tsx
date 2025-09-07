@@ -182,95 +182,139 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
       chart.draw(data, options);
 
-      // Apply styles after chart renders to override Google's defaults
-      setTimeout(() => {
-        // Add custom CSS for dark pill styling
-        const style = document.createElement('style');
-        style.id = 'google-charts-quality-style';
-        style.textContent = `
-          div[style*="google-visualization-orgchart"] * {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-          }
-          
-          div[style*="google-visualization-orgchart"] table {
-            background: #0f172a !important;
-          }
-          
-          div[style*="google-visualization-orgchart"] div[style*="color"] {
-            background: #1f2937 !important;
-            border: 2px solid #374151 !important;
-            border-radius: 25px !important;
-            color: white !important;
-            padding: 12px 20px !important;
-            font-size: 14px !important;
-            font-weight: 600 !important;
-            min-width: 200px !important;
-            max-width: 300px !important;
-            cursor: pointer !important;
-            transition: all 0.2s ease !important;
-            position: relative !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-            text-align: center !important;
-            display: block !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-            height: auto !important;
-            line-height: 1.4 !important;
-          }
-          
-          div[style*="google-visualization-orgchart"] div[style*="color"]:before {
-            content: "✓" !important;
-            display: inline-block !important;
-            width: 20px !important;
-            height: 20px !important;
-            background: #10b981 !important;
-            color: white !important;
-            border-radius: 50% !important;
-            text-align: center !important;
-            line-height: 20px !important;
-            font-size: 14px !important;
-            font-weight: bold !important;
-            margin-right: 10px !important;
-            vertical-align: middle !important;
-          }
-          
-          div[style*="google-visualization-orgchart"] div[style*="color"]:hover {
-            background: #374151 !important;
-            border: 2px solid #4b5563 !important;
-            transform: translateY(-3px) !important;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6) !important;
-          }
-        `;
-        
-        // Remove existing style if present
-        const existingStyle = document.getElementById('google-charts-quality-style');
-        if (existingStyle) {
-          existingStyle.remove();
-        }
-        
-        document.head.appendChild(style);
-
-        // Also directly apply styles to existing nodes
-        const nodes = chartRef.current?.querySelectorAll('div[style*="color"]');
-        nodes?.forEach((node: any) => {
-          node.style.cssText += `
-            background: #1f2937 !important;
-            border: 2px solid #374151 !important;
-            border-radius: 25px !important;
-            color: white !important;
-            padding: 12px 20px !important;
-            font-size: 14px !important;
-            font-weight: 600 !important;
-            min-width: 200px !important;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-            text-align: center !important;
-            display: block !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-            height: auto !important;
-          `;
+      // Use MutationObserver to style nodes as they're created
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              const element = node as HTMLElement;
+              
+              // Find all divs that could be chart nodes
+              const allDivs = element.tagName === 'DIV' ? [element] : element.querySelectorAll('div');
+              
+              allDivs.forEach((div: any) => {
+                // Check if this looks like a chart node (has text content)
+                if (div.textContent && div.textContent.trim() && 
+                    !div.classList.contains('styled-node')) {
+                  
+                  console.log('Found potential node:', div.textContent, div);
+                  
+                  // Apply pill styling
+                  div.style.cssText = `
+                    background: #1f2937 !important;
+                    border: 2px solid #374151 !important;
+                    border-radius: 25px !important;
+                    color: white !important;
+                    padding: 12px 20px !important;
+                    font-size: 14px !important;
+                    font-weight: 600 !important;
+                    min-width: 200px !important;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+                    text-align: center !important;
+                    display: block !important;
+                    opacity: 1 !important;
+                    visibility: visible !important;
+                    height: auto !important;
+                    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+                    cursor: pointer !important;
+                    position: relative !important;
+                  `;
+                  
+                  // Add checkmark
+                  if (!div.querySelector('.checkmark')) {
+                    const checkmark = document.createElement('span');
+                    checkmark.className = 'checkmark';
+                    checkmark.innerHTML = '✓';
+                    checkmark.style.cssText = `
+                      display: inline-block !important;
+                      width: 20px !important;
+                      height: 20px !important;
+                      background: #10b981 !important;
+                      color: white !important;
+                      border-radius: 50% !important;
+                      text-align: center !important;
+                      line-height: 20px !important;
+                      font-size: 14px !important;
+                      font-weight: bold !important;
+                      margin-right: 10px !important;
+                      vertical-align: middle !important;
+                    `;
+                    div.insertBefore(checkmark, div.firstChild);
+                  }
+                  
+                  // Mark as styled to avoid re-processing
+                  div.classList.add('styled-node');
+                }
+              });
+            }
+          });
         });
-      }, 100);
+      });
+
+      // Start observing the chart container
+      if (chartRef.current) {
+        observer.observe(chartRef.current, {
+          childList: true,
+          subtree: true
+        });
+      }
+
+      // Also try to style any existing nodes immediately
+      setTimeout(() => {
+        const allDivs = chartRef.current?.querySelectorAll('div');
+        console.log('Found divs after chart draw:', allDivs?.length);
+        
+        allDivs?.forEach((div: any) => {
+          if (div.textContent && div.textContent.trim() && 
+              !div.classList.contains('styled-node')) {
+            
+            console.log('Styling existing node:', div.textContent, div);
+            
+            div.style.cssText = `
+              background: #1f2937 !important;
+              border: 2px solid #374151 !important;
+              border-radius: 25px !important;
+              color: white !important;
+              padding: 12px 20px !important;
+              font-size: 14px !important;
+              font-weight: 600 !important;
+              min-width: 200px !important;
+              box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+              text-align: center !important;
+              display: block !important;
+              opacity: 1 !important;
+              visibility: visible !important;
+              height: auto !important;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+              cursor: pointer !important;
+            `;
+            
+            // Add checkmark
+            if (!div.querySelector('.checkmark')) {
+              const checkmark = document.createElement('span');
+              checkmark.className = 'checkmark';
+              checkmark.innerHTML = '✓';
+              checkmark.style.cssText = `
+                display: inline-block !important;
+                width: 20px !important;
+                height: 20px !important;
+                background: #10b981 !important;
+                color: white !important;
+                border-radius: 50% !important;
+                text-align: center !important;
+                line-height: 20px !important;
+                font-size: 14px !important;
+                font-weight: bold !important;
+                margin-right: 10px !important;
+                vertical-align: middle !important;
+              `;
+              div.insertBefore(checkmark, div.firstChild);
+            }
+            
+            div.classList.add('styled-node');
+          }
+        });
+      }, 50);
     };
 
     loadGoogleCharts();
