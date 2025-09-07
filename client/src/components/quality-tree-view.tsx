@@ -237,14 +237,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     return (
       <Card
         key={node.id}
-        className={cn(
-          "absolute w-48 h-12 cursor-pointer transition-all duration-200 hover:shadow-md z-20 rounded-lg",
-          colors.border,
-          colors.bg
-        )}
+        className="absolute cursor-pointer transition-all duration-200 hover:opacity-90 z-20 rounded-full px-4 py-2 bg-gray-800 dark:bg-gray-700 text-white border border-gray-600"
         style={{
           left: `${node.position.x}px`,
-          top: `${node.position.y}px`
+          top: `${node.position.y}px`,
+          minWidth: 'fit-content'
         }}
         onClick={() => {
           if (onItemSelect && node.data) {
@@ -252,16 +249,14 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           }
         }}
       >
-        <CardContent className="p-2 h-full flex items-center">
-          <div className={cn("text-sm font-medium", colors.text)} style={{ lineHeight: '1.2' }}>
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          {node.status === 'completed' && <span className="text-green-400">✓</span>}
+          {node.status === 'in-progress' && <span className="text-orange-400">⏳</span>}
+          {node.status === 'pending' && <span className="text-gray-400">○</span>}
+          <span className="text-sm font-medium text-white">
             {node.name}
-            {node.assignee && (
-              <span className="text-xs text-muted-foreground ml-2">
-                {node.assignee}
-              </span>
-            )}
-          </div>
-        </CardContent>
+          </span>
+        </div>
       </Card>
     );
   };
@@ -279,8 +274,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   }
 
   // Calculate the bounds for the flow chart
-  const maxX = Math.max(...flowData.map(node => node.position.x + 200));
-  const maxY = Math.max(...flowData.map(node => node.position.y + 50));
+  const maxX = Math.max(...flowData.map(node => node.position.x + 250));
+  const maxY = Math.max(...flowData.map(node => node.position.y + 40));
 
   return (
     <div className="h-full overflow-auto bg-gray-50 dark:bg-gray-900">
@@ -329,15 +324,15 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                     style={{ width: '100%', height: '100%' }}
                   >
                     <line
-                      x1={node.position.x + 192}
-                      y1={node.position.y + 24}
+                      x1={node.position.x + 200}
+                      y1={node.position.y + 20}
                       x2={stepNode.position.x}
-                      y2={stepNode.position.y + 24}
+                      y2={stepNode.position.y + 20}
                       stroke="#94a3b8"
                       strokeWidth="2"
                     />
                     <polygon
-                      points={`${stepNode.position.x - 8},${stepNode.position.y + 18} ${stepNode.position.x - 8},${stepNode.position.y + 30} ${stepNode.position.x + 2},${stepNode.position.y + 24}`}
+                      points={`${stepNode.position.x - 8},${stepNode.position.y + 14} ${stepNode.position.x - 8},${stepNode.position.y + 26} ${stepNode.position.x + 2},${stepNode.position.y + 20}`}
                       fill="#94a3b8"
                     />
                   </svg>
