@@ -759,8 +759,13 @@ export function TableOutput() {
           let criteriaArray;
           if (searchTerm.trim()) {
             console.log('TableOutput: Adding search criteria for:', searchTerm);
-            // Use ANY field with CONTAINS operator to search all fields
-            const searchCriteria = [
+            // Combine category filter with search in a single criteria group
+            const combinedCriteria = [
+              {
+                "attribute": "category.guid",
+                "value": selectedGUID,
+                "operator": "IS_EQUAL_TO"
+              },
               {
                 "attribute": "ANY",
                 "value": searchTerm,
@@ -768,14 +773,14 @@ export function TableOutput() {
               }
             ];
             
-            // Combine base criteria with search criteria: (category AND search)
-            criteriaArray = [baseCriteria, searchCriteria];
+            criteriaArray = [combinedCriteria];
           } else {
             // No search term, just use base category criteria
             criteriaArray = [baseCriteria];
           }
           
-          const criteria = JSON.stringify(criteriaArray);
+          // Add spaces like in your working example
+          const criteria = JSON.stringify(criteriaArray, null, ' ').replace(/\n/g, '');
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
           
