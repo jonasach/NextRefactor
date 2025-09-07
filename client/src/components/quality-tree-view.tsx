@@ -68,21 +68,18 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       });
     }
     
-    // Calculate horizontal org chart layout
+    // Calculate branching decision tree layout
     const stepsToShow = templateSteps && templateSteps.length > 0 ? templateSteps : 
       mainProcess.currentStep ? [mainProcess.currentStep] : [];
     
-    const mainX = 100;      // X position for main event (left side)
-    const mainY = 100;      // Y position for main event 
-    const stepX = 400;      // X position for step column (right side)
-    const stepSpacing = 120; // Vertical spacing between steps
-    
-    // Calculate starting Y for steps to center them vertically relative to main event
-    const totalStepsHeight = stepsToShow.length * stepSpacing;
-    const startStepY = mainY - (totalStepsHeight / 2) + (stepSpacing / 2);
+    const rootX = 100;       // X position for main event (far left)
+    const rootY = 300;       // Y position for main event (center)
+    const level1X = 350;     // X position for first level steps  
+    const level2X = 650;     // X position for second level outcomes
+    const levelSpacing = 150; // Vertical spacing between nodes at same level
 
     const nodes: FlowNode[] = [
-      // Main process node (left side)
+      // Main process node (root of decision tree)
       {
         id: mainProcess.guid || 'main',
         name: mainProcess.number || mainProcess.name || 'Quality Event',
@@ -90,14 +87,16 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         status: mainProcess.status?.toLowerCase() || 'in-progress',
         assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
         data: mainProcess,
-        position: { x: mainX, y: mainY }
+        position: { x: rootX, y: rootY }
       }
     ];
 
-    // Add step nodes in vertical column on the right
+    // Add first level - main quality steps (branching from root)
     if (templateSteps && templateSteps.length > 0) {
-      templateSteps.forEach((step: any, index: number) => {
-        // Determine step status based on current step and process status
+      const level1Steps = templateSteps.slice(0, 3); // Show first 3 steps as main branches
+      const startY = rootY - ((level1Steps.length - 1) * levelSpacing / 2);
+      
+      level1Steps.forEach((step: any, index: number) => {
         let stepStatus: 'pending' | 'in-progress' | 'completed' | 'blocked' = 'pending';
         if (mainProcess.currentStep?.name === step.name) {
           stepStatus = mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress';
@@ -105,7 +104,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           stepStatus = 'completed';
         }
 
-        const stepY = startStepY + (index * stepSpacing);
+        const stepY = startY + (index * levelSpacing);
 
         nodes.push({
           id: step.guid || `step-${index}`,
@@ -114,7 +113,28 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: stepStatus,
           assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
           data: step,
-          position: { x: stepX, y: stepY }
+          position: { x: level1X, y: stepY }
+        });
+
+        // Add second level - outcomes/decisions for each step
+        const outcomes = [
+          { name: 'Approved', status: 'completed' },
+          { name: 'Rejected', status: 'blocked' },
+          { name: 'Needs Review', status: 'pending' }
+        ];
+
+        outcomes.forEach((outcome, outcomeIndex) => {
+          const outcomeY = stepY - 75 + (outcomeIndex * 75); // Spread outcomes around step
+
+          nodes.push({
+            id: `${step.guid || `step-${index}`}-outcome-${outcomeIndex}`,
+            name: outcome.name,
+            type: 'decision',
+            status: outcome.status as any,
+            assignee: 'System',
+            data: { ...step, outcome: outcome.name },
+            position: { x: level2X, y: outcomeY }
+          });
         });
       });
     }
@@ -323,37 +343,67 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               minHeight: '400px'
             }}
           >
-          {/* Render horizontal org chart connectors */}
+          {/* Render decision tree connectors */}
           {flowData.map((node) => {
-            // Connect main event to all step children horizontally
+            const connections = [];
+            
+            // Connect root to level 1 steps
             if (node.type === 'process') {
-              return flowData
-                .filter(n => n.type === 'step')
-                .map(stepNode => (
+              const level1Nodes = flowData.filter(n => n.type === 'step');
+              level1Nodes.forEach(stepNode => {
+                connections.push(
                   <svg
-                    key={`connector-${node.id}-${stepNode.id}`}
+                    key={`root-${stepNode.id}`}
                     className="absolute top-0 left-0 pointer-events-none z-10"
                     style={{ width: '100%', height: '100%' }}
                   >
                     <line
-                      x1={node.position.x + 160} // End of main node
-                      y1={node.position.y + 56}  // Middle of main node
-                      x2={stepNode.position.x}   // Start of step node
-                      y2={stepNode.position.y + 56} // Middle of step node
-                      stroke="#e5e7eb"
+                      x1={node.position.x + 160}
+                      y1={node.position.y + 56}
+                      x2={stepNode.position.x}
+                      y2={stepNode.position.y + 56}
+                      stroke="#94a3b8"
                       strokeWidth="2"
-                      strokeDasharray="3,3"
                     />
-                    {/* Arrow at step node */}
                     <polygon
                       points={`${stepNode.position.x - 8},${stepNode.position.y + 46} ${stepNode.position.x - 8},${stepNode.position.y + 66} ${stepNode.position.x + 2},${stepNode.position.y + 56}`}
-                      fill="#e5e7eb"
+                      fill="#94a3b8"
                     />
                   </svg>
-                ));
+                );
+              });
             }
-            return null;
-          }).flat().filter(Boolean)}
+            
+            // Connect level 1 steps to level 2 outcomes
+            if (node.type === 'step') {
+              const outcomeNodes = flowData.filter(n => n.id.startsWith(`${node.id}-outcome`));
+              outcomeNodes.forEach(outcomeNode => {
+                connections.push(
+                  <svg
+                    key={`step-${outcomeNode.id}`}
+                    className="absolute top-0 left-0 pointer-events-none z-10"
+                    style={{ width: '100%', height: '100%' }}
+                  >
+                    <line
+                      x1={node.position.x + 160}
+                      y1={node.position.y + 56}
+                      x2={outcomeNode.position.x}
+                      y2={outcomeNode.position.y + 56}
+                      stroke="#cbd5e1"
+                      strokeWidth="1"
+                      strokeDasharray="4,2"
+                    />
+                    <polygon
+                      points={`${outcomeNode.position.x - 6},${outcomeNode.position.y + 50} ${outcomeNode.position.x - 6},${outcomeNode.position.y + 62} ${outcomeNode.position.x + 2},${outcomeNode.position.y + 56}`}
+                      fill="#cbd5e1"
+                    />
+                  </svg>
+                );
+              });
+            }
+            
+            return connections;
+          }).flat()}
           
             {/* Render nodes */}
             {flowData.map(renderNode)}
