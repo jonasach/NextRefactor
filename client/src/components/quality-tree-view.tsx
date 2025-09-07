@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { GitBranch, FileText, User, Calendar, Tag, ArrowRight, Play, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { MdMemory, MdSync, MdVerifiedUser, MdBusiness } from 'react-icons/md';
+import { FaFolder, FaCogs } from 'react-icons/fa';
 import { cn } from '@/lib/utils';
 import { useArena } from '@/contexts/arena-context';
 
@@ -238,7 +240,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               type: 'affected',
               status: 'pending',
               assignee: '',
-              data: { ...affectedItem, details: itemDetails },
+              data: { ...affectedItem, details: itemDetails, affectedType: affectedItem.affected?.type },
               position: { x: level2X, y: affectedY }
             });
           });
@@ -253,20 +255,37 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
       case 'process':
-        return <Play className="h-5 w-5 text-blue-600" />;
+        return <MdVerifiedUser className="h-4 w-4 text-green-600" />; // Quality processes use approval icon
       case 'step':
-        return node.status === 'completed' ? <CheckCircle className="h-5 w-5 text-green-600" /> :
-               node.status === 'in-progress' ? <Clock className="h-5 w-5 text-orange-600" /> :
-               node.status === 'blocked' ? <AlertCircle className="h-5 w-5 text-red-600" /> :
-               <Tag className="h-5 w-5 text-gray-600" />;
-      case 'decision':
-        return <GitBranch className="h-5 w-5 text-purple-600" />;
+        return node.status === 'completed' ? <CheckCircle className="h-4 w-4 text-green-600" /> :
+               node.status === 'in-progress' ? <Clock className="h-4 w-4 text-orange-600" /> :
+               node.status === 'blocked' ? <AlertCircle className="h-4 w-4 text-red-600" /> :
+               <Tag className="h-4 w-4 text-gray-400" />;
       case 'affected':
-        return <FileText className="h-5 w-5 text-blue-600" />;
+        // Use different icons based on the affected item type
+        const affectedType = node.data?.affectedType?.toUpperCase();
+        switch (affectedType) {
+          case 'ITEM':
+            return <MdMemory className="h-4 w-4 text-blue-600" />;
+          case 'FILE':
+            return <FaFolder className="h-4 w-4 text-yellow-600" />;
+          case 'QUALITY':
+            return <MdVerifiedUser className="h-4 w-4 text-green-600" />;
+          case 'CHANGE':
+            return <MdSync className="h-4 w-4 text-green-600" />;
+          case 'SUPPLIER':
+            return <MdBusiness className="h-4 w-4 text-green-600" />;
+          case 'EQUIPMENT':
+            return <FaCogs className="h-4 w-4 text-blue-600" />;
+          default:
+            return <FileText className="h-4 w-4 text-gray-400" />;
+        }
+      case 'decision':
+        return <GitBranch className="h-4 w-4 text-purple-600" />;
       case 'end':
-        return <CheckCircle className="h-5 w-5 text-green-600" />;
+        return <CheckCircle className="h-4 w-4 text-green-600" />;
       default:
-        return <FileText className="h-5 w-5" />;
+        return <FileText className="h-4 w-4" />;
     }
   };
 
