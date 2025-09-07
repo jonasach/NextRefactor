@@ -24,14 +24,17 @@ interface QualityTreeViewProps {
 export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   const { arenaGet, arenaSessionId, selectedItemWorld } = useArena();
   
-  // Get template details from the selected category (this should have all the steps)
+  // Get template details from the process's template GUID
+  const mainProcess = data?.[0];
+  const templateGuid = mainProcess?.template?.guid;
+  
   const { data: templateWithSteps } = useQuery({
-    queryKey: ['arena-selected-category-with-steps', selectedItemWorld?.selectedGUID],
+    queryKey: ['arena-quality-template-steps', templateGuid],
     queryFn: () => {
-      if (!selectedItemWorld?.selectedGUID) return null;
-      return arenaGet(`settings/qualityprocesses/templates/${selectedItemWorld.selectedGUID}`);
+      if (!templateGuid) return null;
+      return arenaGet(`settings/qualityprocesses/templates/${templateGuid}`);
     },
-    enabled: !!selectedItemWorld?.selectedGUID && !!arenaSessionId,
+    enabled: !!templateGuid && !!arenaSessionId,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -39,19 +42,17 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   const flowData = useMemo(() => {
     if (!data || data.length === 0) return [];
 
-    // Create flow chart for the first quality process
-    const mainProcess = data[0];
+    // Create timeline for the first quality process
     if (!mainProcess) return [];
 
     console.log('Quality Process Data:', mainProcess);
     console.log('Template with Steps:', templateWithSteps);
+    console.log('Template GUID:', templateGuid);
 
     // Get the template data which contains the steps definition  
-    // Try to get steps from the selected template, then fallback to process data
     let templateSteps = templateWithSteps?.steps || mainProcess.template?.steps || mainProcess.steps || [];
     
     console.log('Template Steps:', templateSteps);
-    console.log('Selected Category GUID:', selectedItemWorld?.selectedGUID);
     
     // If no template steps found, create a comprehensive quality workflow based on the process type
     if (templateSteps.length === 0) {
@@ -103,43 +104,25 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       console.log('Using fallback steps for process type:', processType, templateSteps);
     }
     
-    // Calculate org chart layout dimensions
-    const stepsToShow = templateSteps && templateSteps.length > 0 ? templateSteps : 
-      mainProcess.currentStep ? [mainProcess.currentStep] : [];
-    
-    const centerX = 400; // Center of the chart
-    const topY = 50;     // Top level for main event
-    const stepY = 200;   // Second level for steps
-    
-    const stepSpacing = 250; // Increased horizontal spacing between steps for better readability
-    const totalWidth = stepsToShow.length * stepSpacing;
-    const startX = centerX - (totalWidth / 2) + (stepSpacing / 2);
+    // Calculate horizontal timeline layout
+    const stepSpacing = 220; // Horizontal spacing between timeline steps
+    const startX = 50; // Starting X position
+    const timelineY = 100; // Y position for timeline
 
-    const nodes: FlowNode[] = [
-      // Main process node (top center) - show the actual event
-      {
-        id: mainProcess.guid || 'main',
-        name: mainProcess.number || mainProcess.name || 'Quality Event',
-        type: 'process',
-        status: mainProcess.status?.toLowerCase() || 'in-progress',
-        assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
-        data: mainProcess,
-        position: { x: centerX - 80, y: topY } // Center the main node
-      }
-    ];
+    const nodes: FlowNode[] = [];
 
-    // Add step nodes in a row below the main event
+    // Add step nodes in a horizontal timeline
     if (templateSteps && templateSteps.length > 0) {
       templateSteps.forEach((step: any, index: number) => {
         // Determine step status based on current step and process status
         let stepStatus: 'pending' | 'in-progress' | 'completed' | 'blocked' = 'pending';
-        if (mainProcess.currentStep?.guid === step.guid) {
+        if (mainProcess.currentStep?.name === step.name) {
           stepStatus = mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress';
         } else if (mainProcess.status?.toLowerCase() === 'completed') {
           stepStatus = 'completed';
         }
 
-        const stepX = startX + (index * stepSpacing) - 80; // Center each step node
+        const stepX = startX + (index * stepSpacing);
 
         nodes.push({
           id: step.guid || `step-${index}`,
@@ -148,19 +131,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: stepStatus,
           assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
           data: step,
-          position: { x: stepX, y: stepY }
+          position: { x: stepX, y: timelineY }
         });
-      });
-    }
-
-    // Always show completion node if we have steps
-    if (templateSteps.length > 0) {
-      nodes.push({
-        id: 'completion',
-        name: 'Complete',
-        type: 'end',
-        status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
-        position: { x: startX + (templateSteps.length * stepSpacing) - 80, y: stepY }
       });
     }
 
@@ -283,7 +255,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       <Card
         key={node.id}
         className={cn(
-          "absolute w-40 h-28 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 z-20",
+          "absolute w-48 h-20 cursor-pointer transition-all duration-200 hover:shadow-lg z-20 rounded-lg border-2",
           colors.border,
           colors.bg
         )}
@@ -297,24 +269,28 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           }
         }}
       >
-        <CardContent className="p-2 h-full flex flex-col justify-center items-center text-center">
-          <div className="flex items-center justify-center mb-1">
-            {getNodeIcon(node)}
+        <CardContent className="p-3 h-full flex flex-col justify-center">
+          {/* Date - placeholder for now */}
+          <div className="text-xs text-gray-500 mb-1">
+            {new Date().toLocaleDateString()}
           </div>
-          <div className={cn("text-xs font-medium text-center px-1", colors.text)} style={{ lineHeight: '1.2' }}>
+          
+          {/* Step Name */}
+          <div className={cn("text-sm font-medium", colors.text)} style={{ lineHeight: '1.2' }}>
             {node.name}
           </div>
-          {node.status && (
-            <div className="mt-1">
-              {getStatusBadge(node.status)}
-            </div>
-          )}
-          {node.assignee && (
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
-              <User className="h-2 w-2" />
-              <span className="truncate text-xs">{node.assignee.split(' ')[0]}</span>
-            </div>
-          )}
+          
+          {/* Progress Bar */}
+          <div className="mt-2 w-full bg-gray-200 rounded-full h-2">
+            <div
+              className={cn(
+                "h-2 rounded-full transition-all duration-300",
+                node.status === 'completed' ? 'bg-green-500 w-full' :
+                node.status === 'in-progress' ? 'bg-orange-500 w-3/4' :
+                'bg-gray-300 w-1/4'
+              )}
+            />
+          </div>
         </CardContent>
       </Card>
     );
@@ -360,16 +336,33 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
             minHeight: '400px'
           }}
         >
-          {/* Render connectors first (behind nodes) */}
-          {flowData.map((node) => {
-            // Connect main event to all direct step children only
-            if (node.type === 'process') {
-              return flowData
-                .filter(n => n.type === 'step')
-                .map(stepNode => renderConnector(node, stepNode));
+          {/* Render timeline connectors */}
+          {flowData.map((node, index) => {
+            // Connect each step to the next step horizontally
+            if (node.type === 'step' && index < flowData.length - 1) {
+              const nextNode = flowData[index + 1];
+              if (nextNode.type === 'step') {
+                return (
+                  <svg
+                    key={`timeline-connector-${index}`}
+                    className="absolute top-0 left-0 pointer-events-none z-10"
+                    style={{ width: '100%', height: '100%' }}
+                  >
+                    <line
+                      x1={node.position.x + 192} // End of current node (48 * 4 = 192px)
+                      y1={node.position.y + 40}  // Middle of node height
+                      x2={nextNode.position.x}   // Start of next node
+                      y2={nextNode.position.y + 40}
+                      stroke="#e5e7eb"
+                      strokeWidth="3"
+                      strokeDasharray="5,5"
+                    />
+                  </svg>
+                );
+              }
             }
             return null;
-          }).flat().filter(Boolean)}
+          })}
           
           {/* Render nodes */}
           {flowData.map(renderNode)}
