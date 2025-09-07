@@ -206,7 +206,7 @@ export function ListNav() {
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-400"></div>
             <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
-              {filteredAndSortedResults.length} of {arenaData.count || 0} items {(searchTerm || secondarySearchTerm) ? 'shown' : 'available'}
+              {filteredAndSortedResults.length} of {arenaData.count || 0} items {searchTerm ? 'shown' : 'available'}
             </p>
           </div>
         )}
