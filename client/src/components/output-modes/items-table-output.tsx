@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Package, AlertCircle, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, ArrowUpDown, ArrowUp, ArrowDown, Plus, Settings, Boxes, Component, Save, Edit, Triangle } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Package, AlertCircle, MoreHorizontal, X, Info, Calendar, User, Tag, FileText, ArrowUpDown, ArrowUp, ArrowDown, Plus, Settings, Boxes, Component, Save, Edit, Triangle, SkipBack, SkipForward, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useToast } from '@/hooks/use-toast';
@@ -135,23 +136,43 @@ export function ItemsTableOutput() {
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
 
   // Bulk creation state
-  const [showBulkCreation, setShowBulkCreation] = useState(false);
+  const [isBulkCreationOpen, setIsBulkCreationOpen] = useState(false);
   const [bulkCreationConfig, setBulkCreationConfig] = useState<{
     selectedCategoryGuid: string | null;
     selectedCategoryName: string | null;
-    selectedAttributes: string[];
-    itemCount: number;
+    attributes: Record<string, any>;
+    rowCount: number;
   }>({
     selectedCategoryGuid: null,
     selectedCategoryName: null,
-    selectedAttributes: [],
-    itemCount: 5
+    attributes: {},
+    rowCount: 5
   });
 
   // Check if there are any unsaved changes
   const hasUnsavedChanges = viewMode === 'single' 
     ? Object.keys(editedAttributes).length > 0
     : Object.keys(editedAttributes).some(itemGuid => selectedItems.has(itemGuid));
+
+  // Navigation functions for single view
+  const navigateToFirst = () => setCurrentSingleIndex(0);
+  const navigateToPrevious = () => setCurrentSingleIndex(prev => Math.max(0, prev - 1));
+  const navigateToNext = (totalCount: number) => setCurrentSingleIndex(prev => Math.min(totalCount - 1, prev + 1));
+  const navigateToLast = (totalCount: number) => setCurrentSingleIndex(totalCount - 1);
+
+  // Fetch attributes for the selected category (bulk creation)
+  const { data: categoryAttributes } = useQuery({
+    queryKey: ['arena-category-attributes', bulkCreationConfig.selectedCategoryGuid],
+    queryFn: async () => {
+      if (!bulkCreationConfig.selectedCategoryGuid) return null;
+      const response = await fetch(`/api/arena/category/${bulkCreationConfig.selectedCategoryGuid}/attributes`, {
+        headers: { 'arena-session-id': arenaSessionId || '' }
+      });
+      return response.json();
+    },
+    enabled: !!bulkCreationConfig.selectedCategoryGuid && !!arenaSessionId,
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  });
 
   // Helper functions for item selection
   const handleSelectItem = (itemGuid: string, checked: boolean) => {
@@ -216,6 +237,42 @@ export function ItemsTableOutput() {
       toast({
         title: "Delete Failed",
         description: error.message || "Failed to delete items. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Bulk creation mutation
+  const bulkCreationMutation = useMutation({
+    mutationFn: async (items: any[]) => {
+      return fetch('/api/arena/bulk-create-items', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'arena-session-id': arenaSessionId || ''
+        },
+        body: JSON.stringify({ items })
+      }).then(response => response.json());
+    },
+    onSuccess: () => {
+      toast({
+        title: "Items Created Successfully",
+        description: `${bulkCreationConfig.rowCount} item(s) have been created.`,
+        variant: "default",
+      });
+      
+      setIsBulkCreationOpen(false);
+      
+      // Refetch the data to update the table
+      queryClient.invalidateQueries({ 
+        queryKey: ['arena-category-items', selectedGUID] 
+      });
+    },
+    onError: (error: any) => {
+      console.error('Bulk creation error:', error);
+      toast({
+        title: "Creation Failed",
+        description: error.message || "Failed to create items. Please try again.",
         variant: "destructive",
       });
     },
@@ -546,13 +603,227 @@ export function ItemsTableOutput() {
     </div>
   );
 
+  // Render cards view
+  const renderCardsView = () => (
+    <ScrollArea className="h-full">
+      <div className="grid gap-4 p-4" style={{
+        gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))'
+      }}>
+        {items.map((item: ArenaItem) => (
+          <Card
+            key={item.guid}
+            className={cn(
+              "cursor-pointer transition-all duration-200 hover:shadow-md",
+              selectedItems.has(item.guid) && "ring-2 ring-blue-500 bg-blue-50 dark:bg-blue-900/20"
+            )}
+            onClick={() => handleSelectItem(item.guid, !selectedItems.has(item.guid))}
+            data-testid={`card-item-${item.number || item.guid}`}
+          >
+            <CardContent className="p-4">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  checked={selectedItems.has(item.guid)}
+                  onCheckedChange={(checked) => handleSelectItem(item.guid, !!checked)}
+                  onClick={(e) => e.stopPropagation()}
+                  data-testid={`checkbox-card-item-${item.guid}`}
+                />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-start justify-between">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="font-medium text-sm truncate text-blue-800 dark:text-blue-300">
+                        {item.number || 'N/A'}
+                      </h4>
+                      <p className="font-semibold text-base truncate">
+                        {item.name || item.title || 'Unnamed Item'}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedItemGuid(item.guid);
+                        setIsDetailOpen(true);
+                      }}
+                      data-testid={`button-card-details-${item.guid}`}
+                    >
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  
+                  {item.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {item.description}
+                    </p>
+                  )}
+                  
+                  <div className="flex flex-wrap gap-1">
+                    {item.lifecyclePhase?.name && (
+                      <Badge variant="secondary" className="text-xs">
+                        {item.lifecyclePhase.name}
+                      </Badge>
+                    )}
+                    {item.revisionStatus && (
+                      <Badge variant="outline" className="text-xs border-blue-300 text-blue-700 bg-blue-50">
+                        {item.revisionStatus}
+                      </Badge>
+                    )}
+                  </div>
+                  {item.creator && (
+                    <div className="text-xs text-muted-foreground truncate max-w-[80px]">
+                      {item.creator.fullName.split(' ')[0]}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </ScrollArea>
+  );
+
+  // Render single view
+  const renderSingleView = () => (
+    <div className="flex-1 overflow-hidden flex flex-col h-full">
+      {/* Navigation Controls */}
+      <div className="border-b p-3 flex items-center justify-between flex-shrink-0">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigateToFirst()}
+            disabled={currentSingleIndex === 0}
+            data-testid="nav-first"
+          >
+            <SkipBack className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigateToPrevious()}
+            disabled={currentSingleIndex === 0}
+            data-testid="nav-previous"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+        </div>
+        
+        <div className="text-sm text-muted-foreground">
+          {totalCount > 0 ? `${currentSingleIndex + 1} of ${totalCount}` : '0 of 0'}
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigateToNext(totalCount)}
+            disabled={currentSingleIndex >= totalCount - 1}
+            data-testid="nav-next"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => navigateToLast(totalCount)}
+            disabled={currentSingleIndex >= totalCount - 1}
+            data-testid="nav-last"
+          >
+            <SkipForward className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+      
+      {/* Content Display */}
+      <div className="flex-1 overflow-hidden">
+        {items.length > 0 && items[currentSingleIndex] ? (
+          <SingleItemView 
+            item={items[currentSingleIndex]}
+            currentIndex={currentSingleIndex}
+            arenaSessionId={arenaSessionId}
+            arenaGet={arenaGet}
+            formatDate={formatDate}
+            isEditMode={isEditMode}
+            editedAttributes={editedAttributes}
+            objectType="items"
+            onAttributeChange={(itemGuid, attrGuid, value) => {
+              setEditedAttributes(prev => ({
+                ...prev,
+                [itemGuid]: {
+                  ...prev[itemGuid],
+                  [attrGuid]: value
+                }
+              }));
+            }}
+          />
+        ) : (
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <Package className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+              <p className="text-muted-foreground">No items to display</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   // Main render
   return (
     <Card className="h-full flex flex-col">
       <SearchHeader title="Items in Categories" subtitle={`${totalCount} items found`} />
       
-      {/* Toolbar */}
-      {selectedItems.size > 0 && (
+      {/* Main Toolbar */}
+      <div className="px-4 py-3 border-b">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsBulkCreationOpen(true)}
+              data-testid="button-bulk-create"
+            >
+              <Plus className="h-4 w-4 mr-1" />
+              Create Items
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              data-testid="button-refresh"
+            >
+              <RefreshCw className="h-4 w-4 mr-1" />
+              Refresh
+            </Button>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {hasUnsavedChanges && (
+              <Button
+                variant="default"
+                size="sm"
+                onClick={() => {
+                  // Save all changes
+                  Object.entries(editedAttributes).forEach(([itemGuid, changes]) => {
+                    if (viewMode === 'single' || selectedItems.has(itemGuid)) {
+                      saveChangesMutation.mutate({ itemGuid, changes });
+                    }
+                  });
+                }}
+                disabled={saveChangesMutation.isPending}
+                data-testid="button-save-changes"
+              >
+                <Save className="h-4 w-4 mr-1" />
+                {saveChangesMutation.isPending ? 'Saving...' : 'Save Changes'}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Selection Toolbar */}
+      {selectedItems.size > 0 && viewMode !== 'single' && (
         <div className="px-4 py-2 bg-blue-50 dark:bg-blue-900/20 border-b">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -600,12 +871,19 @@ export function ItemsTableOutput() {
       )}
       
       <CardContent className="flex-1 overflow-hidden p-0">
-        <div className="h-full overflow-auto">
-          <div className="p-4">
-            {viewMode === 'table' && renderTableView()}
-            {/* Add cards and single view here later */}
+        {viewMode === 'table' ? (
+          <div className="h-full overflow-auto">
+            <div className="p-4">
+              {renderTableView()}
+            </div>
           </div>
-        </div>
+        ) : viewMode === 'cards' ? (
+          <div className="h-full overflow-hidden">
+            {renderCardsView()}
+          </div>
+        ) : viewMode === 'single' ? (
+          renderSingleView()
+        ) : null}
       </CardContent>
       
       {/* Pagination */}
@@ -621,15 +899,149 @@ export function ItemsTableOutput() {
       {/* Workflow Progress Monitor */}
       <WorkflowProgressMonitor />
 
+      {/* Bulk Creation Sheet */}
+      <Sheet open={isBulkCreationOpen} onOpenChange={setIsBulkCreationOpen}>
+        <SheetContent className="w-full sm:w-[500px] p-0 overflow-hidden">
+          <SheetHeader className="p-6 border-b">
+            <SheetTitle>Create Multiple Items</SheetTitle>
+            <SheetDescription>
+              Configure attributes and generate multiple items at once
+            </SheetDescription>
+          </SheetHeader>
+          
+          <ScrollArea className="flex-1 h-[calc(100vh-140px)]">
+            <div className="p-6 space-y-6">
+              <div className="space-y-4">
+                <Label htmlFor="category-select">Target Category</Label>
+                <Select
+                  value={bulkCreationConfig.selectedCategoryGuid || ''}
+                  onValueChange={(value) => {
+                    // Find the category name from arenaData
+                    const category = itemsData?.category || { name: 'Unknown Category' };
+                    setBulkCreationConfig(prev => ({
+                      ...prev,
+                      selectedCategoryGuid: value,
+                      selectedCategoryName: category.name
+                    }));
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {selectedGUID && (
+                      <SelectItem value={selectedGUID}>
+                        Current Category
+                      </SelectItem>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-4">
+                <Label htmlFor="row-count">Number of Items to Create</Label>
+                <Select
+                  value={bulkCreationConfig.rowCount.toString()}
+                  onValueChange={(value) => setBulkCreationConfig(prev => ({
+                    ...prev,
+                    rowCount: parseInt(value)
+                  }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 items</SelectItem>
+                    <SelectItem value="10">10 items</SelectItem>
+                    <SelectItem value="25">25 items</SelectItem>
+                    <SelectItem value="50">50 items</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {bulkCreationConfig.selectedCategoryGuid && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Label>Attribute Configuration</Label>
+                    <span className="text-sm text-muted-foreground">
+                      Configure values for each attribute
+                    </span>
+                  </div>
+
+                  {categoryAttributes?.results?.slice(0, 5)?.map((attr: any) => (
+                    <div key={attr.guid} className="p-3 border rounded-lg space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label className="font-medium">{attr.name}</Label>
+                        <Badge variant="secondary">{attr.fieldType}</Badge>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          checked={bulkCreationConfig.attributes[attr.guid]?.random !== false}
+                          onCheckedChange={(checked) => {
+                            setBulkCreationConfig(prev => ({
+                              ...prev,
+                              attributes: {
+                                ...prev.attributes,
+                                [attr.guid]: {
+                                  ...prev.attributes[attr.guid],
+                                  random: !!checked
+                                }
+                              }
+                            }));
+                          }}
+                        />
+                        <Label className="text-sm">Generate random values</Label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </ScrollArea>
+
+          <div className="p-6 border-t flex gap-3">
+            <Button
+              variant="outline"
+              onClick={() => setIsBulkCreationOpen(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (!bulkCreationConfig.selectedCategoryGuid) return;
+                
+                const itemsToCreate = [];
+                for (let i = 0; i < bulkCreationConfig.rowCount; i++) {
+                  itemsToCreate.push({
+                    categoryGuid: bulkCreationConfig.selectedCategoryGuid,
+                    attributes: {
+                      name: `Generated Item ${i + 1}`,
+                      description: 'Generated via bulk creation'
+                    }
+                  });
+                }
+                
+                bulkCreationMutation.mutate(itemsToCreate);
+              }}
+              disabled={!bulkCreationConfig.selectedCategoryGuid || bulkCreationMutation.isPending}
+              className="flex-1"
+            >
+              {bulkCreationMutation.isPending ? 'Creating...' : `Create ${bulkCreationConfig.rowCount} Items`}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
       {/* Item Detail Flyout */}
       {selectedItemGuid && (
         <ItemFlyout
-          isOpen={isDetailOpen}
+          itemGuid={selectedItemGuid}
           onClose={() => {
             setIsDetailOpen(false);
             setSelectedItemGuid(null);
           }}
-          itemGuid={selectedItemGuid}
         />
       )}
     </Card>
