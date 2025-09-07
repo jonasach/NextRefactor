@@ -68,32 +68,25 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       });
     }
     
-    // Calculate org chart layout dimensions
-    const stepsToShow = templateSteps && templateSteps.length > 0 ? templateSteps : 
-      mainProcess.currentStep ? [mainProcess.currentStep] : [];
+    // Calculate horizontal timeline layout
+    const stepSpacing = 280; // Horizontal spacing between steps
+    const startX = 50; // Starting X position 
+    const timelineY = 100; // Y position for timeline
     
-    const centerX = 400; // Center of the chart
-    const topY = 50;     // Top level for main event
-    const stepY = 200;   // Second level for steps
-    
-    const stepSpacing = 250; // Horizontal spacing between steps for better readability
-    const totalWidth = stepsToShow.length * stepSpacing;
-    const startX = centerX - (totalWidth / 2) + (stepSpacing / 2);
+    const nodes: FlowNode[] = [];
 
-    const nodes: FlowNode[] = [
-      // Main process node (top center) - show the actual event
-      {
-        id: mainProcess.guid || 'main',
-        name: mainProcess.number || mainProcess.name || 'Quality Event',
-        type: 'process',
-        status: mainProcess.status?.toLowerCase() || 'in-progress',
-        assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
-        data: mainProcess,
-        position: { x: centerX - 80, y: topY } // Center the main node
-      }
-    ];
+    // Add main process node at the beginning of timeline
+    nodes.push({
+      id: mainProcess.guid || 'main',
+      name: mainProcess.number || mainProcess.name || 'Quality Event',
+      type: 'process',
+      status: mainProcess.status?.toLowerCase() || 'in-progress',
+      assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
+      data: mainProcess,
+      position: { x: startX, y: timelineY }
+    });
 
-    // Add step nodes in a row below the main event
+    // Add step nodes in horizontal timeline after main event
     if (templateSteps && templateSteps.length > 0) {
       templateSteps.forEach((step: any, index: number) => {
         // Determine step status based on current step and process status
@@ -104,7 +97,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           stepStatus = 'completed';
         }
 
-        const stepX = startX + (index * stepSpacing) - 80; // Center each step node
+        const stepX = startX + ((index + 1) * stepSpacing); // Position after main event
 
         nodes.push({
           id: step.guid || `step-${index}`,
@@ -113,7 +106,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: stepStatus,
           assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
           data: step,
-          position: { x: stepX, y: stepY }
+          position: { x: stepX, y: timelineY }
         });
       });
     }
@@ -307,26 +300,55 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         </div>
         
         <div 
-          className="relative bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg"
+          className="relative bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg overflow-auto"
           style={{
-            width: Math.max(maxX + 50, 800),
-            height: Math.max(maxY + 50, 400),
-            minHeight: '400px'
+            width: '100%',
+            height: '600px',
+            maxWidth: '100%'
           }}
         >
-          {/* Render connectors first (behind nodes) */}
-          {flowData.map((node) => {
-            // Connect main event to all direct step children only
-            if (node.type === 'process') {
-              return flowData
-                .filter(n => n.type === 'step')
-                .map(stepNode => renderConnector(node, stepNode));
+          <div
+            className="relative"
+            style={{
+              width: Math.max(maxX + 100, 1400),
+              height: Math.max(maxY + 100, 400),
+              minHeight: '400px'
+            }}
+          >
+          {/* Render horizontal timeline connectors */}
+          {flowData.map((node, index) => {
+            // Connect each node to the next node horizontally
+            if (index < flowData.length - 1) {
+              const nextNode = flowData[index + 1];
+              return (
+                <svg
+                  key={`timeline-connector-${index}`}
+                  className="absolute top-0 left-0 pointer-events-none z-10"
+                  style={{ width: '100%', height: '100%' }}
+                >
+                  <line
+                    x1={node.position.x + 160} // End of current node (40 * 4 = 160px)
+                    y1={node.position.y + 56}  // Middle of node height (28 * 2 = 56px)
+                    x2={nextNode.position.x}   // Start of next node
+                    y2={nextNode.position.y + 56}
+                    stroke="#e5e7eb"
+                    strokeWidth="3"
+                    strokeDasharray="5,5"
+                  />
+                  {/* Arrow at the end */}
+                  <polygon
+                    points={`${nextNode.position.x - 8},${nextNode.position.y + 46} ${nextNode.position.x - 8},${nextNode.position.y + 66} ${nextNode.position.x + 2},${nextNode.position.y + 56}`}
+                    fill="#e5e7eb"
+                  />
+                </svg>
+              );
             }
             return null;
-          }).flat().filter(Boolean)}
+          })}
           
-          {/* Render nodes */}
-          {flowData.map(renderNode)}
+            {/* Render nodes */}
+            {flowData.map(renderNode)}
+          </div>
         </div>
       </div>
     </div>
