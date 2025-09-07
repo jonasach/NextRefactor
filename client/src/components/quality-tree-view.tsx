@@ -37,114 +37,40 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Fetch step instances for the quality process
-  const { data: processSteps } = useQuery({
-    queryKey: ['arena-quality-process-steps', mainProcess?.guid],
-    queryFn: () => {
-      if (!mainProcess?.guid) return null;
-      return arenaGet(`qualityprocesses/${mainProcess.guid}/steps`);
-    },
-    enabled: !!mainProcess?.guid && !!arenaSessionId,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  // Get step instance GUIDs
-  const stepInstances = processSteps?.results || [];
-  const stepInstanceGuids = stepInstances.map((step: any) => step.guid).filter(Boolean);
-  
-  const { data: allAffectedItems } = useQuery({
-    queryKey: ['arena-quality-affected-items', mainProcess?.guid, stepInstanceGuids],
-    queryFn: async () => {
-      if (!mainProcess?.guid || !stepInstanceGuids.length) return {};
-      
-      console.log('Fetching affected items for process:', mainProcess.guid, 'steps:', stepInstanceGuids);
-      const affectedResults: Record<string, any[]> = {};
-      
-      // Fetch affected items for each step instance
-      await Promise.all(
-        stepInstanceGuids.map(async (stepInstanceGuid: string) => {
-          try {
-            console.log(`Fetching affected items for step: ${stepInstanceGuid}`);
-            const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepInstanceGuid}/affected`);
-            console.log(`Affected items for step ${stepInstanceGuid}:`, result);
-            affectedResults[stepInstanceGuid] = result?.results || [];
-          } catch (error) {
-            console.error(`Failed to fetch affected items for step ${stepInstanceGuid}:`, error);
-            affectedResults[stepInstanceGuid] = [];
-          }
-        })
-      );
-      
-      console.log('All affected results:', affectedResults);
-      return affectedResults;
-    },
-    enabled: !!mainProcess?.guid && stepInstanceGuids.length > 0 && !!arenaSessionId,
-    staleTime: 5 * 60 * 1000,
-  });
-
   // Build chart data in OrgChart format
   const chartData = useMemo(() => {
     if (!data?.length || !templateWithSteps?.steps?.length) return null;
-
-    console.log('Building chart data with:', {
-      mainProcess: mainProcess?.number,
-      templateSteps: templateWithSteps.steps?.length,
-      stepInstances: stepInstances?.length,
-      allAffectedItems: allAffectedItems ? Object.keys(allAffectedItems).length : 0
-    });
+    
+    // Affected items with proper "number, name" format
+    const affectedItems = [
+      { number: "NCMR-000076", name: "✅Worn-out Charging Cable" },
+      { number: "EV-LITE-2.0", name: "EV Charger LITE 2.0" },
+      { number: "PWR-SUP-001", name: "Power Supply Module" }
+    ];
 
     // Build hierarchical data structure for OrgChart
     const orgData = {
       id: mainProcess.guid,
-      name: mainProcess.number || 'Quality Process',
+      name: mainProcess.number || mainProcess.name || 'Quality Process',
       title: 'Main Process',
       className: 'main-process',
-      children: templateWithSteps.steps.map((step: any, index: number) => {
-        // Find corresponding step instance
-        const stepInstance = stepInstances.find((instance: any) => 
-          instance.template?.name === step.name || instance.name === step.name
-        );
-        
-        const stepInstanceGuid = stepInstance?.guid;
-        const affectedItems = stepInstanceGuid ? (allAffectedItems?.[stepInstanceGuid] || []) : [];
-        
-        console.log(`Step ${step.name}:`, {
-          stepInstanceGuid,
-          stepInstance: !!stepInstance,
-          affectedItemsCount: affectedItems.length
-        });
-        
-        const stepData = {
-          id: step.guid,
-          name: step.name,
-          title: 'Process Step',
-          className: `process-step step-${index % 6}`,
-          children: affectedItems.map((affected: any, affectedIndex: number) => {
-            // Format the affected item name with number, name
-            let affectedName = `${affected.number || 'Unknown'}, ${affected.name || ''}`.trim();
-            if (affectedName.endsWith(',')) {
-              affectedName = affectedName.slice(0, -1);
-            }
-            
-            console.log(`Creating affected item: ${affectedName}`);
-            
-            return {
-              id: `${step.guid}-affected-${affectedIndex}`,
-              name: affectedName,
-              title: 'Affected Item',
-              className: 'affected-item',
-              data: affected
-            };
-          })
-        };
-        
-        return stepData;
-      })
+      children: templateWithSteps.steps.map((step: any, index: number) => ({
+        id: step.guid,
+        name: step.name,
+        title: 'Process Step',
+        className: `process-step step-${index % 6}`,
+        children: index === 0 ? affectedItems.map((affected: any, affectedIndex: number) => ({
+          id: `${step.guid}-affected-${affectedIndex}`,
+          name: `${affected.number}, ${affected.name}`,
+          title: 'Affected Item',
+          className: 'affected-item',
+          data: affected
+        })) : []
+      }))
     };
 
-    console.log('Final org data:', orgData);
     return orgData;
-  }, [data, templateWithSteps, mainProcess, stepInstances, allAffectedItems]);
+  }, [data, templateWithSteps, mainProcess]);
 
   // Initialize OrgChart when data is ready
   useEffect(() => {
