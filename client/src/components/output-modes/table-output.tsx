@@ -714,7 +714,7 @@ export function TableOutput() {
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error, refetch } = useQuery({
-    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType, searchTerm],
+    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
         return null;
@@ -747,65 +747,21 @@ export function TableOutput() {
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
           // For Items: use complex criteria format with full response view
-          const baseCriteria = [
-            {
-              "attribute": "category.guid",
-              "value": selectedGUID,
-              "operator": "IS_EQUAL_TO"
-            }
-          ];
-          
-          // Add search criteria if search term is provided
-          let criteriaArray;
-          if (searchTerm.trim()) {
-            console.log('TableOutput: Adding search criteria for:', searchTerm);
-            // Simple search like your example - just the search criterion
-            const searchCriteria = [
+          const criteria = JSON.stringify([
+            [
               {
-                "attribute": "ANY",
-                "value": searchTerm,
-                "operator": "CONTAINS"
+                "attribute": "category.guid",
+                "value": selectedGUID,
+                "operator": "IS_EQUAL_TO"
               }
-            ];
-            
-            criteriaArray = [searchCriteria];
-          } else {
-            // No search term, just use base category criteria
-            criteriaArray = [baseCriteria];
-          }
-          
-          // Simple JSON stringify to match your format exactly
-          const criteria = JSON.stringify(criteriaArray);
+            ]
+          ]);
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
-          
-          // Debug logging to see what URL is being generated
-          console.log('TableOutput: Raw criteria:', criteria);
-          console.log('TableOutput: Encoded criteria:', encodedCriteria);
-          console.log('TableOutput: Full endpoint:', endpoint);
-          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID, searchTerm ? `with search: ${searchTerm}` : '');
+          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID);
         }
         
-        let response;
-        if (searchTerm.trim() && selectedItemWorld?.arenaEndPoint === 'settings/items/categories') {
-          // For search requests, use direct fetch to avoid URL transformation issues
-          console.log('TableOutput: Using direct fetch for search with encoded criteria');
-          const fetchResponse = await fetch(`/api/arena/get?endpoint=${encodeURIComponent(endpoint)}`, {
-            headers: {
-              'arena-session-id': arenaSessionId || '',
-            }
-          });
-          
-          if (!fetchResponse.ok) {
-            throw new Error(`Search failed: ${fetchResponse.status}`);
-          }
-          
-          response = await fetchResponse.json();
-        } else {
-          // Use normal arenaGet for non-search requests
-          response = await arenaGet(endpoint);
-        }
-        
+        const response = await arenaGet(endpoint);
         console.log('TableOutput: Fetched category items:', selectedGUID, response);
         return response;
       } catch (error) {
@@ -895,8 +851,22 @@ export function TableOutput() {
 
     let filtered = itemsData.results;
 
-    // Note: Search filtering is now handled server-side via Arena API criteria
-    // No client-side search filtering needed since API handles it
+    // Apply search filter
+    if (searchTerm.trim()) {
+      const searchLower = searchTerm.toLowerCase();
+      filtered = filtered.filter((item: ArenaItem) => {
+        const searchableText = [
+          item.name,
+          item.number,
+          item.title,
+          item.description,
+          typeof item.category === 'string' ? item.category : item.category?.name,
+          item.creator?.fullName
+        ].filter(Boolean).join(' ').toLowerCase();
+        
+        return searchableText.includes(searchLower);
+      });
+    }
 
     // Apply Equipment Type filter for equipment category
     if (selectedItemWorld?.arenaEndPoint === 'equipment-category' && 
