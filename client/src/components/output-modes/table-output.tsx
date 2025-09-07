@@ -759,13 +759,8 @@ export function TableOutput() {
           let criteriaArray;
           if (searchTerm.trim()) {
             console.log('TableOutput: Adding search criteria for:', searchTerm);
-            // Combine category filter with search in a single criteria group
-            const combinedCriteria = [
-              {
-                "attribute": "category.guid",
-                "value": selectedGUID,
-                "operator": "IS_EQUAL_TO"
-              },
+            // Simple search like your example - just the search criterion
+            const searchCriteria = [
               {
                 "attribute": "ANY",
                 "value": searchTerm,
@@ -773,14 +768,14 @@ export function TableOutput() {
               }
             ];
             
-            criteriaArray = [combinedCriteria];
+            criteriaArray = [searchCriteria];
           } else {
             // No search term, just use base category criteria
             criteriaArray = [baseCriteria];
           }
           
-          // Add spaces like in your working example
-          const criteria = JSON.stringify(criteriaArray, null, ' ').replace(/\n/g, '');
+          // Simple JSON stringify to match your format exactly
+          const criteria = JSON.stringify(criteriaArray);
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
           
