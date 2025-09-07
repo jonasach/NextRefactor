@@ -22,16 +22,16 @@ interface QualityTreeViewProps {
 }
 
 export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
-  const { arenaGet, arenaSessionId } = useArena();
+  const { arenaGet, arenaSessionId, selectedItemWorld } = useArena();
   
-  // Get template details if we have a template GUID
-  const mainProcess = data?.[0];
-  const templateGuid = mainProcess?.template?.guid;
-  
-  const { data: templateData } = useQuery({
-    queryKey: ['quality-template', templateGuid],
-    queryFn: () => arenaGet(`settings/qualityprocesses/templates/${templateGuid}`),
-    enabled: !!templateGuid && !!arenaSessionId,
+  // Get template details from the selected category (this should have all the steps)
+  const { data: templateWithSteps } = useQuery({
+    queryKey: ['arena-selected-category-with-steps', selectedItemWorld?.selectedGUID],
+    queryFn: () => {
+      if (!selectedItemWorld?.selectedGUID) return null;
+      return arenaGet(`settings/qualityprocesses/templates/${selectedItemWorld.selectedGUID}`);
+    },
+    enabled: !!selectedItemWorld?.selectedGUID && !!arenaSessionId,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -44,13 +44,14 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     if (!mainProcess) return [];
 
     console.log('Quality Process Data:', mainProcess);
+    console.log('Template with Steps:', templateWithSteps);
 
     // Get the template data which contains the steps definition  
-    // Try to get steps from fetched template data, then fallback to process data
-    let templateSteps = templateData?.steps || mainProcess.template?.steps || mainProcess.steps || [];
+    // Try to get steps from the selected template, then fallback to process data
+    let templateSteps = templateWithSteps?.steps || mainProcess.template?.steps || mainProcess.steps || [];
     
     console.log('Template Steps:', templateSteps);
-    console.log('Template Data:', templateData);
+    console.log('Selected Category GUID:', selectedItemWorld?.selectedGUID);
     
     // If no template steps found, create a comprehensive quality workflow based on the process type
     if (templateSteps.length === 0) {
@@ -132,7 +133,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     if (templateSteps && templateSteps.length > 0) {
       templateSteps.forEach((step: any, index: number) => {
         // Determine step status based on current step and process status
-        let stepStatus = 'pending';
+        let stepStatus: 'pending' | 'in-progress' | 'completed' | 'blocked' = 'pending';
         if (mainProcess.currentStep?.guid === step.guid) {
           stepStatus = mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress';
         } else if (mainProcess.status?.toLowerCase() === 'completed') {
@@ -199,7 +200,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     }
 
     return nodes;
-  }, [data, templateData]);
+  }, [data, templateWithSteps]);
 
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
