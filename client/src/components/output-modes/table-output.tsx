@@ -714,7 +714,7 @@ export function TableOutput() {
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error, refetch } = useQuery({
-    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
+    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType, searchTerm],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
         return null;
@@ -747,18 +747,57 @@ export function TableOutput() {
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
           // For Items: use complex criteria format with full response view
-          const criteria = JSON.stringify([
-            [
+          const baseCriteria = [
+            {
+              "attribute": "category.guid",
+              "value": selectedGUID,
+              "operator": "IS_EQUAL_TO"
+            }
+          ];
+          
+          // Add search criteria if search term is provided
+          let criteriaArray;
+          if (searchTerm.trim()) {
+            console.log('TableOutput: Adding search criteria for:', searchTerm);
+            // Create search criteria for multiple fields using ANY CONTAINS operator
+            const searchCriteria = [
               {
-                "attribute": "category.guid",
-                "value": selectedGUID,
-                "operator": "IS_EQUAL_TO"
+                "attribute": "number",
+                "value": searchTerm,
+                "operator": "ANY CONTAINS"
+              },
+              {
+                "attribute": "name", 
+                "value": searchTerm,
+                "operator": "ANY CONTAINS"
+              },
+              {
+                "attribute": "description",
+                "value": searchTerm,
+                "operator": "ANY CONTAINS"
               }
-            ]
-          ]);
+            ];
+            
+            // If search term looks like it starts a number pattern, also add STARTS_WITH for number
+            if (/^\d/.test(searchTerm)) {
+              searchCriteria.unshift({
+                "attribute": "number",
+                "value": searchTerm,
+                "operator": "STARTS_WITH"
+              });
+            }
+            
+            // Combine base criteria with search criteria: (category AND (search1 OR search2 OR search3))
+            criteriaArray = [baseCriteria, searchCriteria];
+          } else {
+            // No search term, just use base category criteria
+            criteriaArray = [baseCriteria];
+          }
+          
+          const criteria = JSON.stringify(criteriaArray);
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
-          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID);
+          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID, searchTerm ? `with search: ${searchTerm}` : '');
         }
         
         const response = await arenaGet(endpoint);
@@ -851,22 +890,8 @@ export function TableOutput() {
 
     let filtered = itemsData.results;
 
-    // Apply search filter
-    if (searchTerm.trim()) {
-      const searchLower = searchTerm.toLowerCase();
-      filtered = filtered.filter((item: ArenaItem) => {
-        const searchableText = [
-          item.name,
-          item.number,
-          item.title,
-          item.description,
-          typeof item.category === 'string' ? item.category : item.category?.name,
-          item.creator?.fullName
-        ].filter(Boolean).join(' ').toLowerCase();
-        
-        return searchableText.includes(searchLower);
-      });
-    }
+    // Note: Search filtering is now handled server-side via Arena API criteria
+    // No client-side search filtering needed since API handles it
 
     // Apply Equipment Type filter for equipment category
     if (selectedItemWorld?.arenaEndPoint === 'equipment-category' && 
