@@ -415,7 +415,32 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           {node.status === 'in-progress' && <span className="text-orange-400 text-sm">⏳</span>}
           {node.status === 'pending' && <span className="text-gray-400 text-sm">○</span>}
           <span className="text-sm font-medium text-white">
-            {node.name}
+            {(() => {
+              // Extract number and name from formats like "NCMR-000076, Name" or "110-00024, Name"
+              const match = node.name.match(/^([A-Z]+-\d+|[0-9-]+),?\s*(.*)$/);
+              if (match) {
+                const [, number, name] = match;
+                const guid = node.data?.details?.guid || node.data?.affected?.guid || node.data?.guid;
+                
+                if (guid) {
+                  return (
+                    <>
+                      <a 
+                        href={`https://app.bom.com/${guid}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-300 hover:text-blue-200 underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {number}
+                      </a>
+                      {name && <span>, {name}</span>}
+                    </>
+                  );
+                }
+              }
+              return node.name;
+            })()}
           </span>
         </div>
       </Card>
