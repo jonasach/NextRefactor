@@ -714,7 +714,7 @@ export function TableOutput() {
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error, refetch } = useQuery({
-    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType, secondarySearchTerm],
+    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
         return null;
