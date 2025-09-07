@@ -35,6 +35,7 @@ export function ListNav() {
   } = useArena();
   
   const [searchTerm, setSearchTerm] = useState('');
+  const [secondarySearchTerm, setSecondarySearchTerm] = useState('');
 
   // Special handling for Equipment - fetch equipment types instead of categories
   const { data: equipmentAttributes } = useQuery({
@@ -133,11 +134,11 @@ export function ListNav() {
     }
   };
   
-  // Filter and sort items based on search term
+  // Filter and sort items based on both search terms
   const filteredAndSortedResults = useMemo(() => {
     let results = arenaData?.results || [];
     
-    // Filter by search term
+    // Filter by primary search term
     if (searchTerm.trim()) {
       const searchLower = searchTerm.toLowerCase();
       results = results.filter((item: ArenaListItem) => {
@@ -154,13 +155,30 @@ export function ListNav() {
       });
     }
     
+    // Filter by secondary search term (additional filtering)
+    if (secondarySearchTerm.trim()) {
+      const secondarySearchLower = secondarySearchTerm.toLowerCase();
+      results = results.filter((item: ArenaListItem) => {
+        const searchableText = [
+          item.name,
+          item.number,
+          item.title,
+          item.shortName,
+          item.description,
+          typeof item.category === 'string' ? item.category : item.category?.name
+        ].filter(Boolean).join(' ').toLowerCase();
+        
+        return searchableText.includes(secondarySearchLower);
+      });
+    }
+    
     // Sort results alphabetically by name
     return results.sort((a: ArenaListItem, b: ArenaListItem) => {
       const nameA = a.name || '';
       const nameB = b.name || '';
       return nameA.localeCompare(nameB);
     });
-  }, [arenaData?.results, searchTerm]);
+  }, [arenaData?.results, searchTerm, secondarySearchTerm]);
 
   if (!selectedItemWorld) {
     return (
@@ -202,12 +220,21 @@ export function ListNav() {
           <div className="flex items-center gap-2 mt-2">
             <div className="h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-400"></div>
             <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
-              {filteredAndSortedResults.length} of {arenaData.count || 0} items {searchTerm ? 'shown' : 'available'}
+              {filteredAndSortedResults.length} of {arenaData.count || 0} items {(searchTerm || secondarySearchTerm) ? 'shown' : 'available'}
             </p>
           </div>
         )}
         
-        {/* Search field */}
+        {/* Endpoint information */}
+        {selectedItemWorld?.arenaEndPoint && (
+          <div className="mt-2 p-2 bg-blue-100 dark:bg-blue-900/40 rounded-md">
+            <p className="text-xs text-blue-700 dark:text-blue-300 font-mono">
+              <span className="font-semibold">Endpoint:</span> {selectedItemWorld.arenaEndPoint}
+            </p>
+          </div>
+        )}
+        
+        {/* Primary search field */}
         <div className="relative mt-3">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-blue-400 dark:text-blue-500" />
           <Input
@@ -217,6 +244,19 @@ export function ListNav() {
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10 border-blue-200 dark:border-blue-700 focus:border-blue-400 dark:focus:border-blue-500 focus:ring-blue-400 dark:focus:ring-blue-500 bg-white dark:bg-gray-800 dark:text-gray-200"
             data-testid="input-search-items"
+          />
+        </div>
+        
+        {/* Secondary search field */}
+        <div className="relative mt-2">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-green-400 dark:text-green-500" />
+          <Input
+            type="text"
+            placeholder={`Additional filter criteria...`}
+            value={secondarySearchTerm}
+            onChange={(e) => setSecondarySearchTerm(e.target.value)}
+            className="pl-10 border-green-200 dark:border-green-700 focus:border-green-400 dark:focus:border-green-500 focus:ring-green-400 dark:focus:ring-green-500 bg-white dark:bg-gray-800 dark:text-gray-200"
+            data-testid="input-search-secondary"
           />
         </div>
       </div>
