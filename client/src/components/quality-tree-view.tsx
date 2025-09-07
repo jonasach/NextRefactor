@@ -121,9 +121,9 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     
     // Map template steps to their instances and create nodes
     templateSteps.forEach((templateStep: any, index: number) => {
-      // Find corresponding step instance
+      // Find corresponding step instance by matching template step name with step instance name
       const stepInstance = stepInstances.find((instance: any) => 
-        instance.template?.guid === templateStep.guid
+        instance.template?.name === templateStep.name || instance.name === templateStep.name
       );
       
       const stepInstanceGuid = stepInstance?.guid;
