@@ -54,6 +54,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     let templateSteps = templateWithSteps?.steps || mainProcess.template?.steps || mainProcess.steps || [];
     
     console.log('Template Steps:', templateSteps);
+    console.log('Template Steps Length:', templateSteps.length);
     console.log('Main Process Template:', mainProcess.template);
     console.log('Main Process Steps:', mainProcess.steps);
     
@@ -73,10 +74,10 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       mainProcess.currentStep ? [mainProcess.currentStep] : [];
     
     const rootX = 100;       // X position for main event (far left)
-    const rootY = 300;       // Y position for main event (center)
-    const level1X = 350;     // X position for first level steps  
-    const level2X = 650;     // X position for second level outcomes
-    const levelSpacing = 150; // Vertical spacing between nodes at same level
+    const rootY = 250;       // Y position for main event (center)
+    const level1X = 400;     // X position for first level steps  
+    const level2X = 750;     // X position for second level outcomes
+    const levelSpacing = 180; // Vertical spacing between nodes at same level
 
     const nodes: FlowNode[] = [
       // Main process node (root of decision tree)
@@ -139,6 +140,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       });
     }
 
+    console.log('Generated nodes:', nodes.length, nodes.map(n => ({ id: n.id, name: n.name, type: n.type, position: n.position })));
     return nodes;
   }, [data, templateWithSteps]);
 
@@ -331,16 +333,16 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           className="relative bg-white dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg overflow-auto"
           style={{
             width: '100%',
-            height: '600px',
+            height: '700px',
             maxWidth: '100%'
           }}
         >
           <div
             className="relative"
             style={{
-              width: Math.max(maxX + 100, 1400),
-              height: Math.max(maxY + 100, 400),
-              minHeight: '400px'
+              width: Math.max(maxX + 100, 1200),
+              height: Math.max(maxY + 100, 600),
+              minHeight: '600px'
             }}
           >
           {/* Render decision tree connectors */}
