@@ -28,6 +28,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   const mainProcess = data?.[0];
   const templateGuid = mainProcess?.template?.guid;
   
+  // Try to fetch template details - but don't rely on it since it often fails
   const { data: templateWithSteps } = useQuery({
     queryKey: ['arena-quality-template-steps', templateGuid],
     queryFn: () => {
@@ -49,59 +50,22 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     console.log('Template with Steps:', templateWithSteps);
     console.log('Template GUID:', templateGuid);
 
-    // Get the template data which contains the steps definition  
+    // First try to get steps from the fetched template, then from embedded template, then from process itself
     let templateSteps = templateWithSteps?.steps || mainProcess.template?.steps || mainProcess.steps || [];
     
     console.log('Template Steps:', templateSteps);
+    console.log('Main Process Template:', mainProcess.template);
+    console.log('Main Process Steps:', mainProcess.steps);
     
-    // If no template steps found, create a comprehensive quality workflow based on the process type
+    // Don't use fallback steps - only show real Arena template steps
     if (templateSteps.length === 0) {
-      // Determine quality process type and create appropriate steps
-      const processType = mainProcess.name?.toLowerCase() || mainProcess.number?.toLowerCase() || '';
-      
-      if (processType.includes('car') || processType.includes('corrective')) {
-        // Corrective Action Request workflow
-        templateSteps = [
-          { guid: 'step-1', name: 'Problem Description', defaultOwner: mainProcess.owner },
-          { guid: 'step-2', name: 'Root Cause Analysis', defaultOwner: mainProcess.owner },
-          { guid: 'step-3', name: 'Corrective Action', defaultOwner: mainProcess.owner },
-          { guid: 'step-4', name: 'Verification', defaultOwner: mainProcess.owner },
-          { guid: 'step-5', name: 'Closure', defaultOwner: mainProcess.owner }
-        ];
-      } else if (processType.includes('8d')) {
-        // 8D Problem Solving workflow
-        templateSteps = [
-          { guid: 'step-1', name: 'Form Team', defaultOwner: mainProcess.owner },
-          { guid: 'step-2', name: 'Problem Description', defaultOwner: mainProcess.owner },
-          { guid: 'step-3', name: 'Interim Actions', defaultOwner: mainProcess.owner },
-          { guid: 'step-4', name: 'Root Cause Analysis', defaultOwner: mainProcess.owner },
-          { guid: 'step-5', name: 'Corrective Actions', defaultOwner: mainProcess.owner },
-          { guid: 'step-6', name: 'Implementation', defaultOwner: mainProcess.owner },
-          { guid: 'step-7', name: 'Prevention', defaultOwner: mainProcess.owner },
-          { guid: 'step-8', name: 'Team Recognition', defaultOwner: mainProcess.owner }
-        ];
-      } else if (processType.includes('ncr') || processType.includes('nonconformance')) {
-        // Non-Conformance Report workflow
-        templateSteps = [
-          { guid: 'step-1', name: 'Nonconformance Description', defaultOwner: mainProcess.owner },
-          { guid: 'step-2', name: 'Evaluation', defaultOwner: mainProcess.owner },
-          { guid: 'step-3', name: 'Disposition', defaultOwner: mainProcess.owner },
-          { guid: 'step-4', name: 'Corrective Action', defaultOwner: mainProcess.owner },
-          { guid: 'step-5', name: 'Verification', defaultOwner: mainProcess.owner }
-        ];
-      } else {
-        // Generic quality process workflow
-        templateSteps = [
-          { guid: 'step-1', name: 'Initiation', defaultOwner: mainProcess.owner },
-          { guid: 'step-2', name: 'Investigation', defaultOwner: mainProcess.owner },
-          { guid: 'step-3', name: 'Analysis', defaultOwner: mainProcess.owner },
-          { guid: 'step-4', name: 'Action', defaultOwner: mainProcess.owner },
-          { guid: 'step-5', name: 'Verification', defaultOwner: mainProcess.owner },
-          { guid: 'step-6', name: 'Closure', defaultOwner: mainProcess.owner }
-        ];
-      }
-      
-      console.log('Using fallback steps for process type:', processType, templateSteps);
+      console.log('No template steps found - will only show main process without steps');
+      console.log('Template data check:', {
+        templateWithSteps,
+        mainProcessTemplate: mainProcess.template,
+        mainProcessSteps: mainProcess.steps,
+        templateGuid
+      });
     }
     
     // Calculate org chart layout dimensions
