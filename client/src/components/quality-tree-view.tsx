@@ -61,7 +61,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     const stepY = 200;   // Second level for steps
     const childY = 350;  // Third level for step children
     
-    const stepSpacing = 200; // Horizontal spacing between steps
+    const stepSpacing = 250; // Increased horizontal spacing between steps for better readability
     const totalWidth = stepsToShow.length * stepSpacing;
     const startX = centerX - (totalWidth / 2) + (stepSpacing / 2);
 
@@ -74,7 +74,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         status: mainProcess.status?.toLowerCase() || 'in-progress',
         assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
         data: mainProcess,
-        position: { x: centerX - 72, y: topY } // Center the main node
+        position: { x: centerX - 80, y: topY } // Center the main node
       }
     ];
 
@@ -89,7 +89,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           stepStatus = 'completed';
         }
 
-        const stepX = startX + (index * stepSpacing) - 72; // Center each step node
+        const stepX = startX + (index * stepSpacing) - 80; // Center each step node
 
         nodes.push({
           id: step.guid || `step-${index}`,
@@ -114,7 +114,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               assignee: '',
               data: attr,
               position: { 
-                x: stepX + (attrIndex - 1) * 80, // Spread children horizontally under parent
+                x: stepX + (attrIndex - 1) * 100, // Increased spacing for children
                 y: childY 
               }
             });
@@ -136,7 +136,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         }
       });
     } else {
-      // If no template steps, create simplified org structure
+      // If no template steps, just show the current step directly under main event
       if (mainProcess.currentStep) {
         nodes.push({
           id: mainProcess.currentStep.guid || 'current-step',
@@ -145,24 +145,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress',
           assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0] || 'Team',
           data: mainProcess.currentStep,
-          position: { x: centerX - 72, y: stepY }
-        });
-
-        // Add common quality process children
-        const commonChildren = ['Analysis', 'Action', 'Review'];
-        commonChildren.forEach((child, index) => {
-          nodes.push({
-            id: `child-${index}`,
-            name: child,
-            type: 'decision',
-            status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
-            assignee: '',
-            data: { name: child },
-            position: { 
-              x: centerX - 72 + (index - 1) * 80,
-              y: childY 
-            }
-          });
+          position: { x: centerX - 80, y: stepY }
         });
       }
     }
@@ -237,9 +220,9 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   };
 
   const renderConnector = (fromNode: FlowNode, toNode: FlowNode) => {
-    const startX = fromNode.position.x + 72; // Center of from node (144/2)
-    const startY = fromNode.position.y + 96; // Bottom of from node (24 * 4 = 96px)
-    const endX = toNode.position.x + 72;     // Center of to node
+    const startX = fromNode.position.x + 80; // Center of from node (160/2)
+    const startY = fromNode.position.y + 112; // Bottom of from node (28 * 4 = 112px)
+    const endX = toNode.position.x + 80;     // Center of to node
     const endY = toNode.position.y;         // Top of to node
     
     return (
@@ -286,7 +269,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       <Card
         key={node.id}
         className={cn(
-          "absolute w-36 h-24 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 z-20",
+          "absolute w-40 h-28 cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 z-20",
           colors.border,
           colors.bg
         )}
@@ -304,7 +287,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           <div className="flex items-center justify-center mb-1">
             {getNodeIcon(node)}
           </div>
-          <div className={cn("text-xs font-medium truncate w-full", colors.text)}>
+          <div className={cn("text-xs font-medium text-center px-1", colors.text)} style={{ lineHeight: '1.2' }}>
             {node.name}
           </div>
           {node.status && (
@@ -343,7 +326,6 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     <div className="h-full overflow-auto bg-gray-50 dark:bg-gray-900">
       <div className="p-4">
         <div className="flex items-center gap-2 mb-6">
-          <GitBranch className="h-5 w-5 text-blue-600" />
           <h3 className="text-lg font-semibold">Quality Process Flow</h3>
           <Badge variant="secondary" className="text-sm font-medium">
             {data[0]?.name || data[0]?.title || 'Quality Event'} 
