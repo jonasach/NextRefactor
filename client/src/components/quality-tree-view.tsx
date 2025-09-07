@@ -219,8 +219,12 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           si.template?.guid === step.guid || si.name === step.name
         );
         
+        console.log(`Step ${step.name}: stepInstance found:`, !!stepInstance, 'stepInstance.guid:', stepInstance?.guid);
+        
         if (stepInstance) {
           const stepAffectedItems = allAffectedItems?.[stepInstance.guid] || [];
+          console.log(`Step ${step.name}: affected items count:`, stepAffectedItems.length);
+          
           stepAffectedItems.forEach((affectedItem: any, affectedIndex: number) => {
             const affectedY = stepY - ((stepAffectedItems.length - 1) * 60 / 2) + (affectedIndex * 60);
             
