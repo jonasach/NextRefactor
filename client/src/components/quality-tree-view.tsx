@@ -182,88 +182,95 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
       chart.draw(data, options);
 
-      // Add custom CSS for dark pill styling - using more specific selectors and forcing styles
-      const style = document.createElement('style');
-      style.id = 'google-charts-quality-style';
-      style.textContent = `
-        .google-visualization-orgchart-table {
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-          background: #0f172a !important;
+      // Apply styles after chart renders to override Google's defaults
+      setTimeout(() => {
+        // Add custom CSS for dark pill styling
+        const style = document.createElement('style');
+        style.id = 'google-charts-quality-style';
+        style.textContent = `
+          div[style*="google-visualization-orgchart"] * {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+          }
+          
+          div[style*="google-visualization-orgchart"] table {
+            background: #0f172a !important;
+          }
+          
+          div[style*="google-visualization-orgchart"] div[style*="color"] {
+            background: #1f2937 !important;
+            border: 2px solid #374151 !important;
+            border-radius: 25px !important;
+            color: white !important;
+            padding: 12px 20px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            min-width: 200px !important;
+            max-width: 300px !important;
+            cursor: pointer !important;
+            transition: all 0.2s ease !important;
+            position: relative !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+            text-align: center !important;
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            height: auto !important;
+            line-height: 1.4 !important;
+          }
+          
+          div[style*="google-visualization-orgchart"] div[style*="color"]:before {
+            content: "✓" !important;
+            display: inline-block !important;
+            width: 20px !important;
+            height: 20px !important;
+            background: #10b981 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            text-align: center !important;
+            line-height: 20px !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+            margin-right: 10px !important;
+            vertical-align: middle !important;
+          }
+          
+          div[style*="google-visualization-orgchart"] div[style*="color"]:hover {
+            background: #374151 !important;
+            border: 2px solid #4b5563 !important;
+            transform: translateY(-3px) !important;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6) !important;
+          }
+        `;
+        
+        // Remove existing style if present
+        const existingStyle = document.getElementById('google-charts-quality-style');
+        if (existingStyle) {
+          existingStyle.remove();
         }
         
-        .google-visualization-orgchart-table .google-visualization-orgchart-node {
-          background: #1f2937 !important;
-          border: 2px solid #374151 !important;
-          border-radius: 25px !important;
-          color: white !important;
-          padding: 12px 20px !important;
-          font-size: 14px !important;
-          font-weight: 600 !important;
-          min-width: 200px !important;
-          max-width: 300px !important;
-          cursor: pointer !important;
-          transition: all 0.2s ease !important;
-          position: relative !important;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
-          text-align: center !important;
-          display: block !important;
-          opacity: 1 !important;
-          visibility: visible !important;
-        }
-        
-        .google-visualization-orgchart-table .google-visualization-orgchart-node::before {
-          content: "✓" !important;
-          display: inline-block !important;
-          width: 20px !important;
-          height: 20px !important;
-          background: #10b981 !important;
-          color: white !important;
-          border-radius: 50% !important;
-          text-align: center !important;
-          line-height: 20px !important;
-          font-size: 14px !important;
-          font-weight: bold !important;
-          margin-right: 10px !important;
-          vertical-align: middle !important;
-        }
-        
-        .google-visualization-orgchart-table .google-visualization-orgchart-node:hover {
-          background: #374151 !important;
-          border: 2px solid #4b5563 !important;
-          transform: translateY(-3px) !important;
-          box-shadow: 0 6px 20px rgba(0,0,0,0.6) !important;
-        }
-        
-        .google-visualization-orgchart-table .google-visualization-orgchart-nodesel {
-          background: #1e40af !important;
-          border: 2px solid #3b82f6 !important;
-          box-shadow: 0 6px 24px rgba(30, 64, 175, 0.5) !important;
-        }
-        
-        .google-visualization-orgchart-table .google-visualization-orgchart-lineleft,
-        .google-visualization-orgchart-table .google-visualization-orgchart-lineright,
-        .google-visualization-orgchart-table .google-visualization-orgchart-linetop,
-        .google-visualization-orgchart-table .google-visualization-orgchart-linebottom {
-          border-color: #6b7280 !important;
-          border-width: 2px !important;
-          opacity: 1 !important;
-        }
-        
-        /* Force show all text in nodes */
-        .google-visualization-orgchart-table .google-visualization-orgchart-node * {
-          color: white !important;
-          opacity: 1 !important;
-          visibility: visible !important;
-        }
-      `;
-      
-      // Remove existing style if present
-      const existingStyle = document.getElementById('google-charts-quality-style');
-      if (existingStyle) {
-        existingStyle.remove();
-      }
-      
-      document.head.appendChild(style);
+        document.head.appendChild(style);
+
+        // Also directly apply styles to existing nodes
+        const nodes = chartRef.current?.querySelectorAll('div[style*="color"]');
+        nodes?.forEach((node: any) => {
+          node.style.cssText += `
+            background: #1f2937 !important;
+            border: 2px solid #374151 !important;
+            border-radius: 25px !important;
+            color: white !important;
+            padding: 12px 20px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            min-width: 200px !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+            text-align: center !important;
+            display: block !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            height: auto !important;
+          `;
+        });
+      }, 100);
     };
 
     loadGoogleCharts();
