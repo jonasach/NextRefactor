@@ -57,20 +57,25 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     queryFn: async () => {
       if (!mainProcess?.guid || !stepInstanceGuids.length) return {};
       
+      console.log('Fetching affected items for process:', mainProcess.guid, 'steps:', stepInstanceGuids);
       const affectedResults: Record<string, any[]> = {};
       
       // Fetch affected items for each step instance
       await Promise.all(
         stepInstanceGuids.map(async (stepInstanceGuid: string) => {
           try {
+            console.log(`Fetching affected items for step: ${stepInstanceGuid}`);
             const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepInstanceGuid}/affected`);
+            console.log(`Affected items for step ${stepInstanceGuid}:`, result);
             affectedResults[stepInstanceGuid] = result?.results || [];
           } catch (error) {
+            console.error(`Failed to fetch affected items for step ${stepInstanceGuid}:`, error);
             affectedResults[stepInstanceGuid] = [];
           }
         })
       );
       
+      console.log('All affected results:', affectedResults);
       return affectedResults;
     },
     enabled: !!mainProcess?.guid && stepInstanceGuids.length > 0 && !!arenaSessionId,
@@ -80,6 +85,13 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   // Build chart data in OrgChart format
   const chartData = useMemo(() => {
     if (!data?.length || !templateWithSteps?.steps?.length) return null;
+
+    console.log('Building chart data with:', {
+      mainProcess: mainProcess?.number,
+      templateSteps: templateWithSteps.steps?.length,
+      stepInstances: stepInstances?.length,
+      allAffectedItems: allAffectedItems ? Object.keys(allAffectedItems).length : 0
+    });
 
     // Build hierarchical data structure for OrgChart
     const orgData = {
@@ -96,7 +108,13 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         const stepInstanceGuid = stepInstance?.guid;
         const affectedItems = stepInstanceGuid ? (allAffectedItems?.[stepInstanceGuid] || []) : [];
         
-        return {
+        console.log(`Step ${step.name}:`, {
+          stepInstanceGuid,
+          stepInstance: !!stepInstance,
+          affectedItemsCount: affectedItems.length
+        });
+        
+        const stepData = {
           id: step.guid,
           name: step.name,
           title: 'Process Step',
@@ -108,6 +126,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               affectedName = affectedName.slice(0, -1);
             }
             
+            console.log(`Creating affected item: ${affectedName}`);
+            
             return {
               id: `${step.guid}-affected-${affectedIndex}`,
               name: affectedName,
@@ -117,9 +137,12 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
             };
           })
         };
+        
+        return stepData;
       })
     };
 
+    console.log('Final org data:', orgData);
     return orgData;
   }, [data, templateWithSteps, mainProcess, stepInstances, allAffectedItems]);
 
