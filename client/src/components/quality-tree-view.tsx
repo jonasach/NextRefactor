@@ -110,7 +110,6 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     const centerX = 400; // Center of the chart
     const topY = 50;     // Top level for main event
     const stepY = 200;   // Second level for steps
-    const childY = 350;  // Third level for step children
     
     const stepSpacing = 250; // Increased horizontal spacing between steps for better readability
     const totalWidth = stepsToShow.length * stepSpacing;
@@ -151,40 +150,6 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           data: step,
           position: { x: stepX, y: stepY }
         });
-
-        // Add child nodes for each step (attributes or sub-processes)
-        const stepAttributes = step.attributes || [];
-        if (stepAttributes.length > 0) {
-          // Show first few attributes as children
-          stepAttributes.slice(0, 3).forEach((attr: any, attrIndex: number) => {
-            nodes.push({
-              id: `${step.guid}-attr-${attrIndex}`,
-              name: attr.name || `Attribute ${attrIndex + 1}`,
-              type: 'decision',
-              status: 'pending',
-              assignee: '',
-              data: attr,
-              position: { 
-                x: stepX + (attrIndex - 1) * 100, // Increased spacing for children
-                y: childY 
-              }
-            });
-          });
-        } else {
-          // Add a generic child for steps without attributes
-          nodes.push({
-            id: `${step.guid}-task`,
-            name: 'Task',
-            type: 'decision',
-            status: stepStatus === 'completed' ? 'completed' : 'pending',
-            assignee: '',
-            data: { name: 'Step Task' },
-            position: { 
-              x: stepX,
-              y: childY 
-            }
-          });
-        }
       });
     }
 
@@ -397,17 +362,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         >
           {/* Render connectors first (behind nodes) */}
           {flowData.map((node) => {
-            // Connect main event to all direct step children
+            // Connect main event to all direct step children only
             if (node.type === 'process') {
               return flowData
                 .filter(n => n.type === 'step')
                 .map(stepNode => renderConnector(node, stepNode));
-            }
-            // Connect each step to its children
-            if (node.type === 'step') {
-              return flowData
-                .filter(n => n.id.startsWith(`${node.id}-`) || (n.type === 'decision' && n.position.y > node.position.y))
-                .map(childNode => renderConnector(node, childNode));
             }
             return null;
           }).flat().filter(Boolean)}
