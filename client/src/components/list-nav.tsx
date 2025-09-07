@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -25,6 +25,7 @@ interface ArenaListItem {
 
 export function ListNav() {
   const screenSize = useScreenSize();
+  const queryClient = useQueryClient();
   const { 
     selectedItemWorld, 
     selectedGUID, 
@@ -126,6 +127,18 @@ export function ListNav() {
   });
 
   const handleItemSelect = (item: ArenaListItem) => {
+    // If clicking on the same category, force refresh by invalidating queries
+    const isAlreadySelected = selectedGUID === item.guid;
+    
+    if (isAlreadySelected) {
+      console.log('ListNav: Forcing refresh for already selected category:', item.guid);
+      // Invalidate all category-related queries to force refresh (using exact query keys from table-output)
+      queryClient.invalidateQueries({ queryKey: ['arena-category-items'] });
+      queryClient.invalidateQueries({ queryKey: ['arena-category-detail'] });
+      queryClient.invalidateQueries({ queryKey: ['arena-category-attributes'] });
+      queryClient.invalidateQueries({ queryKey: ['arena-category-attributes-current'] });
+    }
+    
     setSelectedGUID(item.guid);
     
     // For equipment types, also set the selected equipment type
