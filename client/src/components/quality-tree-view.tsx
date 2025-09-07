@@ -39,6 +39,36 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Fetch affected items for each step
+  const templateSteps = templateWithSteps?.steps || mainProcess?.template?.steps || mainProcess?.steps || [];
+  const stepGuids = templateSteps.map((step: any) => step.guid).filter(Boolean);
+  
+  const { data: allAffectedItems } = useQuery({
+    queryKey: ['arena-quality-affected-items', mainProcess?.guid, stepGuids],
+    queryFn: async () => {
+      if (!mainProcess?.guid || !stepGuids.length) return {};
+      
+      const affectedResults: Record<string, any[]> = {};
+      
+      // Fetch affected items for each step
+      await Promise.all(
+        stepGuids.map(async (stepGuid: string) => {
+          try {
+            const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepGuid}/affected`);
+            affectedResults[stepGuid] = result?.results || [];
+          } catch (error) {
+            console.log(`No affected items found for step ${stepGuid}`);
+            affectedResults[stepGuid] = [];
+          }
+        })
+      );
+      
+      return affectedResults;
+    },
+    enabled: !!mainProcess?.guid && !!stepGuids.length && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   // Transform quality data into flow chart structure
   const flowData = useMemo(() => {
     if (!data || data.length === 0) return [];
@@ -76,7 +106,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     const rootX = 100;       // X position for main event (far left)
     const rootY = 250;       // Y position for main event (center)
     const level1X = 400;     // X position for first level steps  
-    const level2X = 750;     // X position for second level outcomes
+    const level2X = 750;     // X position for second level affected items
     const levelSpacing = 120; // Vertical spacing between nodes at same level
 
     const nodes: FlowNode[] = [
@@ -115,12 +145,28 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           data: step,
           position: { x: level1X, y: stepY }
         });
+
+        // Add affected items for this step
+        const stepAffectedItems = allAffectedItems?.[step.guid] || [];
+        stepAffectedItems.forEach((affectedItem: any, affectedIndex: number) => {
+          const affectedY = stepY - ((stepAffectedItems.length - 1) * 60 / 2) + (affectedIndex * 60);
+          
+          nodes.push({
+            id: `${step.guid}-affected-${affectedIndex}`,
+            name: affectedItem.item?.name || affectedItem.name || `Item ${affectedIndex + 1}`,
+            type: 'affected',
+            status: 'pending',
+            assignee: '',
+            data: affectedItem,
+            position: { x: level2X, y: affectedY }
+          });
+        });
       });
     }
 
     console.log('Generated nodes:', nodes.length, nodes.map(n => ({ id: n.id, name: n.name, type: n.type, position: n.position })));
     return nodes;
-  }, [data, templateWithSteps]);
+  }, [data, templateWithSteps, allAffectedItems]);
 
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
@@ -133,6 +179,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                <Tag className="h-5 w-5 text-gray-600" />;
       case 'decision':
         return <GitBranch className="h-5 w-5 text-purple-600" />;
+      case 'affected':
+        return <FileText className="h-5 w-5 text-blue-600" />;
       case 'end':
         return <CheckCircle className="h-5 w-5 text-green-600" />;
       default:
@@ -340,6 +388,33 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               });
             }
             
+            // Connect level 1 steps to level 2 affected items
+            if (node.type === 'step') {
+              const affectedNodes = flowData.filter(n => n.id.startsWith(`${node.id}-affected`));
+              affectedNodes.forEach(affectedNode => {
+                connections.push(
+                  <svg
+                    key={`step-${affectedNode.id}`}
+                    className="absolute top-0 left-0 pointer-events-none z-10"
+                    style={{ width: '100%', height: '100%' }}
+                  >
+                    <line
+                      x1={node.position.x + 200}
+                      y1={node.position.y + 20}
+                      x2={affectedNode.position.x}
+                      y2={affectedNode.position.y + 20}
+                      stroke="#cbd5e1"
+                      strokeWidth="1"
+                      strokeDasharray="4,2"
+                    />
+                    <polygon
+                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 14} ${affectedNode.position.x - 6},${affectedNode.position.y + 26} ${affectedNode.position.x + 2},${affectedNode.position.y + 20}`}
+                      fill="#cbd5e1"
+                    />
+                  </svg>
+                );
+              });
+            }
             
             return connections;
           }).flat()}
