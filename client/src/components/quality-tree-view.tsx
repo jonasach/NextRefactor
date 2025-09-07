@@ -37,6 +37,46 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000,
   });
 
+  // Fetch step instances for the quality process
+  const { data: processSteps } = useQuery({
+    queryKey: ['arena-quality-process-steps', mainProcess?.guid],
+    queryFn: () => {
+      if (!mainProcess?.guid) return null;
+      return arenaGet(`qualityprocesses/${mainProcess.guid}/steps`);
+    },
+    enabled: !!mainProcess?.guid && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  // Get step instance GUIDs
+  const stepInstances = processSteps?.results || [];
+  const stepInstanceGuids = stepInstances.map((step: any) => step.guid).filter(Boolean);
+  
+  const { data: allAffectedItems } = useQuery({
+    queryKey: ['arena-quality-affected-items', mainProcess?.guid, stepInstanceGuids],
+    queryFn: async () => {
+      if (!mainProcess?.guid || !stepInstanceGuids.length) return {};
+      
+      const affectedResults: Record<string, any[]> = {};
+      
+      // Fetch affected items for each step instance
+      await Promise.all(
+        stepInstanceGuids.map(async (stepInstanceGuid: string) => {
+          try {
+            const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepInstanceGuid}/affected`);
+            affectedResults[stepInstanceGuid] = result?.results || [];
+          } catch (error) {
+            affectedResults[stepInstanceGuid] = [];
+          }
+        })
+      );
+      
+      return affectedResults;
+    },
+    enabled: !!mainProcess?.guid && stepInstanceGuids.length > 0 && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000,
+  });
+
   // Build chart data in OrgChart format
   const chartData = useMemo(() => {
     if (!data?.length || !templateWithSteps?.steps?.length) return null;
@@ -47,16 +87,41 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       name: mainProcess.number || 'Quality Process',
       title: 'Main Process',
       className: 'main-process',
-      children: templateWithSteps.steps.map((step: any, index: number) => ({
-        id: step.guid,
-        name: step.name,
-        title: 'Process Step',
-        className: `process-step step-${index % 6}`,
-      }))
+      children: templateWithSteps.steps.map((step: any, index: number) => {
+        // Find corresponding step instance
+        const stepInstance = stepInstances.find((instance: any) => 
+          instance.template?.name === step.name || instance.name === step.name
+        );
+        
+        const stepInstanceGuid = stepInstance?.guid;
+        const affectedItems = stepInstanceGuid ? (allAffectedItems?.[stepInstanceGuid] || []) : [];
+        
+        return {
+          id: step.guid,
+          name: step.name,
+          title: 'Process Step',
+          className: `process-step step-${index % 6}`,
+          children: affectedItems.map((affected: any, affectedIndex: number) => {
+            // Format the affected item name with number, name
+            let affectedName = `${affected.number || 'Unknown'}, ${affected.name || ''}`.trim();
+            if (affectedName.endsWith(',')) {
+              affectedName = affectedName.slice(0, -1);
+            }
+            
+            return {
+              id: `${step.guid}-affected-${affectedIndex}`,
+              name: affectedName,
+              title: 'Affected Item',
+              className: 'affected-item',
+              data: affected
+            };
+          })
+        };
+      })
     };
 
     return orgData;
-  }, [data, templateWithSteps, mainProcess]);
+  }, [data, templateWithSteps, mainProcess, stepInstances, allAffectedItems]);
 
   // Initialize OrgChart when data is ready
   useEffect(() => {
@@ -131,6 +196,33 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       .orgchart .node.process-step.step-4::before { background: #06b6d4 !important; }
       .orgchart .node.process-step.step-5::before { background: #f97316 !important; }
       
+      .orgchart .node.affected-item {
+        background: #111827 !important;
+        padding: 6px 12px !important;
+        font-size: 13px !important;
+        min-width: 250px !important;
+        border: 1px solid #374151 !important;
+      }
+      
+      .orgchart .node.affected-item:hover {
+        background: #1f2937 !important;
+        border: 1px solid #4b5563 !important;
+      }
+      
+      .orgchart .node.affected-item::before {
+        background: #10b981 !important;
+        width: 16px !important;
+        height: 16px !important;
+        line-height: 16px !important;
+        font-size: 12px !important;
+        margin-right: 6px !important;
+      }
+      
+      .orgchart .node.affected-item .title {
+        font-size: 10px !important;
+        opacity: 0.7 !important;
+      }
+      
       .orgchart .lines .topLine, 
       .orgchart .lines .rightLine, 
       .orgchart .lines .leftLine, 
@@ -163,7 +255,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           let selectedData;
           if (data.id === mainProcess.guid) {
             selectedData = mainProcess;
+          } else if (data.id.includes('-affected-')) {
+            // This is an affected item
+            selectedData = data.data;
           } else {
+            // This is a process step
             selectedData = templateWithSteps?.steps.find((s: any) => s.guid === data.id);
           }
           
@@ -178,7 +274,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
     // Cleanup function
     return () => {
-      $chart.destroy?.();
+      try {
+        $chart.empty?.();
+      } catch (e) {
+        // Ignore cleanup errors
+      }
       document.head.removeChild(style);
     };
   }, [chartData, mainProcess, templateWithSteps, onItemSelect]);
