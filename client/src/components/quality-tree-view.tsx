@@ -92,12 +92,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
       }
     ];
 
-    // Add first level - main quality steps (branching from root)
+    // Add ALL template steps as children (no third level)
     if (templateSteps && templateSteps.length > 0) {
-      const level1Steps = templateSteps.slice(0, 3); // Show first 3 steps as main branches
-      const startY = rootY - ((level1Steps.length - 1) * levelSpacing / 2);
+      const startY = rootY - ((templateSteps.length - 1) * levelSpacing / 2);
       
-      level1Steps.forEach((step: any, index: number) => {
+      templateSteps.forEach((step: any, index: number) => {
         let stepStatus: 'pending' | 'in-progress' | 'completed' | 'blocked' = 'pending';
         if (mainProcess.currentStep?.name === step.name) {
           stepStatus = mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress';
@@ -115,27 +114,6 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
           data: step,
           position: { x: level1X, y: stepY }
-        });
-
-        // Add second level - outcomes/decisions for each step
-        const outcomes = [
-          { name: 'Approved', status: 'completed' },
-          { name: 'Rejected', status: 'blocked' },
-          { name: 'Needs Review', status: 'pending' }
-        ];
-
-        outcomes.forEach((outcome, outcomeIndex) => {
-          const outcomeY = stepY - 75 + (outcomeIndex * 75); // Spread outcomes around step
-
-          nodes.push({
-            id: `${step.guid || `step-${index}`}-outcome-${outcomeIndex}`,
-            name: outcome.name,
-            type: 'decision',
-            status: outcome.status as any,
-            assignee: 'System',
-            data: { ...step, outcome: outcome.name },
-            position: { x: level2X, y: outcomeY }
-          });
         });
       });
     }
@@ -376,33 +354,6 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
               });
             }
             
-            // Connect level 1 steps to level 2 outcomes
-            if (node.type === 'step') {
-              const outcomeNodes = flowData.filter(n => n.id.startsWith(`${node.id}-outcome`));
-              outcomeNodes.forEach(outcomeNode => {
-                connections.push(
-                  <svg
-                    key={`step-${outcomeNode.id}`}
-                    className="absolute top-0 left-0 pointer-events-none z-10"
-                    style={{ width: '100%', height: '100%' }}
-                  >
-                    <line
-                      x1={node.position.x + 160}
-                      y1={node.position.y + 56}
-                      x2={outcomeNode.position.x}
-                      y2={outcomeNode.position.y + 56}
-                      stroke="#cbd5e1"
-                      strokeWidth="1"
-                      strokeDasharray="4,2"
-                    />
-                    <polygon
-                      points={`${outcomeNode.position.x - 6},${outcomeNode.position.y + 50} ${outcomeNode.position.x - 6},${outcomeNode.position.y + 62} ${outcomeNode.position.x + 2},${outcomeNode.position.y + 56}`}
-                      fill="#cbd5e1"
-                    />
-                  </svg>
-                );
-              });
-            }
             
             return connections;
           }).flat()}
