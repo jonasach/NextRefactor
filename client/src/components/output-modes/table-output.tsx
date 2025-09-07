@@ -746,8 +746,8 @@ export function TableOutput() {
           console.log('TableOutput: Fetching equipment with simple category parameter and responseView=full');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
-          // For Items: use simple URL parameter format
-          endpoint = `items?category.guid=${selectedGUID}&limit=400&responseview=full`;
+          // For Items: use simple URL parameter format with limit first
+          endpoint = `items?limit=400&category.guid=${selectedGUID}&responseview=full`;
           
           // Add secondary search term as 'any' parameter if it exists
           if (secondarySearchTerm && secondarySearchTerm.trim()) {
@@ -756,6 +756,7 @@ export function TableOutput() {
           } else {
             console.log('TableOutput: Fetching items for category:', selectedGUID);
           }
+          console.log('TableOutput: Full endpoint:', endpoint);
         }
         
         const response = await arenaGet(endpoint);
