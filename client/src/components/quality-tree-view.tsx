@@ -81,6 +81,60 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Get all affected item details
+  const allAffectedItemsList = Object.values(allAffectedItems || {}).flat();
+  
+  const { data: affectedItemDetails } = useQuery({
+    queryKey: ['arena-affected-item-details', allAffectedItemsList.map(item => item.affected?.guid).filter(Boolean)],
+    queryFn: async () => {
+      if (!allAffectedItemsList.length) return {};
+      
+      const detailsResults: Record<string, any> = {};
+      
+      // Fetch details for each affected item based on its type
+      await Promise.all(
+        allAffectedItemsList.map(async (affectedItem: any) => {
+          const { guid, type } = affectedItem.affected || {};
+          if (!guid || !type) return;
+          
+          try {
+            let endpoint = '';
+            switch (type.toUpperCase()) {
+              case 'ITEM':
+                endpoint = `items/${guid}`;
+                break;
+              case 'FILE':
+                endpoint = `files/${guid}`;
+                break;
+              case 'QUALITY':
+                endpoint = `qualityprocesses/${guid}`;
+                break;
+              case 'CHANGE':
+                endpoint = `changes/${guid}`;
+                break;
+              case 'SUPPLIER':
+                endpoint = `suppliers/${guid}`;
+                break;
+              default:
+                console.log(`Unknown affected item type: ${type}`);
+                return;
+            }
+            
+            const result = await arenaGet(endpoint);
+            detailsResults[guid] = result;
+          } catch (error) {
+            console.log(`Failed to fetch details for ${type} ${guid}:`, error);
+            detailsResults[guid] = null;
+          }
+        })
+      );
+      
+      return detailsResults;
+    },
+    enabled: !!allAffectedItemsList.length && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
   // Transform quality data into flow chart structure
   const flowData = useMemo(() => {
     if (!data || data.length === 0) return [];
@@ -168,13 +222,23 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           stepAffectedItems.forEach((affectedItem: any, affectedIndex: number) => {
             const affectedY = stepY - ((stepAffectedItems.length - 1) * 60 / 2) + (affectedIndex * 60);
             
+            // Get the actual item details
+            const itemGuid = affectedItem.affected?.guid;
+            const itemDetails = affectedItemDetails?.[itemGuid];
+            
+            // Generate display name based on type and available details
+            let displayName = `${affectedItem.affected?.type || 'Item'} ${affectedIndex + 1}`;
+            if (itemDetails) {
+              displayName = itemDetails.name || itemDetails.title || itemDetails.number || displayName;
+            }
+            
             nodes.push({
               id: `${step.guid}-affected-${affectedIndex}`,
-              name: affectedItem.item?.name || affectedItem.name || `Item ${affectedIndex + 1}`,
+              name: displayName,
               type: 'affected',
               status: 'pending',
               assignee: '',
-              data: affectedItem,
+              data: { ...affectedItem, details: itemDetails },
               position: { x: level2X, y: affectedY }
             });
           });
@@ -184,7 +248,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
     console.log('Generated nodes:', nodes.length, nodes.map(n => ({ id: n.id, name: n.name, type: n.type, position: n.position })));
     return nodes;
-  }, [data, templateWithSteps, allAffectedItems, stepInstances]);
+  }, [data, templateWithSteps, allAffectedItems, stepInstances, affectedItemDetails]);
 
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
@@ -341,7 +405,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   }
 
   // Calculate the bounds for the flow chart
-  const maxX = Math.max(...flowData.map(node => node.position.x + 250));
+  const maxX = Math.max(...flowData.map(node => node.position.x + 300));
   const maxY = Math.max(...flowData.map(node => node.position.y + 40));
 
   return (
@@ -365,15 +429,18 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           style={{
             width: '100%',
             height: '700px',
-            maxWidth: '100%'
+            maxWidth: '100%',
+            overflowX: 'auto',
+            overflowY: 'auto'
           }}
         >
           <div
             className="relative"
             style={{
-              width: Math.max(maxX + 100, 1200),
+              width: Math.max(maxX + 100, 1400),
               height: Math.max(maxY + 100, 600),
-              minHeight: '600px'
+              minHeight: '600px',
+              minWidth: '1400px'
             }}
           >
           {/* Render decision tree connectors */}

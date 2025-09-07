@@ -1,0 +1,85 @@
+
+    "count": 5,
+    "results": [
+        {
+            "addedAfterCompletion": false,
+            "addedBy": {
+                "email": "sc_dslavkovic_old@arenasolutions.com",
+                "fullName": "Dimitrije Slavkovic",
+                "guid": "UCWFK8A3MO5O7Q9SQ7XP"
+            },
+            "addedDateTime": "2024-10-04T22:17:44Z",
+            "affected": {
+                "guid": "5N7QVJLEXZIEXGZ4VGSL",
+                "step": {
+                    "guid": "8QATYMOH02LH0J27YJVW"
+                },
+                "type": "QUALITY"
+            },
+            "guid": "EWGZ4SUN68Q1K3MTW0SW",
+            "notes": null
+        },
+        {
+            "addedAfterCompletion": false,
+            "addedBy": {
+                "email": "automation@arenasolutions.com",
+                "fullName": "Arena Automation",
+                "guid": "6O8RWKMFY0H0J2L4N6PZI4"
+            },
+            "addedDateTime": "2024-10-04T22:05:59Z",
+            "affected": {
+                "guid": "I0K38WYRACV3M0O4CGLE",
+                "specificRevision": false,
+                "type": "ITEM"
+            },
+            "guid": "VDXGL9B4NP7I1K3ADHBE",
+            "notes": null
+        },
+        {
+            "addedAfterCompletion": false,
+            "addedBy": {
+                "email": "sc_dslavkovic_old@arenasolutions.com",
+                "fullName": "Dimitrije Slavkovic",
+                "guid": "UCWFK8A3MO5O7Q9SQ7XP"
+            },
+            "addedDateTime": "2024-10-04T22:14:30Z",
+            "affected": {
+                "guid": "N5P8D13WFH0GZI62IBRT",
+                "type": "FILE"
+            },
+            "guid": "3L5OTHJCVXFQ9SBILPHB",
+            "notes": null
+        },
+        {
+            "addedAfterCompletion": false,
+            "addedBy": {
+                "email": "sc_dslavkovic_old@arenasolutions.com",
+                "fullName": "Dimitrije Slavkovic",
+                "guid": "UCWFK8A3MO5O7Q9SQ7XP"
+            },
+            "addedDateTime": "2024-10-04T22:14:30Z",
+            "affected": {
+                "guid": "TBVEJ792LN6M5OC8OHXP",
+                "type": "FILE"
+            },
+            "guid": "1J3MRFHATVDO7Q9GJNG9",
+            "notes": null
+        },
+        {
+            "addedAfterCompletion": false,
+            "addedBy": {
+                "email": "automation@arenasolutions.com",
+                "fullName": "Arena Automation",
+                "guid": "6O8RWKMFY0H0J2L4N6PZI4"
+            },
+            "addedDateTime": "2024-10-04T22:05:59Z",
+            "affected": {
+                "guid": "XFZINBD6PRAI1ENV3B12",
+                "specificRevision": false,
+                "type": "ITEM"
+            },
+            "guid": "WEYHMAC5OQ8J2L4BEICP",
+            "notes": null
+        }
+    ]
+}
