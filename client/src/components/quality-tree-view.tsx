@@ -52,6 +52,56 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     console.log('Template Steps:', templateSteps);
     console.log('Template Data:', templateData);
     
+    // If no template steps found, create a comprehensive quality workflow based on the process type
+    if (templateSteps.length === 0) {
+      // Determine quality process type and create appropriate steps
+      const processType = mainProcess.name?.toLowerCase() || mainProcess.number?.toLowerCase() || '';
+      
+      if (processType.includes('car') || processType.includes('corrective')) {
+        // Corrective Action Request workflow
+        templateSteps = [
+          { guid: 'step-1', name: 'Problem Description', defaultOwner: mainProcess.owner },
+          { guid: 'step-2', name: 'Root Cause Analysis', defaultOwner: mainProcess.owner },
+          { guid: 'step-3', name: 'Corrective Action', defaultOwner: mainProcess.owner },
+          { guid: 'step-4', name: 'Verification', defaultOwner: mainProcess.owner },
+          { guid: 'step-5', name: 'Closure', defaultOwner: mainProcess.owner }
+        ];
+      } else if (processType.includes('8d')) {
+        // 8D Problem Solving workflow
+        templateSteps = [
+          { guid: 'step-1', name: 'Form Team', defaultOwner: mainProcess.owner },
+          { guid: 'step-2', name: 'Problem Description', defaultOwner: mainProcess.owner },
+          { guid: 'step-3', name: 'Interim Actions', defaultOwner: mainProcess.owner },
+          { guid: 'step-4', name: 'Root Cause Analysis', defaultOwner: mainProcess.owner },
+          { guid: 'step-5', name: 'Corrective Actions', defaultOwner: mainProcess.owner },
+          { guid: 'step-6', name: 'Implementation', defaultOwner: mainProcess.owner },
+          { guid: 'step-7', name: 'Prevention', defaultOwner: mainProcess.owner },
+          { guid: 'step-8', name: 'Team Recognition', defaultOwner: mainProcess.owner }
+        ];
+      } else if (processType.includes('ncr') || processType.includes('nonconformance')) {
+        // Non-Conformance Report workflow
+        templateSteps = [
+          { guid: 'step-1', name: 'Nonconformance Description', defaultOwner: mainProcess.owner },
+          { guid: 'step-2', name: 'Evaluation', defaultOwner: mainProcess.owner },
+          { guid: 'step-3', name: 'Disposition', defaultOwner: mainProcess.owner },
+          { guid: 'step-4', name: 'Corrective Action', defaultOwner: mainProcess.owner },
+          { guid: 'step-5', name: 'Verification', defaultOwner: mainProcess.owner }
+        ];
+      } else {
+        // Generic quality process workflow
+        templateSteps = [
+          { guid: 'step-1', name: 'Initiation', defaultOwner: mainProcess.owner },
+          { guid: 'step-2', name: 'Investigation', defaultOwner: mainProcess.owner },
+          { guid: 'step-3', name: 'Analysis', defaultOwner: mainProcess.owner },
+          { guid: 'step-4', name: 'Action', defaultOwner: mainProcess.owner },
+          { guid: 'step-5', name: 'Verification', defaultOwner: mainProcess.owner },
+          { guid: 'step-6', name: 'Closure', defaultOwner: mainProcess.owner }
+        ];
+      }
+      
+      console.log('Using fallback steps for process type:', processType, templateSteps);
+    }
+    
     // Calculate org chart layout dimensions
     const stepsToShow = templateSteps && templateSteps.length > 0 ? templateSteps : 
       mainProcess.currentStep ? [mainProcess.currentStep] : [];
@@ -135,23 +185,21 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           });
         }
       });
-    } else {
-      // If no template steps, just show the current step directly under main event
-      if (mainProcess.currentStep) {
-        nodes.push({
-          id: mainProcess.currentStep.guid || 'current-step',
-          name: mainProcess.currentStep.name || 'Current Step',
-          type: 'step',
-          status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress',
-          assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0] || 'Team',
-          data: mainProcess.currentStep,
-          position: { x: centerX - 80, y: stepY }
-        });
-      }
+    }
+
+    // Always show completion node if we have steps
+    if (templateSteps.length > 0) {
+      nodes.push({
+        id: 'completion',
+        name: 'Complete',
+        type: 'end',
+        status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
+        position: { x: startX + (templateSteps.length * stepSpacing) - 80, y: stepY }
+      });
     }
 
     return nodes;
-  }, [data]);
+  }, [data, templateData]);
 
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
