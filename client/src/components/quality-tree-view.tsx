@@ -52,8 +52,21 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     console.log('Template Steps:', templateSteps);
     console.log('Template Data:', templateData);
     
+    // Calculate org chart layout dimensions
+    const stepsToShow = templateSteps && templateSteps.length > 0 ? templateSteps : 
+      mainProcess.currentStep ? [mainProcess.currentStep] : [];
+    
+    const centerX = 400; // Center of the chart
+    const topY = 50;     // Top level for main event
+    const stepY = 200;   // Second level for steps
+    const childY = 350;  // Third level for step children
+    
+    const stepSpacing = 200; // Horizontal spacing between steps
+    const totalWidth = stepsToShow.length * stepSpacing;
+    const startX = centerX - (totalWidth / 2) + (stepSpacing / 2);
+
     const nodes: FlowNode[] = [
-      // Main process node (starting point) - show the actual event
+      // Main process node (top center) - show the actual event
       {
         id: mainProcess.guid || 'main',
         name: mainProcess.number || mainProcess.name || 'Quality Event',
@@ -61,11 +74,11 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
         status: mainProcess.status?.toLowerCase() || 'in-progress',
         assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0],
         data: mainProcess,
-        position: { x: 50, y: 50 }
+        position: { x: centerX - 72, y: topY } // Center the main node
       }
     ];
 
-    // Add step nodes flowing horizontally - use actual template steps
+    // Add step nodes in a row below the main event
     if (templateSteps && templateSteps.length > 0) {
       templateSteps.forEach((step: any, index: number) => {
         // Determine step status based on current step and process status
@@ -76,6 +89,8 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           stepStatus = 'completed';
         }
 
+        const stepX = startX + (index * stepSpacing) - 72; // Center each step node
+
         nodes.push({
           id: step.guid || `step-${index}`,
           name: step.name || `Step ${index + 1}`,
@@ -83,20 +98,45 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: stepStatus,
           assignee: step.defaultOwner?.fullName?.split(' ')[0] || 'Team',
           data: step,
-          position: { x: 250 + (index * 200), y: 50 }
+          position: { x: stepX, y: stepY }
         });
-      });
 
-      // Add completion node
-      nodes.push({
-        id: 'completion',
-        name: 'Complete',
-        type: 'end',
-        status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
-        position: { x: 250 + (templateSteps.length * 200), y: 50 }
+        // Add child nodes for each step (attributes or sub-processes)
+        const stepAttributes = step.attributes || [];
+        if (stepAttributes.length > 0) {
+          // Show first few attributes as children
+          stepAttributes.slice(0, 3).forEach((attr: any, attrIndex: number) => {
+            nodes.push({
+              id: `${step.guid}-attr-${attrIndex}`,
+              name: attr.name || `Attribute ${attrIndex + 1}`,
+              type: 'decision',
+              status: 'pending',
+              assignee: '',
+              data: attr,
+              position: { 
+                x: stepX + (attrIndex - 1) * 80, // Spread children horizontally under parent
+                y: childY 
+              }
+            });
+          });
+        } else {
+          // Add a generic child for steps without attributes
+          nodes.push({
+            id: `${step.guid}-task`,
+            name: 'Task',
+            type: 'decision',
+            status: stepStatus === 'completed' ? 'completed' : 'pending',
+            assignee: '',
+            data: { name: 'Step Task' },
+            position: { 
+              x: stepX,
+              y: childY 
+            }
+          });
+        }
       });
     } else {
-      // If no template steps, create a simplified flow with current step
+      // If no template steps, create simplified org structure
       if (mainProcess.currentStep) {
         nodes.push({
           id: mainProcess.currentStep.guid || 'current-step',
@@ -105,34 +145,24 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'in-progress',
           assignee: (mainProcess.owner?.fullName || mainProcess.creator?.fullName || '').split(' ')[0] || 'Team',
           data: mainProcess.currentStep,
-          position: { x: 250, y: 50 }
+          position: { x: centerX - 72, y: stepY }
         });
 
-        // Add a few common quality process steps for visual flow
-        const commonSteps = [
-          { name: 'Investigation', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' },
-          { name: 'Root Cause Analysis', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' },
-          { name: 'Corrective Action', status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending' }
-        ];
-
-        commonSteps.forEach((step, index) => {
+        // Add common quality process children
+        const commonChildren = ['Analysis', 'Action', 'Review'];
+        commonChildren.forEach((child, index) => {
           nodes.push({
-            id: `common-step-${index}`,
-            name: step.name,
-            type: 'step',
-            status: step.status,
-            assignee: 'Team',
-            data: { name: step.name },
-            position: { x: 450 + (index * 200), y: 50 }
+            id: `child-${index}`,
+            name: child,
+            type: 'decision',
+            status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
+            assignee: '',
+            data: { name: child },
+            position: { 
+              x: centerX - 72 + (index - 1) * 80,
+              y: childY 
+            }
           });
-        });
-
-        nodes.push({
-          id: 'completion',
-          name: 'Complete',
-          type: 'end',
-          status: mainProcess.status?.toLowerCase() === 'completed' ? 'completed' : 'pending',
-          position: { x: 450 + (commonSteps.length * 200), y: 50 }
         });
       }
     }
@@ -207,10 +237,10 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
   };
 
   const renderConnector = (fromNode: FlowNode, toNode: FlowNode) => {
-    const startX = fromNode.position.x + 144; // Node width (36 * 4 = 144px)
-    const startY = fromNode.position.y + 48; // Half node height (24 * 2 = 48px)
-    const endX = toNode.position.x;
-    const endY = toNode.position.y + 48;
+    const startX = fromNode.position.x + 72; // Center of from node (144/2)
+    const startY = fromNode.position.y + 96; // Bottom of from node (24 * 4 = 96px)
+    const endX = toNode.position.x + 72;     // Center of to node
+    const endY = toNode.position.y;         // Top of to node
     
     return (
       <svg
@@ -335,12 +365,21 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           }}
         >
           {/* Render connectors first (behind nodes) */}
-          {flowData.map((node, index) => {
-            if (index < flowData.length - 1) {
-              return renderConnector(node, flowData[index + 1]);
+          {flowData.map((node) => {
+            // Connect main event to all direct step children
+            if (node.type === 'process') {
+              return flowData
+                .filter(n => n.type === 'step')
+                .map(stepNode => renderConnector(node, stepNode));
+            }
+            // Connect each step to its children
+            if (node.type === 'step') {
+              return flowData
+                .filter(n => n.id.startsWith(`${node.id}-`) || (n.type === 'decision' && n.position.y > node.position.y))
+                .map(childNode => renderConnector(node, childNode));
             }
             return null;
-          })}
+          }).flat().filter(Boolean)}
           
           {/* Render nodes */}
           {flowData.map(renderNode)}
