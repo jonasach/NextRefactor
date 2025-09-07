@@ -39,33 +39,45 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Fetch affected items for each step
-  const templateSteps = templateWithSteps?.steps || mainProcess?.template?.steps || mainProcess?.steps || [];
-  const stepGuids = templateSteps.map((step: any) => step.guid).filter(Boolean);
+  // Fetch step instances for the quality process
+  const { data: processSteps } = useQuery({
+    queryKey: ['arena-quality-process-steps', mainProcess?.guid],
+    queryFn: () => {
+      if (!mainProcess?.guid) return null;
+      return arenaGet(`qualityprocesses/${mainProcess.guid}/steps`);
+    },
+    enabled: !!mainProcess?.guid && !!arenaSessionId,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Get step instance GUIDs (not template step GUIDs)
+  const stepInstances = processSteps?.results || [];
+  const stepInstanceGuids = stepInstances.map((step: any) => step.guid).filter(Boolean);
   
   const { data: allAffectedItems } = useQuery({
-    queryKey: ['arena-quality-affected-items', mainProcess?.guid, stepGuids],
+    queryKey: ['arena-quality-affected-items', mainProcess?.guid, stepInstanceGuids],
     queryFn: async () => {
-      if (!mainProcess?.guid || !stepGuids.length) return {};
+      if (!mainProcess?.guid || !stepInstanceGuids.length) return {};
       
       const affectedResults: Record<string, any[]> = {};
       
-      // Fetch affected items for each step
+      // Fetch affected items for each step instance
       await Promise.all(
-        stepGuids.map(async (stepGuid: string) => {
+        stepInstanceGuids.map(async (stepInstanceGuid: string) => {
           try {
-            const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepGuid}/affected`);
-            affectedResults[stepGuid] = result?.results || [];
+            const result = await arenaGet(`qualityprocesses/${mainProcess.guid}/steps/${stepInstanceGuid}/affected`);
+            affectedResults[stepInstanceGuid] = result?.results || [];
+            console.log(`Found ${result?.results?.length || 0} affected items for step instance ${stepInstanceGuid}`);
           } catch (error) {
-            console.log(`No affected items found for step ${stepGuid}`);
-            affectedResults[stepGuid] = [];
+            console.log(`No affected items found for step instance ${stepInstanceGuid}`, error);
+            affectedResults[stepInstanceGuid] = [];
           }
         })
       );
       
       return affectedResults;
     },
-    enabled: !!mainProcess?.guid && !!stepGuids.length && !!arenaSessionId,
+    enabled: !!mainProcess?.guid && !!stepInstanceGuids.length && !!arenaSessionId,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
@@ -146,27 +158,33 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           position: { x: level1X, y: stepY }
         });
 
-        // Add affected items for this step
-        const stepAffectedItems = allAffectedItems?.[step.guid] || [];
-        stepAffectedItems.forEach((affectedItem: any, affectedIndex: number) => {
-          const affectedY = stepY - ((stepAffectedItems.length - 1) * 60 / 2) + (affectedIndex * 60);
-          
-          nodes.push({
-            id: `${step.guid}-affected-${affectedIndex}`,
-            name: affectedItem.item?.name || affectedItem.name || `Item ${affectedIndex + 1}`,
-            type: 'affected',
-            status: 'pending',
-            assignee: '',
-            data: affectedItem,
-            position: { x: level2X, y: affectedY }
+        // Find the corresponding step instance and add affected items
+        const stepInstance = stepInstances.find((si: any) => 
+          si.template?.guid === step.guid || si.name === step.name
+        );
+        
+        if (stepInstance) {
+          const stepAffectedItems = allAffectedItems?.[stepInstance.guid] || [];
+          stepAffectedItems.forEach((affectedItem: any, affectedIndex: number) => {
+            const affectedY = stepY - ((stepAffectedItems.length - 1) * 60 / 2) + (affectedIndex * 60);
+            
+            nodes.push({
+              id: `${step.guid}-affected-${affectedIndex}`,
+              name: affectedItem.item?.name || affectedItem.name || `Item ${affectedIndex + 1}`,
+              type: 'affected',
+              status: 'pending',
+              assignee: '',
+              data: affectedItem,
+              position: { x: level2X, y: affectedY }
+            });
           });
-        });
+        }
       });
     }
 
     console.log('Generated nodes:', nodes.length, nodes.map(n => ({ id: n.id, name: n.name, type: n.type, position: n.position })));
     return nodes;
-  }, [data, templateWithSteps, allAffectedItems]);
+  }, [data, templateWithSteps, allAffectedItems, stepInstances]);
 
   const getNodeIcon = (node: FlowNode) => {
     switch (node.type) {
@@ -285,11 +303,12 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
     return (
       <Card
         key={node.id}
-        className="absolute cursor-pointer transition-all duration-200 hover:opacity-90 z-20 rounded-full px-4 py-2 bg-gray-800 dark:bg-gray-700 text-white border border-gray-600"
+        className="absolute cursor-pointer transition-all duration-200 hover:opacity-90 z-20 rounded-full px-4 py-1.5 bg-gray-800 dark:bg-gray-700 text-white border border-gray-600"
         style={{
           left: `${node.position.x}px`,
           top: `${node.position.y}px`,
-          minWidth: 'fit-content'
+          minWidth: 'fit-content',
+          height: 'fit-content'
         }}
         onClick={() => {
           if (onItemSelect && node.data) {
@@ -373,14 +392,14 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                   >
                     <line
                       x1={node.position.x + 200}
-                      y1={node.position.y + 20}
+                      y1={node.position.y + 15}
                       x2={stepNode.position.x}
-                      y2={stepNode.position.y + 20}
+                      y2={stepNode.position.y + 15}
                       stroke="#94a3b8"
                       strokeWidth="2"
                     />
                     <polygon
-                      points={`${stepNode.position.x - 8},${stepNode.position.y + 14} ${stepNode.position.x - 8},${stepNode.position.y + 26} ${stepNode.position.x + 2},${stepNode.position.y + 20}`}
+                      points={`${stepNode.position.x - 8},${stepNode.position.y + 9} ${stepNode.position.x - 8},${stepNode.position.y + 21} ${stepNode.position.x + 2},${stepNode.position.y + 15}`}
                       fill="#94a3b8"
                     />
                   </svg>
@@ -400,15 +419,15 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
                   >
                     <line
                       x1={node.position.x + 200}
-                      y1={node.position.y + 20}
+                      y1={node.position.y + 15}
                       x2={affectedNode.position.x}
-                      y2={affectedNode.position.y + 20}
+                      y2={affectedNode.position.y + 15}
                       stroke="#cbd5e1"
                       strokeWidth="1"
                       strokeDasharray="4,2"
                     />
                     <polygon
-                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 14} ${affectedNode.position.x - 6},${affectedNode.position.y + 26} ${affectedNode.position.x + 2},${affectedNode.position.y + 20}`}
+                      points={`${affectedNode.position.x - 6},${affectedNode.position.y + 9} ${affectedNode.position.x - 6},${affectedNode.position.y + 21} ${affectedNode.position.x + 2},${affectedNode.position.y + 15}`}
                       fill="#cbd5e1"
                     />
                   </svg>
