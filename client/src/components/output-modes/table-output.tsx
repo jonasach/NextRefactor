@@ -778,6 +778,11 @@ export function TableOutput() {
           const criteria = JSON.stringify(criteriaArray);
           const encodedCriteria = encodeURIComponent(criteria);
           endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
+          
+          // Debug logging to see what URL is being generated
+          console.log('TableOutput: Raw criteria:', criteria);
+          console.log('TableOutput: Encoded criteria:', encodedCriteria);
+          console.log('TableOutput: Full endpoint:', endpoint);
           console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID, searchTerm ? `with search: ${searchTerm}` : '');
         }
         
