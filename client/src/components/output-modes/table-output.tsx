@@ -746,16 +746,31 @@ export function TableOutput() {
           console.log('TableOutput: Fetching equipment with simple category parameter and responseView=full');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
-          // For Items: use simple category.guid format with optional any parameter
-          let endpoint = `items?category.guid=${selectedGUID}&responseview=full`;
+          // For Items: use complex criteria format with optional secondary search
+          let criteriaArray = [
+            {
+              "attribute": "category.guid",
+              "value": selectedGUID,
+              "operator": "IS_EQUAL_TO"
+            }
+          ];
           
-          // Add secondary search term as 'any' parameter if it exists
+          // Add secondary search term to criteria if it exists
           if (secondarySearchTerm && secondarySearchTerm.trim()) {
-            endpoint += `&any=${encodeURIComponent(secondarySearchTerm.trim())}`;
+            criteriaArray.push("AND");
+            criteriaArray.push({
+              "attribute": "name",
+              "value": secondarySearchTerm.trim(),
+              "operator": "CONTAINS"
+            });
             console.log('TableOutput: Fetching items for category with search term:', selectedGUID, secondarySearchTerm.trim());
           } else {
             console.log('TableOutput: Fetching items for category:', selectedGUID);
           }
+          
+          const criteria = JSON.stringify([criteriaArray]);
+          const encodedCriteria = encodeURIComponent(criteria);
+          endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
         }
         
         const response = await arenaGet(endpoint);
