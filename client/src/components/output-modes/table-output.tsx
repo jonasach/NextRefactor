@@ -759,35 +759,16 @@ export function TableOutput() {
           let criteriaArray;
           if (searchTerm.trim()) {
             console.log('TableOutput: Adding search criteria for:', searchTerm);
-            // Create search criteria for multiple fields using ANY CONTAINS operator
+            // Use ANY field with CONTAINS operator to search all fields
             const searchCriteria = [
               {
-                "attribute": "number",
+                "attribute": "ANY",
                 "value": searchTerm,
-                "operator": "ANY CONTAINS"
-              },
-              {
-                "attribute": "name", 
-                "value": searchTerm,
-                "operator": "ANY CONTAINS"
-              },
-              {
-                "attribute": "description",
-                "value": searchTerm,
-                "operator": "ANY CONTAINS"
+                "operator": "CONTAINS"
               }
             ];
             
-            // If search term looks like it starts a number pattern, also add STARTS_WITH for number
-            if (/^\d/.test(searchTerm)) {
-              searchCriteria.unshift({
-                "attribute": "number",
-                "value": searchTerm,
-                "operator": "STARTS_WITH"
-              });
-            }
-            
-            // Combine base criteria with search criteria: (category AND (search1 OR search2 OR search3))
+            // Combine base criteria with search criteria: (category AND search)
             criteriaArray = [baseCriteria, searchCriteria];
           } else {
             // No search term, just use base category criteria
