@@ -9,7 +9,7 @@ import { useArena } from '@/contexts/arena-context';
 interface FlowNode {
   id: string;
   name: string;
-  type: 'process' | 'step' | 'decision' | 'end';
+  type: 'process' | 'step' | 'decision' | 'end' | 'affected';
   status?: 'pending' | 'in-progress' | 'completed' | 'blocked';
   assignee?: string;
   data?: any;
