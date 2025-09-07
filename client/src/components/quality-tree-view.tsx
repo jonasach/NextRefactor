@@ -182,7 +182,7 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
 
       chart.draw(data, options);
 
-      // Add custom CSS for dark pill styling
+      // Add custom CSS for dark pill styling - using more specific selectors and forcing styles
       const style = document.createElement('style');
       style.id = 'google-charts-quality-style';
       style.textContent = `
@@ -191,56 +191,69 @@ export function QualityTreeView({ data, onItemSelect }: QualityTreeViewProps) {
           background: #0f172a !important;
         }
         
-        .google-visualization-orgchart-node {
+        .google-visualization-orgchart-table .google-visualization-orgchart-node {
           background: #1f2937 !important;
-          border: 1px solid #374151 !important;
-          border-radius: 20px !important;
+          border: 2px solid #374151 !important;
+          border-radius: 25px !important;
           color: white !important;
-          padding: 8px 16px !important;
+          padding: 12px 20px !important;
           font-size: 14px !important;
-          font-weight: 500 !important;
-          min-width: 180px !important;
+          font-weight: 600 !important;
+          min-width: 200px !important;
+          max-width: 300px !important;
           cursor: pointer !important;
           transition: all 0.2s ease !important;
           position: relative !important;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.5) !important;
+          text-align: center !important;
+          display: block !important;
+          opacity: 1 !important;
+          visibility: visible !important;
         }
         
-        .google-visualization-orgchart-node::before {
-          content: "✓";
-          display: inline-block;
-          width: 18px;
-          height: 18px;
-          background: #10b981;
-          color: white;
-          border-radius: 50%;
-          text-align: center;
-          line-height: 18px;
-          font-size: 12px;
-          font-weight: bold;
-          margin-right: 8px;
-          vertical-align: middle;
+        .google-visualization-orgchart-table .google-visualization-orgchart-node::before {
+          content: "✓" !important;
+          display: inline-block !important;
+          width: 20px !important;
+          height: 20px !important;
+          background: #10b981 !important;
+          color: white !important;
+          border-radius: 50% !important;
+          text-align: center !important;
+          line-height: 20px !important;
+          font-size: 14px !important;
+          font-weight: bold !important;
+          margin-right: 10px !important;
+          vertical-align: middle !important;
         }
         
-        .google-visualization-orgchart-node:hover {
+        .google-visualization-orgchart-table .google-visualization-orgchart-node:hover {
           background: #374151 !important;
-          border: 1px solid #4b5563 !important;
-          transform: translateY(-2px) !important;
-          box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+          border: 2px solid #4b5563 !important;
+          transform: translateY(-3px) !important;
+          box-shadow: 0 6px 20px rgba(0,0,0,0.6) !important;
         }
         
-        .google-visualization-orgchart-nodesel {
+        .google-visualization-orgchart-table .google-visualization-orgchart-nodesel {
           background: #1e40af !important;
-          border: 1px solid #3b82f6 !important;
-          box-shadow: 0 4px 16px rgba(30, 64, 175, 0.4) !important;
+          border: 2px solid #3b82f6 !important;
+          box-shadow: 0 6px 24px rgba(30, 64, 175, 0.5) !important;
         }
         
-        .google-visualization-orgchart-lineleft,
-        .google-visualization-orgchart-lineright,
-        .google-visualization-orgchart-linetop,
-        .google-visualization-orgchart-linebottom {
-          border-color: #4b5563 !important;
+        .google-visualization-orgchart-table .google-visualization-orgchart-lineleft,
+        .google-visualization-orgchart-table .google-visualization-orgchart-lineright,
+        .google-visualization-orgchart-table .google-visualization-orgchart-linetop,
+        .google-visualization-orgchart-table .google-visualization-orgchart-linebottom {
+          border-color: #6b7280 !important;
           border-width: 2px !important;
+          opacity: 1 !important;
+        }
+        
+        /* Force show all text in nodes */
+        .google-visualization-orgchart-table .google-visualization-orgchart-node * {
+          color: white !important;
+          opacity: 1 !important;
+          visibility: visible !important;
         }
       `;
       
