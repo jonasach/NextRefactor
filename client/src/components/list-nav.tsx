@@ -31,11 +31,12 @@ export function ListNav() {
     setSelectedGUID,
     arenaSessionId,
     arenaGet,
-    setSelectedEquipmentType
+    setSelectedEquipmentType,
+    secondarySearchTerm,
+    setSecondarySearchTerm
   } = useArena();
   
   const [searchTerm, setSearchTerm] = useState('');
-  const [secondarySearchTerm, setSecondarySearchTerm] = useState('');
 
   // Special handling for Equipment - fetch equipment types instead of categories
   const { data: equipmentAttributes } = useQuery({

@@ -131,7 +131,7 @@ interface ItemDetail {
 
 export function TableOutput() {
   const screenSize = useScreenSize();
-  const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet, selectedEquipmentType } = useArena();
+  const { selectedGUID, selectedItemWorld, arenaSessionId, arenaGet, selectedEquipmentType, secondarySearchTerm } = useArena();
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedItemGuid, setSelectedItemGuid] = useState<string | null>(null);
@@ -714,7 +714,7 @@ export function TableOutput() {
 
   // Fetch items for the selected category
   const { data: itemsData, isLoading, error, refetch } = useQuery({
-    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType],
+    queryKey: ['arena-category-items', selectedGUID, selectedItemWorld?.arenaEndPoint, selectedEquipmentType, secondarySearchTerm],
     queryFn: async () => {
       if (!selectedGUID || !arenaSessionId) {
         return null;
@@ -746,19 +746,16 @@ export function TableOutput() {
           console.log('TableOutput: Fetching equipment with simple category parameter and responseView=full');
           console.log('TableOutput: Will filter by type on frontend:', selectedEquipmentType || 'All Equipment Types');
         } else {
-          // For Items: use complex criteria format with full response view
-          const criteria = JSON.stringify([
-            [
-              {
-                "attribute": "category.guid",
-                "value": selectedGUID,
-                "operator": "IS_EQUAL_TO"
-              }
-            ]
-          ]);
-          const encodedCriteria = encodeURIComponent(criteria);
-          endpoint = `items?limit=400&criteria=${encodedCriteria}&responseview=full`;
-          console.log('TableOutput: Fetching items for category with full attributes:', selectedGUID);
+          // For Items: use simple category.guid format with optional any parameter
+          let endpoint = `items?category.guid=${selectedGUID}&responseview=full`;
+          
+          // Add secondary search term as 'any' parameter if it exists
+          if (secondarySearchTerm && secondarySearchTerm.trim()) {
+            endpoint += `&any=${encodeURIComponent(secondarySearchTerm.trim())}`;
+            console.log('TableOutput: Fetching items for category with search term:', selectedGUID, secondarySearchTerm.trim());
+          } else {
+            console.log('TableOutput: Fetching items for category:', selectedGUID);
+          }
         }
         
         const response = await arenaGet(endpoint);
