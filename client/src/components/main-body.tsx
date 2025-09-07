@@ -6,7 +6,7 @@ import { UrlOutput } from '@/components/output-modes/url-output';
 import { CalendarOutput } from '@/components/output-modes/calendar-output';
 import { RawOutput } from '@/components/output-modes/raw-output';
 import { TypeFieldFix } from '@/components/output-modes/type-field-fix';
-import { TableOutput } from '@/components/output-modes/table-output';
+import { TableOutputRouter } from '@/components/output-modes/table-output-router';
 import { WebHooksOutput } from '@/components/output-modes/webhooks-output';
 
 export function MainBody() {
@@ -53,7 +53,7 @@ export function MainBody() {
         return <TypeFieldFix />;
       
       case 'TableOutput':
-        return <TableOutput />;
+        return <TableOutputRouter />;
       
       case 'WebHooksOutput':
         return <WebHooksOutput />;
